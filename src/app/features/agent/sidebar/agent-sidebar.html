@@ -1,0 +1,224 @@
+<!-- Scrim for the phone drawer. Absent from `md` up, where the rail is part of the layout. -->
+@if (nav.mobileOpen()) {
+  <div class="fixed inset-0 z-40 bg-ink-900/60 md:hidden" (click)="nav.mobileOpen.set(false)"></div>
+}
+
+<aside class="fixed inset-y-0 left-0 z-50 flex w-[232px] shrink-0 flex-col border-r border-ink-100 bg-surface transition-transform duration-200 md:static md:z-auto md:translate-x-0"
+       [class.-translate-x-full]="!nav.mobileOpen()"
+       aria-label="Main navigation">
+
+  <!-- Account -->
+  <div class="flex shrink-0 items-center gap-2.5 px-3 pb-3 pt-3.5">
+    <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-brand-600">
+      <img src="/brand/logo-white-mark.png" alt="" class="h-5 w-5 object-contain" />
+    </span>
+    <span class="min-w-0 flex-1">
+      <span class="block truncate font-display text-sm font-semibold text-ink-900">{{ accountName() }}</span>
+      <span class="block truncate text-xs text-ink-500">{{ accountSubtitle() }}</span>
+    </span>
+    <button type="button" (click)="choose({ kind: 'all' })" title="All conversations"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-100 bg-surface-raised text-ink-500 transition hover:bg-surface-muted hover:text-ink-900">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.86 4.49a1.75 1.75 0 112.48 2.47l-9.2 9.2-3.3.83.83-3.3 9.19-9.2z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Search. Bound to the same signal as the conversation list's own box, so the two agree. -->
+  <div class="shrink-0 px-3 pb-2">
+    <div class="relative">
+      <svg class="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-ink-300" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+      </svg>
+      <input type="text" placeholder="Search…" #searchBox
+             [value]="nav.query()" (input)="nav.query.set($any($event.target).value)"
+             class="w-full rounded-lg border border-ink-100 bg-surface-raised py-2 pl-8 pr-11 text-sm text-ink-900 placeholder:text-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      <kbd class="pointer-events-none absolute right-2 top-2 rounded border border-ink-100 bg-surface px-1.5 py-0.5 font-sans text-[10px] font-medium text-ink-400">{{ searchHint }}</kbd>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
+
+    <!-- My inbox -->
+    <button type="button" (click)="choose({ kind: 'my-inbox' })"
+            class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition"
+            [class]="isSelected({ kind: 'my-inbox' }) ? ACTIVE : IDLE">
+      <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4l1.5 2.5h7L17 13h4M3 13l2-7h14l2 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1v-5z" />
+      </svg>
+      <span class="min-w-0 flex-1 truncate text-left">My inbox</span>
+      @if (nav.myInboxCount() > 0) {
+        <span class="shrink-0 rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold leading-[18px] text-white">{{ nav.myInboxCount() }}</span>
+      }
+    </button>
+
+    <!-- Conversations -->
+    <button type="button" (click)="nav.conversationsOpen.set(!nav.conversationsOpen())"
+            [attr.aria-expanded]="nav.conversationsOpen()"
+            class="mt-3 flex w-full items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400 transition hover:text-ink-700">
+      <span class="flex-1 text-left">Conversations</span>
+      <svg class="h-3.5 w-3.5 shrink-0 transition-transform" [class.-rotate-90]="!nav.conversationsOpen()" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+      </svg>
+    </button>
+
+    @if (nav.conversationsOpen()) {
+      <div class="mt-0.5 space-y-0.5">
+        <button type="button" (click)="choose({ kind: 'all' })"
+                class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition"
+                [class]="isSelected({ kind: 'all' }) ? ACTIVE : IDLE">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 01-11.6 7.1L4 20l.9-4.4A8 8 0 1120 12z" />
+          </svg>
+          <span class="min-w-0 flex-1 truncate text-left">All conversations</span>
+          @if (nav.allCount() > 0) {
+            <span class="shrink-0 text-[11px] font-semibold text-ink-400">{{ nav.allCount() }}</span>
+          }
+        </button>
+
+        @for (entry of CONVERSATION_FILTERS; track entry.type) {
+          <button type="button" (click)="choose({ kind: 'type', type: entry.type })"
+                  class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition"
+                  [class]="isSelected({ kind: 'type', type: entry.type }) ? ACTIVE : IDLE">
+            @switch (entry.type) {
+              @case ('mention') {
+                <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 8v4.5a2.5 2.5 0 005 0V12a8 8 0 10-3.2 6.4M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              }
+              @case ('participating') {
+                <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M11 7a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM17 11l2 2 4-4" />
+                </svg>
+              }
+              @default {
+                <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="12" cy="12" r="8.25" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l2.75 1.75" />
+                </svg>
+              }
+            }
+            <span class="min-w-0 flex-1 truncate text-left">{{ entry.label }}</span>
+            @if (nav.countForType(entry.type); as count) {
+              @if (entry.type === 'mention') {
+                <!-- A mention is a direct ping, so it reads as an alert dot rather than a tally. -->
+                <span class="h-2 w-2 shrink-0 rounded-full bg-brand-600"></span>
+              } @else if (entry.type === 'unattended') {
+                <span class="shrink-0 rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold leading-[18px] text-white">{{ count }}</span>
+              } @else {
+                <span class="shrink-0 text-[11px] font-semibold text-ink-400">{{ count }}</span>
+              }
+            }
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Channels -->
+    <div class="mt-3 flex items-center gap-1 pr-1">
+      <button type="button" (click)="nav.channelsOpen.set(!nav.channelsOpen())"
+              [attr.aria-expanded]="nav.channelsOpen()"
+              class="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400 transition hover:text-ink-700">
+        <span class="flex-1 text-left">Channels</span>
+        <svg class="h-3.5 w-3.5 shrink-0 transition-transform" [class.-rotate-90]="!nav.channelsOpen()" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </button>
+      @if (isAdmin()) {
+        <a routerLink="/settings/inboxes" href="/settings/inboxes" title="Add a channel" aria-label="Add a channel"
+           class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-ink-400 transition hover:bg-surface-muted hover:text-ink-900">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 4.25a.75.75 0 01.75.75v4.25H15a.75.75 0 010 1.5h-4.25V15a.75.75 0 01-1.5 0v-4.25H5a.75.75 0 010-1.5h4.25V5a.75.75 0 01.75-.75z" />
+          </svg>
+        </a>
+      }
+    </div>
+
+    @if (nav.channelsOpen()) {
+      <div class="mt-0.5 space-y-0.5">
+        @for (channel of nav.channels(); track channel.inbox.id) {
+          <button type="button" (click)="choose({ kind: 'inbox', inboxId: channel.inbox.id })"
+                  [title]="channel.inbox.name + (channel.subtitle ? ' · ' + channel.subtitle : '')"
+                  class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition"
+                  [class]="isSelected({ kind: 'inbox', inboxId: channel.inbox.id }) ? ACTIVE : IDLE">
+            <ui-channel-icon [channelType]="channel.inbox.channelType" [size]="17"
+                             [class]="channelGlyphClass(channel.inbox.id)" />
+            <span class="min-w-0 flex-1 truncate text-left">{{ channel.inbox.name }}</span>
+            @if (channel.count > 0) {
+              <span class="shrink-0 text-[11px] font-semibold"
+                    [class]="isSelected({ kind: 'inbox', inboxId: channel.inbox.id }) ? 'text-white/80' : 'text-ink-400'">
+                {{ channel.count }}
+              </span>
+            }
+          </button>
+        } @empty {
+          <p class="px-2.5 py-1.5 text-xs text-ink-400">No channels assigned to you.</p>
+        }
+      </div>
+    }
+
+    <div class="my-3 h-px bg-ink-100"></div>
+
+    <!-- Contacts -->
+    <a routerLink="/contacts" routerLinkActive="!bg-brand-600 !text-white" (click)="nav.mobileOpen.set(false)"
+       class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-700 transition hover:bg-surface-muted hover:text-ink-900">
+      <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M14 16a2.5 2.5 0 00-5 0M13 10.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+      </svg>
+      <span class="min-w-0 flex-1 truncate text-left">Contacts</span>
+    </a>
+
+    <!-- Settings. A single link, like Contacts: the settings screen has its own section
+         menu, so nesting those sections here duplicated navigation for no gain. -->
+    @if (isAdmin()) {
+      <a routerLink="/settings" routerLinkActive="!bg-brand-600 !text-white" (click)="nav.mobileOpen.set(false)"
+         class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-ink-700 transition hover:bg-surface-muted hover:text-ink-900">
+        <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="2.75" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 14a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5v.2a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1h.2a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z" />
+        </svg>
+        <span class="min-w-0 flex-1 truncate text-left">Settings</span>
+      </a>
+    }
+
+  </nav>
+
+  <!-- Account footer -->
+  <div class="relative shrink-0 border-t border-ink-100 px-2 py-2">
+    @if (accountMenuOpen()) {
+      <div class="fixed inset-0 z-40" (click)="accountMenuOpen.set(false)"></div>
+      <div class="absolute bottom-full left-2 right-2 z-50 mb-1 rounded-xl border border-ink-100 bg-surface-raised p-2 shadow-xl">
+        <button type="button" (click)="setPresence('online')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-muted">
+          <span class="h-2 w-2 rounded-full bg-success-500"></span> Available
+        </button>
+        <button type="button" (click)="setPresence('busy')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-muted">
+          <span class="h-2 w-2 rounded-full bg-warn-500"></span> Busy
+        </button>
+        <button type="button" (click)="setPresence('offline')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-muted">
+          <span class="h-2 w-2 rounded-full bg-ink-300"></span> Appear offline
+        </button>
+        <div class="my-1 h-px bg-ink-100"></div>
+        <p class="flex items-center gap-2 px-2 py-1 text-xs text-ink-500">
+          <span class="h-2 w-2 rounded-full" [class]="connectionDot()"></span> {{ connectionLabel() }}
+        </p>
+        <div class="my-1 h-px bg-ink-100"></div>
+        <button type="button" (click)="signOut()" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-danger-500 hover:bg-danger-50">
+          Sign out
+        </button>
+      </div>
+    }
+    <button type="button" (click)="accountMenuOpen.set(!accountMenuOpen())"
+            class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+      <ui-avatar [initials]="agent().initials" [color]="agent().avatarColor" [presence]="agent().presence" [size]="32" />
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-sm font-semibold text-ink-900">{{ agent().name }}</span>
+        <span class="block truncate text-xs text-ink-500">{{ presenceLabel() }}</span>
+      </span>
+      <svg class="h-4 w-4 shrink-0 text-ink-400 transition-transform" [class.rotate-180]="accountMenuOpen()" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+      </svg>
+    </button>
+  </div>
+</aside>

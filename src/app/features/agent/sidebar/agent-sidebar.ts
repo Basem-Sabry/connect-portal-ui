@@ -1,0 +1,141 @@
+import { Component, ElementRef, HostListener, computed, inject, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { InboxNavBloc, NavScope } from './inbox-nav.bloc';
+import { ConversationsService, ConversationType } from '../../../core/services/conversations.service';
+import { SessionService } from '../../../core/services/session.service';
+import { AgentsService } from '../../../core/services/agents.service';
+import { AccountService } from '../../../core/services/account.service';
+import { Avatar } from '../../../shared/ui/avatar/avatar';
+import { ChannelIcon } from '../../../shared/ui/channel-icon/channel-icon';
+import { AgentPresence } from '../../../core/models/agent.model';
+
+const PRESENCE_LABELS: Record<AgentPresence, string> = {
+  online: 'Available',
+  busy: 'Busy',
+  offline: 'Appear offline',
+};
+
+@Component({
+  selector: 'app-agent-sidebar',
+  imports: [RouterLink, RouterLinkActive, Avatar, ChannelIcon],
+  templateUrl: './agent-sidebar.html',
+  host: { class: 'contents' },
+})
+export class AgentSidebar {
+  protected readonly nav = inject(InboxNavBloc);
+  protected readonly conversations = inject(ConversationsService);
+  protected readonly session = inject(SessionService);
+  private readonly agentsService = inject(AgentsService);
+  private readonly accountService = inject(AccountService);
+  private readonly router = inject(Router);
+
+  /**
+   * The two states of a nav row, as whole class strings.
+   *
+   * Written out rather than toggled with `[class.x]` bindings because the selected row changes
+   * four properties at once; a pile of conditional single-class bindings makes it very easy to
+   * end up with half a state applied.
+   */
+  protected readonly ACTIVE = 'bg-brand-600 font-medium text-white';
+  protected readonly IDLE = 'text-ink-700 hover:bg-surface-muted hover:text-ink-900';
+
+  protected readonly CONVERSATION_FILTERS: { type: ConversationType; label: string }[] = [
+    { type: 'mention', label: 'Mentions' },
+    { type: 'participating', label: 'Participating' },
+    { type: 'unattended', label: 'Unattended' },
+  ];
+
+  protected readonly agent = computed(() => this.session.currentUser()!);
+  protected readonly isAdmin = computed(() => this.agent().role !== 'inbox-agent');
+  protected readonly presenceLabel = computed(() => PRESENCE_LABELS[this.agent().presence] ?? 'Available');
+
+  protected readonly accountMenuOpen = signal(false);
+
+  /** macOS reads ⌘, everything else Ctrl; showing the wrong one is a small lie on every load. */
+  protected readonly searchHint = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+
+  private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
+
+  /** The hint on the search box promises this shortcut, so it has to actually work. */
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+    event.preventDefault();
+    this.nav.mobileOpen.set(true);
+    this.searchBox()?.nativeElement.focus();
+  }
+
+  protected readonly accountName = computed(() => this.accountService.account()?.name || 'Workspace');
+
+  /** Real account facts, not filler: how many channels you can see, and the account's timezone. */
+  protected readonly accountSubtitle = computed(() => {
+    const channels = this.nav.inboxes().length;
+    const zone = this.accountService.account()?.timezone ?? '';
+    const city = zone.includes('/') ? zone.split('/').pop()!.replace(/_/g, ' ') : zone;
+    const parts = [`${channels} channel${channels === 1 ? '' : 's'}`];
+    if (city) parts.push(city);
+    return parts.join(' · ');
+  });
+
+  protected readonly connectionLabel = computed(() => {
+    switch (this.conversations.connection()) {
+      case 'open': return 'Live — receiving updates';
+      case 'connecting': return 'Connecting…';
+      case 'reconnecting': return 'Reconnecting…';
+      case 'closed': return 'Offline — not receiving updates';
+      default: return 'Idle';
+    }
+  });
+
+  protected readonly connectionDot = computed(() => {
+    switch (this.conversations.connection()) {
+      case 'open': return 'bg-emerald-500';
+      case 'connecting':
+      case 'reconnecting': return 'bg-amber-500 animate-pulse';
+      default: return 'bg-ink-300';
+    }
+  });
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  private readonly onInboxRoute = computed(() => /^\/inbox(\/|$)/.test(this.url()));
+
+  /**
+   * A conversation scope is only *shown* as selected while an inbox screen is open.
+   *
+   * The scope survives navigating away - come back from Contacts and you are where you left
+   * off - but highlighting it on the Contacts page would claim two things are selected at once.
+   */
+  protected isSelected(scope: NavScope): boolean {
+    return this.onInboxRoute() && this.nav.isActive(scope);
+  }
+
+  /** The channel glyph inherits the row's colour, except on the solid-brand selected row. */
+  protected channelGlyphClass(inboxId: number): string {
+    return this.isSelected({ kind: 'inbox', inboxId }) ? 'text-white' : 'text-ink-500';
+  }
+
+  /** Picking a scope from another screen returns to the inbox, which is where it takes effect. */
+  protected choose(scope: NavScope): void {
+    this.nav.select(scope);
+    if (!this.onInboxRoute()) void this.router.navigateByUrl('/inbox');
+  }
+
+  setPresence(presence: AgentPresence): void {
+    this.agentsService.setPresence(this.agent().id, presence);
+    this.accountMenuOpen.set(false);
+  }
+
+  signOut(): void {
+    this.session.signOut();
+    this.router.navigateByUrl('/login');
+  }
+}

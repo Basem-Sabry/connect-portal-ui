@@ -1,0 +1,146 @@
+<!-- Catches the next click anywhere, and the next right-click too, so the menu never lingers. -->
+<div class="fixed inset-0 z-[60]" (click)="dismiss.emit()" (contextmenu)="$event.preventDefault(); dismiss.emit()"></div>
+
+<div class="fixed z-[61] w-56 rounded-xl border border-ink-100 bg-surface-raised p-1.5 shadow-xl"
+     [style.left.px]="left()" [style.top.px]="top()"
+     (mouseleave)="open.set(null)"
+     role="menu">
+
+  @for (entry of [
+    { key: 'label',    label: 'Assign label',  value: '' },
+    { key: 'agent',    label: 'Assign agent',  value: assigneeName() },
+    { key: 'team',     label: 'Assign team',   value: teamName() },
+    { key: 'priority', label: 'Priority',      value: priorityLabel() }
+  ]; track entry.key) {
+    <div class="relative" (mouseenter)="open.set($any(entry.key))">
+      <button type="button"
+              class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition"
+              [class]="open() === entry.key ? 'bg-surface-muted text-ink-900' : 'text-ink-700 hover:bg-surface-muted'">
+        @switch (entry.key) {
+          @case ('label') {
+            <svg class="h-4 w-4 shrink-0 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5V5a2 2 0 012-2h5.5a2 2 0 011.4.6l8 8a2 2 0 010 2.8l-5.5 5.5a2 2 0 01-2.8 0l-8-8A2 2 0 013 10.5z" />
+            </svg>
+          }
+          @case ('agent') {
+            <svg class="h-4 w-4 shrink-0 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 20v-1a5 5 0 00-5-5h-2a5 5 0 00-5 5v1M15 8a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          }
+          @case ('team') {
+            <svg class="h-4 w-4 shrink-0 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="9" cy="8" r="3" /><circle cx="17" cy="9.5" r="2.2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0111 0M16.5 14.5a4 4 0 014 4.5" />
+            </svg>
+          }
+          @default {
+            <svg class="h-4 w-4 shrink-0 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 21V4.5h10l-1.2 3 1.2 3H4" />
+            </svg>
+          }
+        }
+        <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
+        @if (entry.value) {
+          <span class="max-w-20 shrink-0 truncate text-[11px] text-ink-400">{{ entry.value }}</span>
+        }
+        <svg class="h-3.5 w-3.5 shrink-0 text-ink-300" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L10.832 10 7.23 6.29a.75.75 0 111.04-1.08l4.25 4.25a.75.75 0 010 1.08l-4.25 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+        </svg>
+      </button>
+
+      @if (open() === entry.key) {
+        <!-- Sits beside the parent row, with its own scroll so a long list cannot stretch the menu. -->
+        <div class="absolute left-full top-0 z-[62] ml-1 max-h-72 w-60 overflow-y-auto rounded-xl border border-ink-100 bg-surface-raised p-1.5 shadow-xl">
+
+          @switch (entry.key) {
+            @case ('label') {
+              @for (label of labelsService.labels(); track label.id) {
+                <button type="button" (click)="toggleLabel(label.title)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-700 transition hover:bg-surface-muted">
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background-color]="label.color"></span>
+                  <span class="min-w-0 flex-1 truncate">{{ label.title }}</span>
+                  @if (hasLabel(label.title)) {
+                    <svg class="h-3.5 w-3.5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  }
+                </button>
+              } @empty {
+                <p class="px-2.5 py-2 text-xs text-ink-500">No labels yet. Create them in Settings → Labels.</p>
+              }
+            }
+
+            @case ('agent') {
+              <button type="button" (click)="assignAgent(null, null)"
+                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-500 transition hover:bg-surface-muted">
+                Unassign
+              </button>
+              <div class="my-1 h-px bg-ink-100"></div>
+              @for (agent of activeAgents(); track agent.id) {
+                <button type="button" (click)="assignAgent(agent.id, agent.name)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-700 transition hover:bg-surface-muted">
+                  <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="20" />
+                  <span class="min-w-0 flex-1 truncate">{{ agent.name }}</span>
+                  @if (conversation().assigneeId === agent.id) {
+                    <svg class="h-3.5 w-3.5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  }
+                </button>
+              } @empty {
+                <p class="px-2.5 py-2 text-xs text-ink-500">No active agents.</p>
+              }
+            }
+
+            @case ('team') {
+              <button type="button" (click)="assignTeam(null)"
+                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-500 transition hover:bg-surface-muted">
+                No team
+              </button>
+              <div class="my-1 h-px bg-ink-100"></div>
+              @for (team of teamsService.teams(); track team.id) {
+                <button type="button" (click)="assignTeam(team.id)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-700 transition hover:bg-surface-muted">
+                  <span class="min-w-0 flex-1 truncate">{{ team.name }}</span>
+                  @if (conversation().teamId === team.id) {
+                    <svg class="h-3.5 w-3.5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  }
+                </button>
+              } @empty {
+                <p class="px-2.5 py-2 text-xs text-ink-500">No teams yet. Create them in Settings → Teams.</p>
+              }
+            }
+
+            @default {
+              @for (option of PRIORITIES; track option.label) {
+                <button type="button" (click)="setPriority(option.value)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-700 transition hover:bg-surface-muted">
+                  <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="option.dot"></span>
+                  <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
+                  @if (conversation().priority === option.value) {
+                    <svg class="h-3.5 w-3.5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  }
+                </button>
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <div class="my-1 h-px bg-ink-100"></div>
+
+  <!-- No submenu: deleting is one decision, and it gets a confirmation of its own. -->
+  <button type="button" (click)="askDelete()" (mouseenter)="open.set(null)"
+          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-danger-500 transition hover:bg-danger-50">
+    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2" />
+    </svg>
+    Delete conversation
+  </button>
+</div>

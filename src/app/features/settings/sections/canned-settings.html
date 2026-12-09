@@ -1,0 +1,106 @@
+<div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+  <header class="mb-6 flex items-start justify-between gap-3">
+    <div>
+      <h2 class="font-display text-xl font-semibold text-ink-900">Canned responses</h2>
+      <p class="mt-1 text-sm text-ink-500">
+        Saved replies agents insert from the composer's
+        <span class="font-medium text-ink-700">saved replies</span> menu.
+      </p>
+    </div>
+    <button type="button" (click)="openCreate()"
+            class="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+      + New response
+    </button>
+  </header>
+
+  @if (service.error(); as err) {
+    <p class="mb-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+  }
+
+  @if (service.responses().length > 3) {
+    <div class="relative mb-4">
+      <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-300" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+      </svg>
+      <input type="text" placeholder="Search short code or text"
+             [value]="query()" (input)="query.set($any($event.target).value)"
+             class="w-full rounded-lg border border-ink-100 bg-surface py-2 pl-9 pr-3 text-sm text-ink-900 placeholder:text-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+    </div>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-ink-100 bg-surface-raised">
+    @if (filtered().length === 0) {
+      <div class="px-5 py-10 text-center">
+        <p class="text-sm font-medium text-ink-900">
+          {{ query() ? 'Nothing matches that search' : 'No canned responses yet' }}
+        </p>
+        <p class="mt-1 text-sm text-ink-500">
+          {{ query() ? 'Try a different short code or phrase.' : 'Save the replies your team types most often.' }}
+        </p>
+      </div>
+    } @else {
+      <ul class="divide-y divide-ink-100">
+        @for (response of filtered(); track response.id) {
+          <li class="flex items-start gap-3 px-5 py-3">
+            <span class="mt-0.5 shrink-0 rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-600">
+              /{{ response.shortCode }}
+            </span>
+            <p class="min-w-0 flex-1 whitespace-pre-wrap text-sm text-ink-900">{{ response.content }}</p>
+            <button type="button" (click)="openEdit(response)" class="shrink-0 text-xs font-medium text-ink-500 hover:text-ink-900">Edit</button>
+            <button type="button" (click)="confirmingDelete.set(response)" class="shrink-0 text-xs font-medium text-danger-500 hover:text-red-700">Delete</button>
+          </li>
+        }
+      </ul>
+    }
+    @if (service.loading()) {
+      <p class="border-t border-ink-100 px-5 py-3 text-sm text-ink-500">Loading…</p>
+    }
+  </div>
+</div>
+
+@if (formOpen()) {
+  <ui-modal [title]="editing() ? 'Edit canned response' : 'New canned response'" [width]="520" (dismiss)="close()">
+    <label class="block">
+      <span class="mb-1 block text-sm font-medium text-ink-700">Short code</span>
+      <input type="text" placeholder="thanks" [value]="shortCode()" (input)="shortCode.set($any($event.target).value)"
+             class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      <span class="mt-1 block text-xs text-ink-500">How agents find it in the composer.</span>
+    </label>
+
+    <label class="mt-4 block">
+      <span class="mb-1 block text-sm font-medium text-ink-700">Reply</span>
+      <textarea rows="5" [value]="content()" (input)="content.set($any($event.target).value)"
+                class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
+    </label>
+
+    @if (service.error(); as err) {
+      <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+    }
+
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="close()"
+              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+      <button type="button" (click)="save()" [disabled]="!canSave() || busy()"
+              class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+        {{ busy() ? 'Saving…' : editing() ? 'Save changes' : 'Create response' }}
+      </button>
+    </div>
+  </ui-modal>
+}
+
+@if (confirmingDelete(); as response) {
+  <ui-modal title="Delete canned response" [width]="420" (dismiss)="confirmingDelete.set(null)">
+    <p class="text-sm text-ink-700">
+      Delete <span class="font-mono font-medium text-ink-900">/{{ response.shortCode }}</span>?
+      Agents will no longer be able to insert it. This cannot be undone.
+    </p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="confirmingDelete.set(null)"
+              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+      <button type="button" (click)="confirmDelete()" [disabled]="busy()"
+              class="rounded-lg bg-danger-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-40">
+        {{ busy() ? 'Deleting…' : 'Delete' }}
+      </button>
+    </div>
+  </ui-modal>
+}

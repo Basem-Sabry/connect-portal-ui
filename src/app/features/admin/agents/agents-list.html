@@ -1,0 +1,78 @@
+<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+  <div class="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="font-display text-2xl font-semibold text-ink-900">Agents</h1>
+      <p class="mt-1 text-sm text-ink-500">Provision, review and deactivate the people who work your WhatsApp inboxes.</p>
+    </div>
+    <button type="button" (click)="openCreate()"
+            class="w-full shrink-0 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 sm:w-auto">
+      + Add agent
+    </button>
+  </div>
+
+  <div class="overflow-x-auto rounded-xl border border-ink-100 bg-surface-raised">
+    <table class="w-full min-w-[720px] text-left text-sm">
+      <thead class="border-b border-ink-100 bg-surface-muted/60 text-xs uppercase tracking-wide text-ink-400">
+        <tr>
+          <th class="px-5 py-3 font-medium">Agent</th>
+          <th class="px-5 py-3 font-medium">Role</th>
+          <th class="px-5 py-3 font-medium">Inboxes</th>
+          <th class="px-5 py-3 font-medium">Status</th>
+          <th class="px-5 py-3 font-medium">Created</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-ink-100">
+        @for (agent of agents(); track agent.id) {
+          <tr [class.opacity-60]="agent.status === 'inactive'">
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-3">
+                <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="34" [presence]="agent.presence" />
+                <div class="min-w-0">
+                  <p class="truncate font-medium text-ink-900">{{ agent.name }}</p>
+                  <p class="truncate text-xs text-ink-500">{{ agent.email }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-3.5 capitalize text-ink-700">{{ agent.role.replace('inbox-', '') }}</td>
+            <td class="px-5 py-3.5 text-ink-700">{{ inboxNames(agent) || '—' }}</td>
+            <td class="px-5 py-3.5">
+              @switch (agent.status) {
+                @case ('active') {
+                  <span class="inline-flex items-center rounded-full bg-success-50 px-2.5 py-0.5 text-xs font-medium text-success-700 ring-1 ring-inset ring-success-200">Active</span>
+                }
+                @case ('pending') {
+                  <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200">Provisioning…</span>
+                }
+                @case ('inactive') {
+                  <span class="inline-flex items-center rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-500 ring-1 ring-inset ring-ink-200">Deactivated</span>
+                }
+              }
+            </td>
+            <td class="px-5 py-3.5 text-ink-500">{{ fullDateTime(agent.createdAt) }}</td>
+            <td class="px-5 py-3.5 text-right">
+              <div class="flex justify-end gap-3">
+                <button type="button" (click)="openEdit(agent)" class="text-xs font-medium text-ink-500 hover:text-ink-900">Edit</button>
+                @if (agent.status === 'inactive') {
+                  <button type="button" (click)="reactivate(agent)" [disabled]="busyAgentId() === agent.id"
+                          class="text-xs font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50">
+                    {{ busyAgentId() === agent.id ? 'Reactivating…' : 'Reactivate' }}
+                  </button>
+                } @else {
+                  <button type="button" (click)="deactivate(agent)" [disabled]="busyAgentId() === agent.id"
+                          class="text-xs font-medium text-danger-500 hover:text-red-700 disabled:opacity-50">
+                    {{ busyAgentId() === agent.id ? 'Deactivating…' : 'Deactivate' }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (formOpen()) {
+  <app-agent-form-modal [editingAgent]="editingAgent()" (dismiss)="closeForm()" />
+}

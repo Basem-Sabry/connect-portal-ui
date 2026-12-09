@@ -1,0 +1,77 @@
+<ui-modal [title]="isEdit() ? 'Edit agent' : 'Add agent'" [width]="480" (dismiss)="dismiss.emit()">
+  @if (!submitting() && !done()) {
+    <div class="flex flex-col gap-4">
+      <label class="block">
+        <span class="mb-1 block text-xs font-medium text-ink-700">Full name</span>
+        <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" placeholder="e.g. Hana Fathy"
+               class="w-full rounded-lg border border-ink-100 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+      <label class="block">
+        <span class="mb-1 block text-xs font-medium text-ink-700">Work email</span>
+        <input type="email" [value]="email()" (input)="email.set($any($event.target).value)" placeholder="name@example.com"
+               class="w-full rounded-lg border border-ink-100 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+
+      <div>
+        <span class="mb-1.5 block text-xs font-medium text-ink-700">Role</span>
+        <div class="flex flex-col gap-1.5">
+          @for (opt of roleOptions; track opt.value) {
+            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition"
+                   [class.border-brand-400]="role() === opt.value" [class.bg-brand-50]="role() === opt.value"
+                   [class.border-ink-100]="role() !== opt.value">
+              <input type="radio" name="role" class="mt-0.5" [checked]="role() === opt.value" (change)="role.set(opt.value)" />
+              <span>
+                <span class="block text-sm font-medium text-ink-900">{{ opt.label }}</span>
+                <span class="block text-xs text-ink-500">{{ opt.description }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div>
+        <span class="mb-1.5 block text-xs font-medium text-ink-700">WhatsApp inbox access</span>
+        <div class="flex flex-col gap-1.5">
+          @for (inbox of inboxesService.inboxes(); track inbox.id) {
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 transition"
+                   [class.border-brand-400]="inboxIds().includes(inbox.id)" [class.bg-brand-50]="inboxIds().includes(inbox.id)"
+                   [class.border-ink-100]="!inboxIds().includes(inbox.id)">
+              <input type="checkbox" [checked]="inboxIds().includes(inbox.id)" (change)="toggleInbox(inbox.id)" />
+              <span class="text-sm text-ink-900">{{ inbox.name }} <span class="text-ink-400">· {{ inbox.phoneNumber }}</span></span>
+            </label>
+          }
+        </div>
+      </div>
+
+      <div class="mt-2 flex justify-end gap-2">
+        <button type="button" (click)="dismiss.emit()" class="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-500 hover:bg-surface-muted">Cancel</button>
+        <button type="button" (click)="submit()" [disabled]="!canSubmit()"
+                class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40">
+          {{ isEdit() ? 'Save changes' : 'Create agent' }}
+        </button>
+      </div>
+    </div>
+  } @else if (submitting()) {
+    <div class="flex flex-col gap-3 py-2">
+      <p class="mb-1 text-sm text-ink-500">Provisioning {{ name() }} in the Backend Service…</p>
+      @for (step of steps(); track step.label) {
+        <div class="flex items-center gap-2.5 text-sm">
+          @if (step.done) {
+            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand-500 text-xs text-white">✓</span>
+            <span class="text-ink-900">{{ step.label }}</span>
+          } @else {
+            <span class="h-5 w-5 animate-spin rounded-full border-2 border-ink-200 border-t-brand-500"></span>
+            <span class="text-ink-500">{{ step.label }}</span>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="flex flex-col items-center gap-2 py-4 text-center">
+      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-2xl">✅</div>
+      <p class="font-display font-semibold text-ink-900">{{ name() }} is ready</p>
+      <p class="text-sm text-ink-500">An invite email was sent to set a password and verify their account.</p>
+      <button type="button" (click)="dismiss.emit()" class="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Done</button>
+    </div>
+  }
+</ui-modal>

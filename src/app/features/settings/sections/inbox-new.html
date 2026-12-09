@@ -1,0 +1,129 @@
+<div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+  <button type="button" (click)="back()"
+          class="mb-4 flex items-center gap-1.5 text-xs font-medium text-ink-500 transition hover:text-ink-900">
+    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+    </svg>
+    All inboxes
+  </button>
+
+  <!-- Step rail, as Chatwoot shows it. -->
+  <ol class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
+    @for (step of steps; track step.label; let i = $index; let last = $last) {
+      <li class="flex items-center gap-2">
+        <span class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold"
+              [class]="i === 0 ? 'bg-brand-600 text-white' : 'bg-surface-muted text-ink-400'">{{ i + 1 }}</span>
+        <span [class]="i === 0 ? 'font-medium text-ink-900' : 'text-ink-400'">{{ step.label }}</span>
+      </li>
+      @if (!last) {
+        <li aria-hidden="true" class="h-px w-5 bg-ink-200"></li>
+      }
+    }
+  </ol>
+
+  <header class="mb-5">
+    <h2 class="font-display text-xl font-semibold text-ink-900">Choose a channel</h2>
+    <p class="mt-1 text-sm text-ink-500">
+      Pick where your customers will reach you. You can connect more channels later.
+    </p>
+  </header>
+
+  @if (!anyAvailable()) {
+    <p class="mb-5 rounded-lg bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+      No channel can be connected from this app yet. The list below is what it will support —
+      each one still needs its provider setup building. Inboxes created in the Backend Service itself appear
+      here and work normally.
+    </p>
+  }
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (channel of channels; track channel.key) {
+      <button type="button" (click)="select(channel)"
+              [disabled]="channel.comingSoon"
+              [attr.aria-disabled]="channel.comingSoon"
+              [title]="channel.comingSoon ? channel.title + ' is not available to connect yet' : 'Connect ' + channel.title"
+              class="group relative flex flex-col items-start gap-2.5 rounded-xl border p-4 text-left transition"
+              [class]="channel.comingSoon
+                        ? 'cursor-not-allowed border-ink-100 bg-surface-raised opacity-55'
+                        : 'border-ink-100 bg-surface-raised hover:border-brand-300 hover:shadow-sm'">
+
+        @if (channel.comingSoon) {
+          <span class="absolute right-3 top-3 rounded-full border border-ink-200 bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+            Coming soon
+          </span>
+        }
+
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              [style.background-color]="channel.color + '1A'"
+              [style.color]="channel.color">
+          @switch (channel.key) {
+            @case ('website') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4.5" width="18" height="14" rx="2.5" />
+                <path stroke-linecap="round" d="M3 9h18M7 21h10" />
+              </svg>
+            }
+            @case ('facebook') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.3 2 2 6.2 2 11.9c0 3 1.3 5.6 3.5 7.4.2.2.3.4.3.6l.1 2c0 .6.6 1 1.2.8l2.2-1c.2-.1.4-.1.6-.1 1 .3 2 .4 3.1.4 5.7 0 10-4.2 10-9.9S17.7 2 12 2zm6 7.6l-2.9 4.7c-.5.7-1.4.9-2.1.4l-2.3-1.7c-.2-.2-.5-.2-.7 0l-3.1 2.4c-.4.3-.9-.2-.6-.7l2.9-4.7c.5-.7 1.4-.9 2.1-.4l2.3 1.7c.2.2.5.2.7 0l3.1-2.4c.4-.3.9.2.6.7z" />
+              </svg>
+            }
+            @case ('whatsapp') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.34-1.4a9.8 9.8 0 004.7 1.2h.01c5.43 0 9.84-4.4 9.84-9.84C21.89 6.4 17.48 2 12.04 2zm5.72 14.06c-.24.68-1.4 1.3-1.94 1.34-.5.05-.98.23-3.3-.69-2.78-1.1-4.55-3.95-4.69-4.14-.14-.18-1.12-1.49-1.12-2.84s.71-2.02.96-2.29c.25-.27.55-.34.73-.34l.52.01c.17.01.4-.06.62.48.24.57.8 1.97.87 2.11.07.14.12.3.02.49-.1.18-.14.3-.28.46l-.42.48c-.14.14-.28.29-.12.57.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.28.14.44.12.6-.07.17-.2.7-.81.88-1.09.19-.27.37-.23.63-.14.25.1 1.63.77 1.9.91.28.14.47.21.54.32.07.12.07.66-.17 1.33z" />
+              </svg>
+            }
+            @case ('whatsapp_call') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5C4 4.7 4.7 4 5.5 4h2c.7 0 1.3.5 1.5 1.2l.7 3a1.5 1.5 0 01-.7 1.6l-1.3.8a12 12 0 005.7 5.7l.8-1.3a1.5 1.5 0 011.6-.7l3 .7c.7.2 1.2.8 1.2 1.5v2c0 .8-.7 1.5-1.5 1.5A15.5 15.5 0 014 5.5z" />
+              </svg>
+            }
+            @case ('sms') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 11.5a7.5 7.5 0 01-10.9 6.7L4 19.5l1.3-4.1A7.5 7.5 0 1120 11.5z" />
+                <path stroke-linecap="round" d="M8.5 11h7M8.5 14h4" />
+              </svg>
+            }
+            @case ('email') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.8 7.5l8.2 5.6 8.2-5.6" />
+              </svg>
+            }
+            @case ('api') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 7.5L5 12l4.5 4.5M14.5 7.5L19 12l-4.5 4.5" />
+              </svg>
+            }
+            @case ('telegram') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.6 4.2 3.3 11.3c-1 .4-1 1.8 0 2.1l4.5 1.4 1.7 5.3c.3.8 1.3 1 1.9.4l2.5-2.4 4.5 3.3c.7.5 1.7.1 1.9-.7l3-14.5c.2-.9-.7-1.7-1.7-1.3zM8.8 14.1l9-5.6-7.4 6.9-.3 3-1.3-4.3z" />
+              </svg>
+            }
+            @case ('line') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3C6.8 3 2.5 6.4 2.5 10.6c0 3.8 3.4 7 8 7.6.3.1.7.2.8.5.1.3.1.7 0 1l-.1.8c0 .2-.2.9.8.5s5.4-3.2 7.4-5.5c1.3-1.4 2.1-3 2.1-4.9C21.5 6.4 17.2 3 12 3zM8.3 13H6.6c-.2 0-.4-.2-.4-.4V9.2c0-.2.2-.4.4-.4h.4c.2 0 .4.2.4.4v2.9h.9c.2 0 .4.2.4.4v.1c0 .2-.2.4-.4.4zm2-.4c0 .2-.2.4-.4.4h-.4c-.2 0-.4-.2-.4-.4V9.2c0-.2.2-.4.4-.4h.4c.2 0 .4.2.4.4v3.4zm4-.0c0 .2-.1.3-.3.4h-.5l-1.6-2.1v1.7c0 .2-.2.4-.4.4h-.4c-.2 0-.4-.2-.4-.4V9.2c0-.2.2-.4.4-.4h.5l1.6 2.2V9.2c0-.2.2-.4.4-.4h.3c.2 0 .4.2.4.4v3.4zm3-2.1c.2 0 .4.2.4.4v.1c0 .2-.2.4-.4.4h-.9v.6h.9c.2 0 .4.2.4.4v.1c0 .2-.2.4-.4.4h-1.7c-.2 0-.4-.2-.4-.4V9.2c0-.2.2-.4.4-.4h1.7c.2 0 .4.2.4.4v.1c0 .2-.2.4-.4.4h-.9v.6h.9z" />
+              </svg>
+            }
+            @case ('instagram') {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+                <circle cx="12" cy="12" r="3.8" />
+                <circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none" />
+              </svg>
+            }
+            @default {
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 003.5-3.5V7a3.5 3.5 0 10-7 0v5a3.5 3.5 0 003.5 3.5z" />
+                <path stroke-linecap="round" d="M5.5 11.5a6.5 6.5 0 0013 0M12 18.5V21" />
+              </svg>
+            }
+          }
+        </span>
+
+        <span class="block text-sm font-semibold text-ink-900">{{ channel.title }}</span>
+        <span class="block text-xs leading-relaxed text-ink-500">{{ channel.description }}</span>
+      </button>
+    }
+  </div>
+</div>

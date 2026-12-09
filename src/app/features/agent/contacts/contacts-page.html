@@ -1,0 +1,473 @@
+<div class="flex min-h-0 flex-1">
+  <!-- List -->
+  <div class="flex min-w-0 flex-1 flex-col pt-12 md:pt-0">
+    <header class="shrink-0 border-b border-ink-100 bg-surface-raised px-4 py-4 sm:px-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <h1 class="font-display text-xl font-semibold text-ink-900">Contacts</h1>
+          <p class="mt-0.5 text-sm text-ink-500">{{ rangeLabel() }}</p>
+        </div>
+        <button type="button" (click)="openCreate()"
+                class="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+          + New contact
+        </button>
+      </div>
+
+      <div class="relative mt-3 max-w-md">
+        <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-300" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+        </svg>
+        <!-- type="text", not "search": Chromium renders its own clear button for search inputs,
+             which would sit beside this one's and show two crosses. -->
+        <input type="text" placeholder="Search name, email or phone"
+               [value]="searchText()" (input)="onSearchInput($any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface py-2 pl-9 pr-9 text-sm text-ink-900 placeholder:text-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+        @if (searchText()) {
+          <button type="button" (click)="clearSearch()" aria-label="Clear search"
+                  class="absolute right-2 top-2 rounded-full p-1 text-ink-300 hover:bg-surface-muted hover:text-ink-700">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (error()) {
+      <p class="shrink-0 border-b border-danger-500/20 bg-danger-50 px-4 py-2.5 text-sm text-danger-500 sm:px-6">{{ error() }}</p>
+    }
+
+    <div class="min-h-0 flex-1 overflow-auto">
+      @if (contacts().length === 0 && !loading()) {
+        <ui-empty-state icon="🔍"
+                        [title]="searchText() ? 'No contacts match that search' : 'No contacts yet'"
+                        [description]="searchText() ? 'Try a different name, email or phone number.' : 'Contacts appear here as soon as someone messages one of your channels.'" />
+      } @else {
+        <table class="w-full min-w-[760px] text-left text-sm">
+          <thead class="sticky top-0 z-10 border-b border-ink-100 bg-surface-muted/90 text-xs uppercase tracking-wide text-ink-500 backdrop-blur">
+            <tr>
+              <th class="px-4 py-2.5 font-medium sm:px-6">Contact</th>
+              <th class="px-4 py-2.5 font-medium">Phone</th>
+              <th class="px-4 py-2.5 font-medium">Company</th>
+              <th class="px-4 py-2.5 font-medium">Channels</th>
+              <th class="px-4 py-2.5 font-medium">Last activity</th>
+              <th class="px-4 py-2.5"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            @for (contact of contacts(); track contact.id) {
+              <tr (click)="select(contact)"
+                  class="cursor-pointer transition hover:bg-surface-muted/60"
+                  [class.bg-brand-50]="selectedId() === contact.id">
+                <td class="px-4 py-3 sm:px-6">
+                  <div class="flex items-center gap-3">
+                    <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="34" />
+                    <div class="min-w-0">
+                      <p class="truncate font-medium text-ink-900">
+                        {{ contact.name }}
+                        @if (contact.blocked) {
+                          <span class="ml-1.5 rounded bg-danger-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-danger-500">Blocked</span>
+                        }
+                      </p>
+                      <p class="truncate text-xs text-ink-500">{{ contact.email || '—' }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-ink-700">{{ contact.phoneNumber || '—' }}</td>
+                <td class="px-4 py-3 text-ink-700">{{ contact.company || '—' }}</td>
+                <td class="px-4 py-3">
+                  @if (contact.contactInboxes.length) {
+                    <span class="text-ink-700">{{ contact.contactInboxes.length }}</span>
+                  } @else {
+                    <span class="text-ink-300">—</span>
+                  }
+                </td>
+                <td class="px-4 py-3 text-ink-500">
+                  {{ contact.lastActivityAt ? relativeTime(contact.lastActivityAt) : '—' }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" (click)="openEdit(contact); $event.stopPropagation()"
+                          class="text-xs font-medium text-ink-500 hover:text-ink-900">Edit</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (loading()) {
+        <p class="px-4 py-3 text-sm text-ink-500 sm:px-6">Loading…</p>
+      }
+    </div>
+
+    <!-- Pagination -->
+    <div class="flex shrink-0 items-center justify-between border-t border-ink-100 bg-surface-raised px-4 py-2.5 sm:px-6">
+      <span class="text-xs text-ink-500">Page {{ contactsService.page() }} of {{ contactsService.totalPages() }}</span>
+      <div class="flex gap-2">
+        <button type="button" (click)="goToPage(contactsService.page() - 1)"
+                [disabled]="!contactsService.hasPrevious() || loading()"
+                class="rounded-lg border border-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 transition hover:bg-surface-muted disabled:opacity-40 disabled:hover:bg-transparent">
+          Previous
+        </button>
+        <button type="button" (click)="goToPage(contactsService.page() + 1)"
+                [disabled]="!contactsService.hasNext() || loading()"
+                class="rounded-lg border border-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 transition hover:bg-surface-muted disabled:opacity-40 disabled:hover:bg-transparent">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail -->
+  @if (selected(); as contact) {
+    <!-- Overlays until `lg`, not `md`: at tablet width the sidebar plus the table plus a 20rem
+         panel leaves the table unreadable, so the panel floats over it instead. -->
+    <aside class="fixed inset-y-0 right-0 z-50 w-[90vw] max-w-sm shrink-0 overflow-y-auto border-l border-ink-100 bg-surface-raised shadow-2xl lg:static lg:z-auto lg:w-80 lg:max-w-none lg:shadow-none">
+      <div class="flex items-start justify-between gap-2 border-b border-ink-100 px-5 py-4">
+        <div class="flex min-w-0 items-center gap-3">
+          <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="44" />
+          <div class="min-w-0">
+            <p class="truncate font-display font-semibold text-ink-900">{{ contact.name }}</p>
+            <p class="truncate text-xs text-ink-500">{{ contact.email || contact.phoneNumber || contact.identifier }}</p>
+          </div>
+        </div>
+        <button type="button" (click)="selectedId.set(null)" aria-label="Close"
+                class="shrink-0 rounded-full p-1.5 text-ink-500 hover:bg-surface-muted hover:text-ink-900">
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex gap-2 px-5 py-4">
+        <button type="button" (click)="openCompose(contact)"
+                class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 01-11.6 7.1L4 20l.9-4.4A8 8 0 1120 12z" />
+          </svg>
+          Send message
+        </button>
+        <button type="button" (click)="openEdit(contact)"
+                class="rounded-lg border border-ink-100 px-3 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">
+          Edit
+        </button>
+      </div>
+
+      <!-- Attributes -->
+      <section class="border-t border-ink-100 px-5 py-4">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Details</h3>
+        <dl class="space-y-2 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">Phone</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ contact.phoneNumber || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">Email</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ contact.email || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">Company</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ contact.company || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">Location</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">
+              {{ location(contact) }}
+            </dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">First seen</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ contact.createdAt ? fullDateTime(contact.createdAt) : '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
+            <dt class="text-ink-500">Last activity</dt>
+            <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ contact.lastActivityAt ? fullDateTime(contact.lastActivityAt) : '—' }}</dd>
+          </div>
+        </dl>
+        @if (contact.description) {
+          <p class="mt-3 whitespace-pre-wrap text-sm text-ink-700">{{ contact.description }}</p>
+        }
+      </section>
+
+      <!-- Channels -->
+      <section class="border-t border-ink-100 px-5 py-4">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Channels</h3>
+        @for (ci of contact.contactInboxes; track ci.inboxId + ci.sourceId) {
+          <div class="mb-2 rounded-lg border border-ink-100 px-3 py-2 last:mb-0">
+            <p class="truncate text-sm font-medium text-ink-900">{{ ci.inboxName || inboxName(ci.inboxId) }}</p>
+            <p class="truncate font-mono text-xs text-ink-500">{{ ci.sourceId }}</p>
+          </div>
+        } @empty {
+          <p class="text-sm text-ink-500">Not linked to any channel yet.</p>
+        }
+      </section>
+
+      <!-- Conversations -->
+      <section class="border-t border-ink-100 px-5 py-4">
+        <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Conversations</h3>
+        @if (selectedConversations() === null) {
+          <p class="text-sm text-ink-500">Loading…</p>
+        } @else {
+          @for (conversation of selectedConversations()!; track conversation.id) {
+            <button type="button" (click)="openConversation(conversation)"
+                    class="mb-2 block w-full rounded-lg border border-ink-100 px-3 py-2 text-left transition last:mb-0 hover:border-brand-300 hover:bg-brand-50">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-sm font-medium text-ink-900">#{{ conversation.id }} · {{ inboxName(conversation.inboxId) }}</span>
+                <ui-status-badge [status]="conversation.status" />
+              </div>
+              <p class="mt-0.5 truncate text-xs text-ink-500">{{ conversation.lastMessagePreview || 'No messages' }}</p>
+            </button>
+          } @empty {
+            <p class="text-sm text-ink-500">No conversations yet.</p>
+          }
+        }
+      </section>
+
+      <!-- Custom attributes -->
+      @if (customEntries(contact).length) {
+        <section class="border-t border-ink-100 px-5 py-4">
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Custom attributes</h3>
+          <dl class="space-y-2 text-sm">
+            @for (entry of customEntries(contact); track entry.key) {
+              <div class="flex justify-between gap-3">
+                <dt class="capitalize text-ink-500">{{ entry.key }}</dt>
+                <dd class="min-w-0 truncate text-right font-medium text-ink-900">{{ entry.value }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+      }
+
+      <!-- Social -->
+      @if (socialEntries(contact).length) {
+        <section class="border-t border-ink-100 px-5 py-4">
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Social</h3>
+          @for (entry of socialEntries(contact); track entry.key) {
+            <p class="mb-1 truncate text-sm last:mb-0">
+              <span class="capitalize text-ink-500">{{ entry.key }}:</span>
+              <span class="text-ink-700">{{ entry.value }}</span>
+            </p>
+          }
+        </section>
+      }
+    </aside>
+  }
+</div>
+
+<!-- New conversation -->
+@if (composeFor(); as contact) {
+  <ui-modal [title]="'Message ' + contact.name" [width]="520" (dismiss)="closeCompose()">
+    @if (composeInboxes() === null) {
+      <p class="text-sm text-ink-500">Checking which channels can reach {{ contact.name }}…</p>
+    } @else if (composeInboxes()!.length === 0) {
+      <!-- Chatwoot only offers channels it can actually address this person on. -->
+      <p class="rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
+        No inbox can reach {{ contact.name }}. A contact needs a phone number for WhatsApp or SMS,
+        or an email address for an email inbox, before a conversation can be started.
+      </p>
+      <div class="mt-5 flex justify-end">
+        <button type="button" (click)="closeCompose()"
+                class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Close</button>
+      </div>
+    } @else {
+      <div>
+        <span class="mb-1.5 block text-sm font-medium text-ink-700">Send from</span>
+        <div class="space-y-1.5">
+          @for (option of composeInboxes()!; track option.inboxId) {
+            <label class="flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition"
+                   [class]="composeInboxId() === option.inboxId
+                              ? 'border-brand-300 bg-brand-50'
+                              : 'border-ink-100 hover:bg-surface-muted'">
+              <input type="radio" name="compose-inbox" [checked]="composeInboxId() === option.inboxId"
+                     (change)="chooseInbox(option.inboxId)"
+                     class="h-4 w-4 shrink-0 border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+              <ui-channel-icon [channelType]="option.channelType" [size]="16" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-medium text-ink-900">{{ option.inboxName }}</span>
+                <span class="block truncate font-mono text-[11px] text-ink-500">{{ option.sourceId }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      </div>
+
+      @if (composeInboxId() === null) {
+        <p class="mt-4 text-sm text-ink-500">Choose a channel to continue.</p>
+      } @else if (composeIsWhatsApp()) {
+        <!-- A first WhatsApp message is by definition outside the 24-hour window, so Meta only
+             accepts an approved template. A free-text box here would be a guaranteed rejection. -->
+        <div class="mt-4">
+          <div class="mb-1.5 flex items-center justify-between gap-2">
+            <span class="text-sm font-medium text-ink-700">Template</span>
+            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+              Required on WhatsApp
+            </span>
+          </div>
+
+          @if (composeTemplatesLoading()) {
+            <p class="rounded-lg border border-ink-100 px-3 py-2.5 text-sm text-ink-500">
+              {{ composeSyncing() ? 'Syncing templates from Meta…' : 'Loading templates…' }}
+            </p>
+          } @else if (templatesService.error(); as err) {
+            <!-- A failed fetch is not the same as an empty account; say which it was. -->
+            <div class="rounded-lg bg-danger-50 px-3 py-2.5">
+              <p class="text-sm text-danger-500">{{ err }}</p>
+              <button type="button" (click)="syncTemplates()"
+                      class="mt-2 text-xs font-medium text-brand-600 hover:text-brand-700">Try again</button>
+            </div>
+          } @else if (composeTemplates().length === 0) {
+            <div class="rounded-lg bg-amber-50 px-3 py-2.5">
+              <p class="text-sm text-amber-800">
+                This inbox has no approved templates yet. Templates are created and approved in
+                Meta's WhatsApp Manager; once approved, pull them in here.
+              </p>
+              <button type="button" (click)="syncTemplates()" [disabled]="composeSyncing()"
+                      class="mt-2 rounded-lg border border-amber-300 bg-surface-raised px-2.5 py-1 text-xs font-medium text-amber-800 transition hover:bg-amber-100 disabled:opacity-50">
+                Sync from Meta
+              </button>
+            </div>
+          } @else if (!composeTemplate()) {
+            <div class="max-h-52 space-y-1.5 overflow-y-auto rounded-lg border border-ink-100 p-1.5">
+              @for (template of composeTemplates(); track template.id) {
+                <button type="button" (click)="chooseTemplate(template)"
+                        class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-surface-muted">
+                  <span class="flex items-center gap-2">
+                    <span class="truncate text-sm font-medium text-ink-900">{{ template.name }}</span>
+                    <span class="shrink-0 rounded border border-ink-200 px-1 text-[10px] uppercase text-ink-400">{{ template.language }}</span>
+                  </span>
+                  <span class="mt-0.5 block truncate text-xs text-ink-500">{{ template.body }}</span>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="rounded-lg border border-ink-100 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-ink-900">{{ composeTemplate()!.name }}</p>
+                  <p class="text-[11px] uppercase text-ink-400">{{ composeTemplate()!.language }}</p>
+                </div>
+                <button type="button" (click)="composeTemplate.set(null)"
+                        class="shrink-0 text-xs font-medium text-ink-500 hover:text-ink-900">Change</button>
+              </div>
+
+              @if (composeTemplate()!.variables.length) {
+                <div class="mt-3 space-y-2">
+                  @for (label of composeTemplate()!.variables; track $index) {
+                    <label class="block">
+                      <span class="mb-1 block text-xs font-medium text-ink-600">{{ label }}</span>
+                      <input type="text" [value]="composeVars()[$index] || ''"
+                             (input)="setComposeVar($index, $any($event.target).value)"
+                             class="w-full rounded-lg border border-ink-100 bg-surface px-2.5 py-1.5 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                    </label>
+                  }
+                </div>
+              }
+
+              <div class="mt-3 rounded-lg bg-surface px-3 py-2">
+                <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ink-400">Preview</p>
+                <p class="whitespace-pre-wrap text-sm text-ink-900">{{ composeRendered() }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <label class="mt-4 block">
+          <span class="mb-1 block text-sm font-medium text-ink-700">Message</span>
+          <textarea rows="4" [value]="composeMessage()" (input)="composeMessage.set($any($event.target).value)"
+                    [placeholder]="'Write the first message to ' + contact.name + '…'"
+                    class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
+        </label>
+      }
+
+      @if (composeError(); as err) {
+        <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+      }
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" (click)="closeCompose()"
+                class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+        <button type="button" (click)="sendFirstMessage()" [disabled]="!composeReady() || composeSending()"
+                class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+          {{ composeSending() ? 'Sending…' : 'Send message' }}
+        </button>
+      </div>
+    }
+  </ui-modal>
+}
+
+<!-- Create / edit -->
+@if (creating() || editing()) {
+  <ui-modal [title]="creating() ? 'New contact' : 'Edit contact'" [width]="560" (dismiss)="closeForm()">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block sm:col-span-2">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Name</span>
+        <input type="text" [value]="form().name" (input)="patchForm('name', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Phone</span>
+        <input type="tel" placeholder="+201000000000" [value]="form().phoneNumber"
+               (input)="patchForm('phoneNumber', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+        <span class="mt-1 block text-xs text-ink-500">Must be E.164, or the Backend Service rejects it.</span>
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Email</span>
+        <input type="email" [value]="form().email" (input)="patchForm('email', $any($event.target).value)"
+               [disabled]="creating()"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50" />
+        @if (creating()) {
+          <span class="mt-1 block text-xs text-ink-500">Set after the contact exists.</span>
+        }
+      </label>
+
+      <label class="block sm:col-span-2">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Identifier</span>
+        <input type="text" [value]="form().identifier" (input)="patchForm('identifier', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+        <span class="mt-1 block text-xs text-ink-500">Your own stable id for this person. The Backend Service deduplicates on it.</span>
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Company</span>
+        <input type="text" [value]="form().company" (input)="patchForm('company', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+
+      <label class="block">
+        <span class="mb-1 block text-sm font-medium text-ink-700">City</span>
+        <input type="text" [value]="form().city" (input)="patchForm('city', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+
+      <label class="block sm:col-span-2">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Country</span>
+        <input type="text" [value]="form().country" (input)="patchForm('country', $any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </label>
+
+      <label class="block sm:col-span-2">
+        <span class="mb-1 block text-sm font-medium text-ink-700">Notes</span>
+        <textarea rows="3" [value]="form().description" (input)="patchForm('description', $any($event.target).value)"
+                  class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
+      </label>
+    </div>
+
+    @if (formError()) {
+      <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ formError() }}</p>
+    }
+
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="closeForm()"
+              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">
+        Cancel
+      </button>
+      <button type="button" (click)="save()" [disabled]="saving()"
+              class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-50">
+        {{ saving() ? 'Saving…' : creating() ? 'Create contact' : 'Save changes' }}
+      </button>
+    </div>
+  </ui-modal>
+}

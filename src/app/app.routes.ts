@@ -1,0 +1,128 @@
+import { Routes } from '@angular/router';
+import { agentGuard, adminGuard } from './core/guards/role.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+  },
+  // The old /admin URLs now live under /settings, which is where Chatwoot puts them.
+  { path: 'admin', pathMatch: 'full', redirectTo: 'settings' },
+  { path: 'admin/agents', redirectTo: 'settings/agents' },
+  { path: 'admin/inboxes', redirectTo: 'settings/inboxes' },
+  { path: 'admin/settings', redirectTo: 'settings/policies' },
+  {
+    /**
+     * The agent shell is a LAYOUT route at the root rather than at `/inbox`.
+     *
+     * It owns the sidebar, which has to stay put across every agent screen, while each screen
+     * keeps a URL of its own: `/inbox`, `/inbox/:id`, `/contacts`. Nesting them under `/inbox`
+     * instead would either give contacts the URL `/inbox/contacts` - which `:id` would also
+     * match, so order would decide the winner - or force a second copy of the sidebar.
+     *
+     * It must come AFTER `login` and `admin`, because a path-less-prefix route matches eagerly.
+     */
+    path: '',
+    canActivate: [agentGuard],
+    loadComponent: () => import('./features/agent/shell/agent-shell').then((m) => m.AgentShell),
+    children: [
+      {
+        path: 'inbox',
+        loadComponent: () =>
+          import('./features/agent/conversation-empty/conversation-empty').then((m) => m.ConversationEmpty),
+      },
+      {
+        path: 'inbox/:id',
+        loadComponent: () =>
+          import('./features/agent/conversation-thread/conversation-thread').then((m) => m.ConversationThread),
+      },
+      {
+        path: 'contacts',
+        loadComponent: () => import('./features/agent/contacts/contacts-page').then((m) => m.ContactsPage),
+      },
+      {
+        /**
+         * Settings lives inside the agent shell so the main rail stays put, and brings its own
+         * section menu - the same two-column arrangement Chatwoot uses.
+         */
+        path: 'settings',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/settings/settings-shell').then((m) => m.SettingsShell),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'general' },
+          {
+            path: 'general',
+            loadComponent: () =>
+              import('./features/settings/sections/general-settings').then((m) => m.GeneralSettings),
+          },
+          {
+            path: 'agents',
+            loadComponent: () => import('./features/admin/agents/agents-list').then((m) => m.AgentsList),
+          },
+          {
+            path: 'inboxes',
+            loadComponent: () => import('./features/admin/inboxes/inboxes-list').then((m) => m.InboxesList),
+          },
+          {
+            // Before `inboxes/:id`, or `:id` would swallow it and try to load inbox "new".
+            path: 'inboxes/new',
+            loadComponent: () =>
+              import('./features/settings/sections/inbox-new').then((m) => m.InboxNew),
+          },
+          {
+            path: 'inboxes/new/:channel',
+            loadComponent: () =>
+              import('./features/settings/sections/inbox-new-channel').then((m) => m.InboxNewChannel),
+          },
+          {
+            path: 'inboxes/:id',
+            loadComponent: () =>
+              import('./features/settings/sections/inbox-detail').then((m) => m.InboxDetail),
+          },
+          {
+            path: 'teams',
+            loadComponent: () =>
+              import('./features/settings/sections/teams-settings').then((m) => m.TeamsSettings),
+          },
+          {
+            path: 'labels',
+            loadComponent: () =>
+              import('./features/settings/sections/labels-settings').then((m) => m.LabelsSettings),
+          },
+          {
+            path: 'custom-attributes',
+            loadComponent: () =>
+              import('./features/settings/sections/attributes-settings').then((m) => m.AttributesSettings),
+          },
+          {
+            path: 'canned-responses',
+            loadComponent: () =>
+              import('./features/settings/sections/canned-settings').then((m) => m.CannedSettings),
+          },
+          {
+            path: 'automations',
+            loadComponent: () =>
+              import('./features/settings/sections/automations-settings').then((m) => m.AutomationsSettings),
+          },
+          {
+            path: 'integrations',
+            loadComponent: () =>
+              import('./features/settings/sections/integrations-settings').then((m) => m.IntegrationsSettings),
+          },
+          {
+            path: 'audit-logs',
+            loadComponent: () =>
+              import('./features/settings/sections/audit-settings').then((m) => m.AuditSettings),
+          },
+          {
+            path: 'policies',
+            loadComponent: () =>
+              import('./features/admin/settings/settings-page').then((m) => m.SettingsPage),
+          },
+        ],
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'login' },
+];

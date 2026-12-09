@@ -1,0 +1,124 @@
+<div class="flex min-h-0 flex-1 pt-12 md:pt-0">
+  <!-- Section menu. A drawer on phones, a column from `md` up, mirroring Chatwoot's layout. -->
+  @if (menuOpen()) {
+    <div class="fixed inset-0 z-40 bg-ink-900/50 md:hidden" (click)="menuOpen.set(false)"></div>
+  }
+
+  <nav class="fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-ink-100 bg-surface-raised transition-transform duration-200 md:static md:z-auto md:w-72 md:translate-x-0"
+       [class.-translate-x-full]="!menuOpen()"
+       aria-label="Settings sections">
+    <div class="shrink-0 border-b border-ink-100 px-5 py-4">
+      <h1 class="font-display text-lg font-semibold text-ink-900">Settings</h1>
+      <p class="mt-0.5 truncate text-xs text-ink-500">{{ accountName() }}</p>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-y-auto p-2">
+      @for (section of sections(); track section.path) {
+        <a [routerLink]="section.path" (click)="menuOpen.set(false)"
+           routerLinkActive="!bg-brand-50 !text-brand-700"
+           class="mb-0.5 flex items-start gap-3 rounded-lg px-3 py-2.5 text-ink-700 transition hover:bg-surface-muted">
+          <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: section.icon }" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium">{{ section.label }}</span>
+            <span class="block truncate text-xs text-ink-500">{{ section.description }}</span>
+          </span>
+        </a>
+      }
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <div class="shrink-0 border-b border-ink-100 bg-surface-raised px-4 py-2.5 md:hidden">
+      <button type="button" (click)="menuOpen.set(true)"
+              class="flex items-center gap-2 text-sm font-medium text-ink-700">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        Settings sections
+      </button>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto">
+      <router-outlet />
+    </div>
+  </div>
+</div>
+
+<!-- Icons, kept in one template so a section only names its glyph. -->
+<ng-template #icon let-name>
+  <span class="mt-0.5 shrink-0">
+    @switch (name) {
+      @case ('cog') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="2.75" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 14a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5v.2a2 2 0 11-4 0v-.1a1.6 1.6 0 00-1-1.5 1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H3a2 2 0 110-4h.1a1.6 1.6 0 001.5-1 1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V3a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1h.2a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z" />
+        </svg>
+      }
+      @case ('agents') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M12.5 7a3 3 0 11-6 0 3 3 0 016 0zM17 7.5a3 3 0 011.5 5.6M21 19v-1a4 4 0 00-3-3.8" />
+        </svg>
+      }
+      @case ('teams') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="9" cy="8" r="3" /><circle cx="17" cy="9.5" r="2.2" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0111 0M16.5 14.5a4 4 0 014 4.5" />
+        </svg>
+      }
+      @case ('inbox') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h4l1.5 2.5h7L17 13h4M3 13l2-7h14l2 7v5a1 1 0 01-1 1H4a1 1 0 01-1-1v-5z" />
+        </svg>
+      }
+      @case ('label') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5V5a2 2 0 012-2h5.5a2 2 0 011.4.6l8 8a2 2 0 010 2.8l-5.5 5.5a2 2 0 01-2.8 0l-8-8A2 2 0 013 10.5z" />
+          <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+        </svg>
+      }
+      @case ('attributes') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" d="M5 7h14M5 12h14M5 17h8" />
+        </svg>
+      }
+      @case ('automation') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L5 13.5h5.5L10 21l8-10.5h-5.5L13 3z" />
+        </svg>
+      }
+      @case ('macro') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3.5" y="4.5" width="17" height="6" rx="2" /><rect x="3.5" y="13.5" width="17" height="6" rx="2" />
+        </svg>
+      }
+      @case ('canned') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12a8 8 0 01-11.6 7.1L4 20l.9-4.4A8 8 0 1120 12z" />
+          <path stroke-linecap="round" d="M8.5 11h7M8.5 14h4" />
+        </svg>
+      }
+      @case ('audit') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
+          <path stroke-linecap="round" d="M9 13h6M9 16.5h4" />
+        </svg>
+      }
+      @case ('integrations') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6.5l3-3a3.5 3.5 0 015 5l-3 3M13.5 17.5l-3 3a3.5 3.5 0 01-5-5l3-3M9 15l6-6" />
+        </svg>
+      }
+      @case ('apps') {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="4" y="4" width="7" height="7" rx="1.8" /><rect x="13" y="4" width="7" height="7" rx="1.8" />
+          <rect x="4" y="13" width="7" height="7" rx="1.8" /><rect x="13" y="13" width="7" height="7" rx="1.8" />
+        </svg>
+      }
+      @default {
+        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5h4a2 2 0 012 2V19a2 2 0 00-2-2H4V5.5zM20 5.5h-4a2 2 0 00-2 2V19a2 2 0 012-2h4V5.5z" />
+        </svg>
+      }
+    }
+  </span>
+</ng-template>

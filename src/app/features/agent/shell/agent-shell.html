@@ -1,0 +1,217 @@
+<div class="relative flex h-screen overflow-hidden bg-surface font-body">
+  <!-- Labelled navigation rail: its own component, and a slide-over drawer on phones. -->
+  <app-agent-sidebar />
+
+  <!-- Mobile header: opens the drawer and names the current scope (phones only, list view). -->
+  <div class="absolute inset-x-0 top-0 z-30 flex items-center gap-2 border-b border-ink-100 bg-surface-raised px-3 py-2 md:hidden"
+       [class.hidden]="mobileShowThread()">
+    <button type="button" (click)="nav.mobileOpen.set(true)" aria-label="Open navigation"
+            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-500 hover:bg-surface-muted hover:text-ink-900">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+    <span class="min-w-0 flex-1 truncate font-display text-sm font-semibold text-ink-900">{{ pageTitle() }}</span>
+    <span class="h-2 w-2 shrink-0 rounded-full" [class]="connectionDot()" [title]="connectionLabel()"></span>
+  </div>
+
+  <!-- Conversation list -->
+  <section class="shrink-0 flex-col overflow-hidden border-r border-ink-100 bg-surface-raised pt-12 transition-all duration-200 md:pt-0"
+            [class]="listSectionClass()">
+  @if (listOpen()) {  <div class="flex h-full w-full shrink-0 flex-col md:w-[22rem]">
+    <!-- Header -->
+    <div class="shrink-0 px-4 pb-3 pt-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="truncate font-display text-lg font-semibold text-ink-900">{{ nav.title() }}</h1>
+          <p class="mt-0.5 truncate text-xs text-ink-500">{{ listSubtitle() }}</p>
+        </div>
+        <button type="button" (click)="filtersOpen.set(!filtersOpen())"
+                [attr.aria-expanded]="filtersOpen()" title="Filters"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-100 transition"
+                [class]="filtersOpen() ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-muted hover:text-ink-900'">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path stroke-linecap="round" d="M4 7h16M7 12h10M10 17h4" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="relative mt-3">
+        <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-ink-300" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+        </svg>
+        <input type="text" placeholder="Search name or message"
+               [value]="nav.query()" (input)="nav.query.set($any($event.target).value)"
+               class="w-full rounded-lg border border-ink-100 bg-surface py-2 pl-9 pr-3 text-sm text-ink-900 placeholder:text-ink-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+      </div>
+    </div>
+
+    <!-- Filters. Collapsed by default on purpose: the sidebar already sets the scope, and two
+         rows of chips above every list is a lot of chrome for something rarely changed. -->
+    @if (filtersOpen()) {
+      <div class="shrink-0 px-4 pb-3">
+        @if (nav.showAssigneeTabs()) {
+          <div class="flex gap-0.5 rounded-lg bg-surface-muted p-0.5">
+            @for (t of assigneeTabs(); track t.id) {
+              <button type="button" (click)="tab.set($any(t.id))"
+                      class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition"
+                      [class]="tab() === t.id ? 'bg-surface-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'">
+                {{ t.label }}
+                @if (t.count > 0) {
+                  <span class="rounded-full px-1.5 text-[10px] font-semibold leading-4"
+                        [class]="t.id === 'mine' ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-600'">{{ t.count }}</span>
+                }
+              </button>
+            }
+          </div>
+        }
+
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          @for (s of ['all','open','pending','snoozed','resolved']; track s) {
+            <button type="button" (click)="status.set($any(s))"
+                    class="shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium capitalize transition"
+                    [class]="status() === s ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-100 text-ink-500 hover:bg-surface-muted'">
+              {{ s }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Rows -->
+    <div class="min-h-0 flex-1 overflow-y-auto border-t border-ink-100">
+      @if (rows().length === 0) {
+        <ui-empty-state icon="📭" title="No conversations here" description="Try a different tab, status or search." />
+      }
+      @for (row of rows(); track row.conversation.id) {
+        <button type="button" (click)="openConversation(row.conversation.id)"
+                (contextmenu)="openContextMenu($event, row.conversation)"
+                class="relative flex w-full items-start gap-3 border-b border-ink-100/70 py-3 pl-4 pr-3 text-left transition"
+                [class]="selectedConversationId() === row.conversation.id
+                          ? 'bg-brand-50 before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-brand-600'
+                          : 'hover:bg-surface-muted/70'">
+          <!-- Avatar carries the channel it arrived on, so a mixed list stays readable. -->
+          <span class="relative shrink-0">
+            <ui-avatar [initials]="row.contact.initials" [color]="row.contact.avatarColor" [size]="40" />
+            <span class="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-surface-raised text-success-600 ring-2 ring-surface-raised">
+              <ui-channel-icon [channelType]="row.channelType" [size]="12" />
+            </span>
+          </span>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="truncate text-sm font-semibold text-ink-900">{{ row.contact.name }}</p>
+              <span class="shrink-0 text-[11px] text-ink-400">{{ row.time }}</span>
+            </div>
+            <p class="mt-0.5 truncate text-sm"
+               [class]="row.conversation.unreadCount > 0 ? 'font-medium text-ink-900' : 'text-ink-500'">
+              {{ row.conversation.lastMessagePreview }}
+            </p>
+            <!-- The inbox is on the card, not behind a click: in a mixed list the channel a
+                 message arrived on changes how you answer it. -->
+            @if (row.inboxName) {
+              <p class="mt-1 flex items-center gap-1 text-[11px] text-ink-400">
+                <ui-channel-icon [channelType]="row.channelType" [size]="11" />
+                <span class="truncate">{{ row.inboxName }}</span>
+              </p>
+            }
+
+            @if (row.conversation.labels.length) {
+              <div class="mt-1.5 flex flex-wrap gap-1">
+                @for (label of row.conversation.labels; track label) {
+                  <span class="rounded-full bg-surface-muted px-1.5 py-0.5 text-[10px] text-ink-600">{{ label }}</span>
+                }
+              </div>
+            }
+
+            <div class="mt-1.5 flex items-center gap-1.5">
+              @if (row.conversation.priority; as priority) {
+                <!-- Priority is set from the right-click menu, so it has to be visible there too. -->
+                <span class="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                      [class]="priorityClass(priority)">{{ priority }}</span>
+              }
+              <ui-status-badge [status]="row.conversation.status" />
+              @if (row.assignee; as assignee) {
+                <ui-avatar [initials]="assignee.initials" [color]="assignee.avatarColor" [size]="16" />
+                <span class="truncate text-xs text-ink-400">{{ assignee.name }}</span>
+              } @else {
+                <span class="text-xs text-ink-400">Unassigned</span>
+              }
+            </div>
+          </div>
+
+          @if (row.conversation.unreadCount > 0) {
+            <span class="mt-1 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-white">
+              {{ row.conversation.unreadCount }}
+            </span>
+          }
+        </button>
+      }
+    </div>
+  </div>
+  } @else {
+  <div class="flex h-full w-full shrink-0 flex-col items-center gap-2 overflow-y-auto py-3 md:w-[4.5rem]">
+    @for (row of rows(); track row.conversation.id) {
+      <button type="button" (click)="openConversation(row.conversation.id)"
+              [title]="row.contact.name + ' · ' + row.conversation.lastMessagePreview"
+              class="relative flex shrink-0 items-center justify-center rounded-full p-0.5 transition hover:ring-2 hover:ring-brand-300"
+              [class.ring-2]="selectedConversationId() === row.conversation.id"
+              [class.ring-brand-500]="selectedConversationId() === row.conversation.id">
+        <ui-avatar [initials]="row.contact.initials" [color]="row.contact.avatarColor" [size]="40" />
+        @if (row.conversation.unreadCount > 0) {
+          <span class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-semibold text-white ring-2 ring-surface-raised">
+            {{ row.conversation.unreadCount }}
+          </span>
+        }
+      </button>
+    }
+  </div>
+  }
+  </section>
+
+  <!-- Conversation list collapse/expand handle (tablet/desktop only) -->
+  @if (showConversationList()) {
+  <button type="button" (click)="listOpen.set(!listOpen())"
+          class="absolute top-4 z-50 hidden h-6 w-6 -translate-x-1/2 items-center justify-center rounded-full border border-ink-200 bg-surface-raised text-ink-500 shadow-sm transition-all duration-200 hover:border-brand-300 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 md:flex"
+          [style.left.px]="listHandleLeft()"
+          [title]="listOpen() ? 'Collapse conversation list' : 'Expand conversation list'"
+          [attr.aria-label]="listOpen() ? 'Collapse conversation list' : 'Expand conversation list'">
+    <svg class="h-3.5 w-3.5 transition-transform duration-200" [class.rotate-180]="!listOpen()" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+    </svg>
+  </button>
+  }
+
+  <!-- Thread / detail -->
+  <main class="min-w-0 flex-1 flex-col" [class]="threadPaneClass()">
+    <router-outlet />
+  </main>
+</div>
+
+<!-- Right-click menu on a conversation row -->
+@if (contextMenu(); as menu) {
+  @if (contextConversation(); as conversation) {
+    <app-conversation-context-menu
+      [conversation]="conversation" [x]="menu.x" [y]="menu.y"
+      (dismiss)="contextMenu.set(null)"
+      (requestDelete)="contextMenu.set(null); confirmingDelete.set($event)" />
+  }
+}
+
+@if (confirmingDelete(); as conversation) {
+  <ui-modal title="Delete conversation" [width]="440" (dismiss)="confirmingDelete.set(null)">
+    <p class="text-sm text-ink-700">
+      Delete this conversation with
+      <span class="font-medium text-ink-900">{{ contacts.getById(conversation.contactId)?.name ?? 'this contact' }}</span>?
+      Every message in it is removed for your whole team. This cannot be undone.
+    </p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="confirmingDelete.set(null)"
+              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+      <button type="button" (click)="confirmDelete()" [disabled]="deleting()"
+              class="rounded-lg bg-danger-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-40">
+        {{ deleting() ? 'Deleting…' : 'Delete conversation' }}
+      </button>
+    </div>
+  </ui-modal>
+}

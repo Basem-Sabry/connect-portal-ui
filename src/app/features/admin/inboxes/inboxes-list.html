@@ -1,0 +1,55 @@
+<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+  <div class="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="font-display text-2xl font-semibold text-ink-900">Inboxes</h1>
+      <p class="mt-1 text-sm text-ink-500">Every channel connected to this account.</p>
+    </div>
+    <a routerLink="/settings/inboxes/new"
+       class="w-full shrink-0 rounded-lg bg-brand-600 px-4 py-2.5 text-center text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 sm:w-auto">
+      + Create inbox
+    </a>
+  </div>
+
+  <div class="grid min-w-0 gap-4 sm:grid-cols-2">
+    @for (inbox of inboxesService.inboxes(); track inbox.id) {
+      <div class="min-w-0 rounded-xl border border-ink-100 bg-surface-raised p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="font-display font-semibold text-ink-900">{{ inbox.name }}</p>
+            <p class="text-sm text-ink-500">{{ inbox.phoneNumber }}</p>
+          </div>
+          <span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">{{ agentCount(inbox.id) }} agents</span>
+        </div>
+
+        <dl class="mt-4 space-y-2 text-xs text-ink-500">
+          <div class="flex justify-between gap-2"><dt class="shrink-0">Inbox identifier</dt><dd class="min-w-0 truncate font-mono text-ink-700">{{ inbox.inboxIdentifier }}</dd></div>
+          <div class="flex justify-between gap-2"><dt class="shrink-0">Callback URL</dt><dd class="min-w-0 truncate text-ink-700">{{ inbox.callbackWebhookUrl }}</dd></div>
+          <div class="flex justify-between"><dt>Created</dt><dd class="text-ink-700">{{ fullDateTime(inbox.createdAt) }}</dd></div>
+        </dl>
+
+        <!-- <div class="mt-4 flex flex-col gap-2 border-t border-ink-100 pt-4">
+          <label class="flex items-center justify-between">
+            <span class="text-sm text-ink-900">Auto-assignment</span>
+            <input type="checkbox" [checked]="inbox.enableAutoAssignment" (change)="toggleAutoAssign(inbox.id, $any($event.target).checked)" />
+          </label>
+          <label class="flex items-center justify-between">
+            <span class="text-sm text-ink-900">Send CSAT survey on resolve</span>
+            <input type="checkbox" [checked]="inbox.csatOnResolve" (change)="toggleCsat(inbox.id, $any($event.target).checked)" />
+          </label>
+        </div> -->
+
+        <a [routerLink]="['/settings/inboxes', inbox.id]"
+           class="mt-4 flex items-center justify-between rounded-lg border border-ink-100 px-3 py-2 text-sm font-medium text-ink-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700">
+          Inbox settings
+          <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L10.832 10 7.23 6.29a.75.75 0 111.04-1.08l4.25 4.25a.75.75 0 010 1.08l-4.25 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+          </svg>
+        </a>
+      </div>
+    }
+  </div>
+</div>
+
+@if (formOpen()) {
+  <app-inbox-form-modal (dismiss)="formOpen.set(false)" />
+}
