@@ -34,6 +34,23 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/superadmin/status/superadmin-status').then((m) => m.SuperAdminStatus),
       },
+      {
+        path: 'accounts',
+        loadComponent: () =>
+          import('./features/superadmin/accounts/accounts-list').then((m) => m.SuperAdminAccounts),
+      },
+      {
+        // Must precede 'accounts/:id', or 'new' is matched as an account id and the detail
+        // page asks the gateway for account NaN.
+        path: 'accounts/new',
+        loadComponent: () =>
+          import('./features/superadmin/accounts/account-new').then((m) => m.SuperAdminAccountNew),
+      },
+      {
+        path: 'accounts/:id',
+        loadComponent: () =>
+          import('./features/superadmin/accounts/account-detail').then((m) => m.SuperAdminAccountDetail),
+      },
     ],
   },
   {
