@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { SessionService } from '../../../core/services/session.service';
+import { landingPathFor } from '../../../core/navigation/landing-path';
 
 /**
  * Lets a user move between the accounts they belong to.
@@ -57,8 +58,11 @@ export class AccountSwitcher {
    * invalidation list. Showing one tenant's data under another's name is the failure this
    * avoids, which is worth more than a slicker transition.
    *
-   * It navigates to the root rather than reloading in place because the current URL — an open
-   * conversation, say — names a record belonging to the account being left.
+   * It leaves the current URL behind rather than reloading in place, because that URL — an open
+   * conversation, say — names a record belonging to the account being left. The destination is
+   * chosen the way the login screen chooses it, from the role of the account just switched TO:
+   * an agent sent to `/settings` would be bounced straight back out by `adminGuard`. It is
+   * deliberately NOT `/`, which the router redirects to `/login` whether or not a session exists.
    */
   protected async switchAccount(accountId: number): Promise<void> {
     if (accountId === this.currentAccountId() || this.switchingTo() !== null) return;
@@ -68,6 +72,6 @@ export class AccountSwitcher {
       this.switchingTo.set(null);
       return;
     }
-    window.location.assign('/');
+    window.location.assign(landingPathFor(this.session.view()));
   }
 }

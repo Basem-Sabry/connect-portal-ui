@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '../../../core/services/session.service';
+import { landingPathFor } from '../../../core/navigation/landing-path';
 
 @Component({
   selector: 'app-login',
@@ -28,6 +29,6 @@ export class Login {
     const ok = await this.session.signIn(this.email().trim(), this.password());
     if (!ok) return;
 
-    this.router.navigateByUrl(this.session.view() === 'admin' ? '/admin' : '/inbox');
+    this.router.navigateByUrl(landingPathFor(this.session.view()));
   }
 }
