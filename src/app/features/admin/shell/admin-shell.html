@@ -65,6 +65,7 @@
       @if (menuOpen()) {
         <div class="fixed inset-0 z-40" (click)="menuOpen.set(false)"></div>
         <div class="absolute bottom-12 left-0 z-50 w-full rounded-xl border border-ink-100 bg-surface-raised p-1.5 shadow-xl">
+          <ui-account-switcher />
           <a routerLink="/inbox" href="/inbox" class="block rounded-lg px-2.5 py-2 text-sm text-ink-700 hover:bg-surface-muted">Switch to agent inbox</a>
           <button type="button" (click)="signOut()" class="block w-full rounded-lg px-2.5 py-2 text-left text-sm text-danger-500 hover:bg-danger-50">Sign out</button>
         </div>

@@ -9,6 +9,7 @@ import { AgentsService } from '../../../core/services/agents.service';
 import { AccountService } from '../../../core/services/account.service';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { ChannelIcon } from '../../../shared/ui/channel-icon/channel-icon';
+import { AccountSwitcher } from '../../../shared/ui/account-switcher/account-switcher';
 import { AgentPresence } from '../../../core/models/agent.model';
 
 const PRESENCE_LABELS: Record<AgentPresence, string> = {
@@ -19,7 +20,7 @@ const PRESENCE_LABELS: Record<AgentPresence, string> = {
 
 @Component({
   selector: 'app-agent-sidebar',
-  imports: [RouterLink, RouterLinkActive, Avatar, ChannelIcon],
+  imports: [RouterLink, RouterLinkActive, Avatar, ChannelIcon, AccountSwitcher],
   templateUrl: './agent-sidebar.html',
   host: { class: 'contents' },
 })

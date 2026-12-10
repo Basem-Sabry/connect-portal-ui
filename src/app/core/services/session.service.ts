@@ -102,6 +102,40 @@ export class SessionService {
   /** True once we know the answer, whichever way it went. */
   readonly accountId = computed(() => this._user()?.accountId ?? null);
 
+
+  /** Accounts this user belongs to, for the switcher. Empty until /me or /login has settled. */
+  readonly accounts = computed(() => this._user()?.accounts ?? []);
+
+  /**
+   * Moves the session to another account this user belongs to.
+   *
+   * Membership is checked by the GATEWAY, not here: the list below only decides what to offer,
+   * and a request for an account the user does not belong to is refused with a 403. The reply
+   * carries the role for the NEW account, which can differ from the old one — a user may be an
+   * administrator in one and an agent in another.
+   *
+   * Callers must reload the app afterwards rather than carry on. Account-scoped data is cached
+   * across a dozen-odd services (conversations, inboxes, contacts, labels, teams, canned
+   * responses, automations, custom attributes, reports…) and the websocket sends the account id
+   * in its subscribe frame when it opens. Invalidating each by hand would work right up until
+   * someone adds a service and forgets — and that failure shows one tenant's data under
+   * another's name, so the blunt route is the safe one here.
+   */
+  async switchAccount(accountId: number): Promise<boolean> {
+    if (accountId === this._user()?.accountId) return true;
+    this._error.set(null);
+
+    try {
+      const user = await firstValueFrom(
+        this.http.post<GatewayUser>(`${environment.auth}/switch-account`, { accountId }),
+      );
+      this._user.set(user);
+      return true;
+    } catch (err) {
+      this._error.set(`Could not switch account: ${ApiError.from(err).detail}`);
+      return false;
+    }
+  }
   async signIn(email: string, password: string): Promise<boolean> {
     if (this._signingIn()) return false;
     this._signingIn.set(true);

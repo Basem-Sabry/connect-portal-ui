@@ -190,6 +190,7 @@
     @if (accountMenuOpen()) {
       <div class="fixed inset-0 z-40" (click)="accountMenuOpen.set(false)"></div>
       <div class="absolute bottom-full left-2 right-2 z-50 mb-1 rounded-xl border border-ink-100 bg-surface-raised p-2 shadow-xl">
+        <ui-account-switcher />
         <button type="button" (click)="setPresence('online')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-surface-muted">
           <span class="h-2 w-2 rounded-full bg-success-500"></span> Available
         </button>
