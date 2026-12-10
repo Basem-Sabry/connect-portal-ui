@@ -15,6 +15,13 @@ interface GatewayUser {
   role: string;
   accountId: number;
   isAdministrator: boolean;
+  /**
+   * Chatwoot's `users.type = 'SuperAdmin'`, as the gateway read it at sign-in.
+   *
+   * Presentation only: it decides what this app RENDERS. Every super admin endpoint re-checks
+   * the server-side session, so tampering with this value in the browser gains nothing.
+   */
+  isSuperAdmin: boolean;
   accounts: { id: number; name: string; role: string }[];
 }
 
@@ -105,6 +112,14 @@ export class SessionService {
 
   /** Accounts this user belongs to, for the switcher. Empty until /me or /login has settled. */
   readonly accounts = computed(() => this._user()?.accounts ?? []);
+
+  /**
+   * Whether to offer the super admin surface at all.
+   *
+   * Unlike `view`, this does NOT change when the user switches account: Chatwoot stores it on
+   * the user row rather than on a membership, so it is a property of the person.
+   */
+  readonly isSuperAdmin = computed(() => this._user()?.isSuperAdmin ?? false);
 
   /**
    * Moves the session to another account this user belongs to.

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { agentGuard, adminGuard } from './core/guards/role.guard';
+import { agentGuard, adminGuard, superAdminGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -12,6 +12,30 @@ export const routes: Routes = [
   { path: 'admin/agents', redirectTo: 'settings/agents' },
   { path: 'admin/inboxes', redirectTo: 'settings/inboxes' },
   { path: 'admin/settings', redirectTo: 'settings/policies' },
+  {
+    /**
+     * The super admin surface, which spans every account rather than living inside one.
+     *
+     * It is NOT nested in the agent shell: that shell's sidebar is account-scoped - channels,
+     * conversation counts, the account switcher - and all of it is meaningless, or actively
+     * misleading, on a page about a different tenant.
+     *
+     * Like `login` and `admin`, it must come before the path-less agent shell below, which
+     * matches eagerly and would otherwise swallow it.
+     */
+    path: 'superadmin',
+    canActivate: [superAdminGuard],
+    loadComponent: () =>
+      import('./features/superadmin/shell/superadmin-shell').then((m) => m.SuperAdminShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'status' },
+      {
+        path: 'status',
+        loadComponent: () =>
+          import('./features/superadmin/status/superadmin-status').then((m) => m.SuperAdminStatus),
+      },
+    ],
+  },
   {
     /**
      * The agent shell is a LAYOUT route at the root rather than at `/inbox`.

@@ -28,6 +28,29 @@ export const agentGuard: CanActivateFn = () => {
   );
 };
 
+/**
+ * Guards the super admin surface, which spans every tenant rather than one account.
+ *
+ * This is a convenience, not the security boundary. The gateway refuses any super admin request
+ * whose session is not flagged, so a user who edits the URL reaches a page that can load no data.
+ * The guard exists so they get a sensible redirect instead of a screen full of 403s.
+ *
+ * A signed-in non-super-admin goes to their inbox rather than to /login: they ARE signed in, and
+ * bouncing them to a login form would suggest their session had expired.
+ */
+export const superAdminGuard: CanActivateFn = () => {
+  const session = inject(SessionService);
+  const router = inject(Router);
+
+  return session.restore().pipe(
+    map(() => {
+      if (session.isSuperAdmin()) return true;
+      if (session.isSignedIn()) return router.parseUrl('/inbox');
+      return router.parseUrl('/login');
+    }),
+  );
+};
+
 export const adminGuard: CanActivateFn = () => {
   const session = inject(SessionService);
   const router = inject(Router);

@@ -205,6 +205,13 @@
           <span class="h-2 w-2 rounded-full" [class]="connectionDot()"></span> {{ connectionLabel() }}
         </p>
         <div class="my-1 h-px bg-ink-100"></div>
+        @if (session.isSuperAdmin()) {
+          <a routerLink="/superadmin" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-700 hover:bg-surface-muted">
+            <span class="rounded bg-amber-400 px-1 text-[10px] font-bold uppercase text-ink-900">SA</span>
+            Super admin
+          </a>
+          <div class="my-1 h-px bg-ink-100"></div>
+        }
         <button type="button" (click)="signOut()" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm text-danger-500 hover:bg-danger-50">
           Sign out
         </button>
