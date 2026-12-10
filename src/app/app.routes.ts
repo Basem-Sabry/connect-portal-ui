@@ -72,6 +72,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/superadmin/users/user-detail').then((m) => m.SuperAdminUserDetail),
       },
+      {
+        path: 'agent-bots',
+        loadComponent: () =>
+          import('./features/superadmin/bots/bots-list').then((m) => m.SuperAdminBotsList),
+      },
+      {
+        // Before ':id', or "new" is parsed as a bot id.
+        path: 'agent-bots/new',
+        loadComponent: () =>
+          import('./features/superadmin/bots/bot-new').then((m) => m.SuperAdminBotNew),
+      },
+      {
+        path: 'agent-bots/:id',
+        loadComponent: () =>
+          import('./features/superadmin/bots/bot-detail').then((m) => m.SuperAdminBotDetail),
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/superadmin/settings/instance-settings').then((m) => m.SuperAdminSettings),
+      },
     ],
   },
   {

@@ -45,13 +45,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
              class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
             Instance status
           </a>
-
-          @for (section of upcoming; track section.label) {
-            <span class="mt-0.5 block cursor-not-allowed rounded-lg px-3 py-2 text-sm text-ink-300"
-                  [title]="section.phase">
-              {{ section.label }}
-            </span>
-          }
+          <a routerLink="/superadmin/agent-bots" routerLinkActive="bg-white font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+            Agent bots
+          </a>
+          <a routerLink="/superadmin/settings" routerLinkActive="bg-white font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+            Instance settings
+          </a>
         </nav>
 
         <main class="min-h-0 flex-1 overflow-y-auto p-6">
@@ -62,8 +63,4 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   `,
 })
 export class SuperAdminShell {
-  protected readonly upcoming = [
-    { label: 'Agent bots', phase: 'Phase 4' },
-    { label: 'Instance settings', phase: 'Phase 4' },
-  ];
 }
