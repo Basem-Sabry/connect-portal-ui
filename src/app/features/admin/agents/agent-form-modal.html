@@ -29,6 +29,64 @@
         </div>
       </div>
 
+      @if (!isEdit()) {
+        <div>
+          <span class="mb-1.5 block text-xs font-medium text-ink-700">How they get access</span>
+          <div class="flex flex-col gap-1.5">
+            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition"
+                   [class.border-brand-400]="requireEmailVerification()" [class.bg-brand-50]="requireEmailVerification()"
+                   [class.border-ink-100]="!requireEmailVerification()">
+              <input type="radio" name="verification" class="mt-0.5" [checked]="requireEmailVerification()"
+                     (change)="setRequireEmailVerification(true)" />
+              <span>
+                <span class="block text-sm font-medium text-ink-900">Email verification</span>
+                <span class="block text-xs text-ink-500">
+                  They get an email, verify their address and choose their own password.
+                </span>
+              </span>
+            </label>
+            <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5 transition"
+                   [class.border-brand-400]="!requireEmailVerification()" [class.bg-brand-50]="!requireEmailVerification()"
+                   [class.border-ink-100]="requireEmailVerification()">
+              <input type="radio" name="verification" class="mt-0.5" [checked]="!requireEmailVerification()"
+                     (change)="setRequireEmailVerification(false)" />
+              <span>
+                <span class="block text-sm font-medium text-ink-900">Set a password now</span>
+                <span class="block text-xs text-ink-500">
+                  No email is sent. They can sign in straight away with the password you choose.
+                </span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        @if (!requireEmailVerification()) {
+          <label class="block">
+            <span class="mb-1 block text-xs font-medium text-ink-700">Password for this agent</span>
+            <div class="flex gap-2">
+              <input [type]="showPassword() ? 'text' : 'password'" [value]="password()"
+                     (input)="password.set($any($event.target).value)" autocomplete="new-password"
+                     [placeholder]="'At least ' + minPassword + ' characters'"
+                     class="w-full rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                     [class.border-red-300]="passwordTooShort()" [class.border-ink-100]="!passwordTooShort()" />
+              <button type="button" (click)="showPassword.set(!showPassword())"
+                      class="shrink-0 rounded-lg border border-ink-100 px-3 text-xs font-medium text-ink-600 hover:bg-surface-muted">
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+            @if (passwordTooShort()) {
+              <span class="mt-1 block text-xs text-red-600">
+                At least {{ minPassword }} characters — this is Chatwoot's own minimum.
+              </span>
+            } @else {
+              <span class="mt-1 block text-xs text-ink-500">
+                You will need to tell them this password yourself: nothing is emailed.
+              </span>
+            }
+          </label>
+        }
+      }
+
       <div>
         <span class="mb-1.5 block text-xs font-medium text-ink-700">WhatsApp inbox access</span>
         <div class="flex flex-col gap-1.5">
@@ -42,6 +100,10 @@
           }
         </div>
       </div>
+
+      @if (error(); as message) {
+        <p class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      }
 
       <div class="mt-2 flex justify-end gap-2">
         <button type="button" (click)="dismiss.emit()" class="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-500 hover:bg-surface-muted">Cancel</button>
@@ -70,7 +132,18 @@
     <div class="flex flex-col items-center gap-2 py-4 text-center">
       <div class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-2xl">✅</div>
       <p class="font-display font-semibold text-ink-900">{{ name() }} is ready</p>
-      <p class="text-sm text-ink-500">An invite email was sent to set a password and verify their account.</p>
+      @if (requireEmailVerification()) {
+        <p class="text-sm text-ink-500">An invite email was sent to set a password and verify their account.</p>
+      } @else {
+        <p class="text-sm text-ink-500">
+          They can sign in now with the password you set. No email was sent, so tell them yourself.
+        </p>
+      }
+      @if (notice(); as message) {
+        <p class="mt-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-left text-sm text-amber-900">
+          {{ message }}
+        </p>
+      }
       <button type="button" (click)="dismiss.emit()" class="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">Done</button>
     </div>
   }

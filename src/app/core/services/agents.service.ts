@@ -13,6 +13,29 @@ export interface NewAgentInput {
   inboxIds: number[];
 }
 
+/**
+ * Creating an agent who can sign in immediately, with no email round-trip.
+ *
+ * The password is the admin's choice and is sent once, over the session, to the gateway. It is
+ * never stored here and never logged: the gateway scrubs it before the action reaches the audit
+ * trail.
+ */
+export interface PreconfirmedAgentInput extends NewAgentInput {
+  password: string;
+}
+
+export interface PreconfirmedAgentResult {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  confirmed: boolean;
+  invitationSent: boolean;
+  /** The email already belonged to someone; the password typed was NOT applied. */
+  matchedExistingUser: boolean;
+  notice?: string;
+}
+
 export interface ProvisioningStep {
   label: string;
   done: boolean;
@@ -106,6 +129,51 @@ export class AgentsService {
     }
 
     return agent;
+  }
+
+  /**
+   * Creates an agent who is already verified, with a password the admin sets.
+   *
+   * Goes to the gateway's own endpoint rather than Chatwoot's agents API, because Chatwoot has
+   * no account-scoped way to do it: AgentBuilder always leaves the user unconfirmed and emails
+   * confirmation instructions, so on a deployment without working SMTP the invitation can never
+   * be accepted and the agent can never sign in.
+   *
+   * The step list omits the invitation step, because none is sent.
+   */
+  async provisionPreconfirmedAgent(
+    input: PreconfirmedAgentInput,
+    onStep?: (step: ProvisioningStep) => void,
+  ): Promise<PreconfirmedAgentResult> {
+    const steps: ProvisioningStep[] = [
+      { label: 'Create verified user in the Backend Service', done: false },
+      { label: 'Assign account role', done: false },
+    ];
+
+    const created = await firstValueFrom(
+      this.http.post<PreconfirmedAgentResult>(`${environment.api}/agents/provision`, {
+        name: input.name,
+        email: input.email,
+        role: input.role === 'inbox-admin' ? 'administrator' : 'agent',
+        password: input.password,
+      }),
+    );
+
+    for (const step of steps) {
+      step.done = true;
+      onStep?.(step);
+    }
+
+    // The list is refreshed from the server rather than patched locally: this agent came back
+    // from a different endpoint with a different shape, and guessing at the mapping is how the
+    // row ends up subtly wrong until the next reload.
+    await this.load(true);
+
+    if (input.inboxIds.length > 0) {
+      await Promise.all(input.inboxIds.map((inboxId) => this.addToInbox(inboxId, created.id)));
+    }
+
+    return created;
   }
 
   async updateAgent(

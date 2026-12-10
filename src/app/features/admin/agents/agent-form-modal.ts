@@ -2,6 +2,7 @@ import { Component, inject, OnInit, computed, input, output, signal } from '@ang
 import { Modal } from '../../../shared/ui/modal/modal';
 import { AgentsService, ProvisioningStep } from '../../../core/services/agents.service';
 import { InboxesService } from '../../../core/services/inboxes.service';
+import { ApiError } from '../../../core/http/api-error';
 import { Agent, AgentRole } from '../../../core/models/agent.model';
 
 const ROLE_OPTIONS: { value: AgentRole; label: string; description: string }[] = [
@@ -9,6 +10,9 @@ const ROLE_OPTIONS: { value: AgentRole; label: string; description: string }[] =
   { value: 'inbox-supervisor', label: 'Supervisor', description: 'Can reassign and oversee any conversation' },
   { value: 'inbox-admin', label: 'Admin', description: 'Manages agents, inboxes and settings' },
 ];
+
+/** Chatwoot's own minimum, enforced here so the error arrives before the request does. */
+const MIN_PASSWORD = 6;
 
 @Component({
   selector: 'app-agent-form-modal',
@@ -23,6 +27,7 @@ export class AgentFormModal implements OnInit {
   readonly dismiss = output<void>();
 
   protected readonly roleOptions = ROLE_OPTIONS;
+  protected readonly minPassword = MIN_PASSWORD;
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly role = signal<AgentRole>('inbox-agent');
@@ -30,9 +35,39 @@ export class AgentFormModal implements OnInit {
   protected readonly submitting = signal(false);
   protected readonly steps = signal<ProvisioningStep[]>([]);
   protected readonly done = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  /**
+   * Whether Chatwoot should email the agent to verify their address.
+   *
+   * Defaults to true, which is Chatwoot's own behaviour and the only flow that existed before.
+   * Turning it off is the deliberate choice, not the default, because it means an administrator
+   * chooses somebody else's password.
+   */
+  protected readonly requireEmailVerification = signal(true);
+  protected readonly password = signal('');
+  protected readonly showPassword = signal(false);
+
+  /** Set after a provision that matched an existing account, where the password was ignored. */
+  protected readonly notice = signal<string | null>(null);
 
   protected readonly isEdit = computed(() => this.editingAgent() !== null);
-  protected readonly canSubmit = computed(() => this.name().trim().length > 1 && this.email().trim().includes('@') && this.inboxIds().length > 0);
+
+  protected readonly passwordTooShort = computed(
+    () => this.password().length > 0 && this.password().length < MIN_PASSWORD,
+  );
+
+  protected readonly canSubmit = computed(() => {
+    const basics =
+      this.name().trim().length > 1 &&
+      this.email().trim().includes('@') &&
+      this.inboxIds().length > 0;
+    if (!basics) return false;
+    // Editing and the invite flow need no password; setting one is required when skipping
+    // verification, since the agent has no other way in.
+    if (this.isEdit() || this.requireEmailVerification()) return true;
+    return this.password().length >= MIN_PASSWORD;
+  });
 
   ngOnInit(): void {
     const agent = this.editingAgent();
@@ -46,6 +81,16 @@ export class AgentFormModal implements OnInit {
 
   toggleInbox(id: number): void {
     this.inboxIds.update((list) => (list.includes(id) ? list.filter((i) => i !== id) : [...list, id]));
+  }
+
+  setRequireEmailVerification(required: boolean): void {
+    this.requireEmailVerification.set(required);
+    // Dropped rather than kept hidden: a password left in a field the admin can no longer see,
+    // then sent because they switched back, is not a thing to be clever about.
+    if (required) {
+      this.password.set('');
+      this.showPassword.set(false);
+    }
   }
 
   async submit(): Promise<void> {
@@ -65,11 +110,43 @@ export class AgentFormModal implements OnInit {
 
     this.submitting.set(true);
     this.steps.set([]);
-    await this.agentsService.provisionAgent(
-      { name: this.name().trim(), email: this.email().trim(), role: this.role(), inboxIds: this.inboxIds() },
-      (step) => this.steps.update((list) => (list.some((s) => s.label === step.label) ? list.map((s) => (s.label === step.label ? step : s)) : [...list, step])),
-    );
-    this.submitting.set(false);
-    this.done.set(true);
+    this.error.set(null);
+    this.notice.set(null);
+
+    const common = {
+      name: this.name().trim(),
+      email: this.email().trim(),
+      role: this.role(),
+      inboxIds: this.inboxIds(),
+    };
+    const onStep = (step: ProvisioningStep) =>
+      this.steps.update((list) =>
+        list.some((s) => s.label === step.label)
+          ? list.map((s) => (s.label === step.label ? step : s))
+          : [...list, step],
+      );
+
+    try {
+      if (this.requireEmailVerification()) {
+        await this.agentsService.provisionAgent(common, onStep);
+      } else {
+        const result = await this.agentsService.provisionPreconfirmedAgent(
+          { ...common, password: this.password() },
+          onStep,
+        );
+        if (result.notice) this.notice.set(result.notice);
+      }
+      this.done.set(true);
+    } catch (err) {
+      // Previously an failure left the modal spinning with nothing said. The gateway's refusals
+      // here are specific and worth showing verbatim - a seat limit, a disabled instance
+      // setting, an unreachable Chatwoot.
+      this.error.set(ApiError.from(err).detail);
+    } finally {
+      this.submitting.set(false);
+      // The password does not outlive the attempt, successful or not.
+      this.password.set('');
+      this.showPassword.set(false);
+    }
   }
 }
