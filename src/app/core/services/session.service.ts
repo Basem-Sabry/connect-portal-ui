@@ -23,6 +23,17 @@ interface GatewayUser {
    */
   isSuperAdmin: boolean;
   accounts: { id: number; name: string; role: string }[];
+
+  /**
+   * True while this session is viewing Chatwoot as somebody else.
+   *
+   * Always paired with `isSuperAdmin: false` — an impersonated session carries the target's
+   * authority, not the operator's, so the gateway builds it without the privilege.
+   */
+  impersonating: boolean;
+
+  /** The operator whose authority started the impersonation, or null when there is none. */
+  impersonatedBy: string | null;
 }
 
 /**
@@ -120,6 +131,22 @@ export class SessionService {
    * the user row rather than on a membership, so it is a property of the person.
    */
   readonly isSuperAdmin = computed(() => this._user()?.isSuperAdmin ?? false);
+
+  /**
+   * Whether this session is viewing Chatwoot as another user.
+   *
+   * Drives the banner. The app must surface this somewhere permanent: an impersonated session is
+   * otherwise indistinguishable from the operator's own, which is how someone acts as another
+   * person without realising it.
+   */
+  readonly impersonating = computed(() => this._user()?.impersonating ?? false);
+
+  /** The operator's own address, shown in the banner so it is clear whose access is in use. */
+  readonly impersonatedBy = computed(() => this._user()?.impersonatedBy ?? null);
+
+  /** The impersonated (or signed-in) user's own name and address, for the banner. */
+  readonly name = computed(() => this._user()?.name ?? '');
+  readonly email = computed(() => this._user()?.email ?? '');
 
   /**
    * Moves the session to another account this user belongs to.

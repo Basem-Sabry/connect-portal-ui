@@ -51,6 +51,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/superadmin/accounts/account-detail').then((m) => m.SuperAdminAccountDetail),
       },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./features/superadmin/users/users-list').then((m) => m.SuperAdminUsers),
+      },
+      {
+        // Before 'users/:id', for the same reason as accounts/new.
+        path: 'users/new',
+        loadComponent: () =>
+          import('./features/superadmin/users/user-new').then((m) => m.SuperAdminUserNew),
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () =>
+          import('./features/superadmin/users/user-detail').then((m) => m.SuperAdminUserDetail),
+      },
     ],
   },
   {

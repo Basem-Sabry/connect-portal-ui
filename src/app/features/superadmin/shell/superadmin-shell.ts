@@ -37,6 +37,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
              class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
             Accounts
           </a>
+          <a routerLink="/superadmin/users" routerLinkActive="bg-white font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+            Users
+          </a>
 
           @for (section of upcoming; track section.label) {
             <span class="mt-0.5 block cursor-not-allowed rounded-lg px-3 py-2 text-sm text-ink-300"
@@ -55,7 +59,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class SuperAdminShell {
   protected readonly upcoming = [
-    { label: 'Users', phase: 'Phase 2' },
     { label: 'Dashboard', phase: 'Phase 3' },
     { label: 'Agent bots', phase: 'Phase 4' },
     { label: 'Instance settings', phase: 'Phase 4' },
