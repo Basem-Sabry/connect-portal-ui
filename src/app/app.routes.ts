@@ -93,6 +93,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/superadmin/settings/instance-settings').then((m) => m.SuperAdminSettings),
       },
+      {
+        path: 'audit',
+        loadComponent: () =>
+          import('./features/superadmin/audit/audit-log').then((m) => m.SuperAdminAuditLog),
+      },
     ],
   },
   {
