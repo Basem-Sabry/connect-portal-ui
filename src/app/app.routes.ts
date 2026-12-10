@@ -28,7 +28,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/superadmin/shell/superadmin-shell').then((m) => m.SuperAdminShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'status' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/superadmin/dashboard/superadmin-dashboard').then((m) => m.SuperAdminDashboard),
+      },
       {
         path: 'status',
         loadComponent: () =>

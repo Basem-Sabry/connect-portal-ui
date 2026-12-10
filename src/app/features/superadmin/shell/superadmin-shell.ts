@@ -29,9 +29,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
       <div class="flex min-h-0 flex-1">
         <nav class="w-52 shrink-0 border-r border-ink-100 bg-surface-muted p-2">
-          <a routerLink="/superadmin/status" routerLinkActive="bg-white font-semibold shadow-sm"
+          <a routerLink="/superadmin/dashboard" routerLinkActive="bg-white font-semibold shadow-sm"
              class="block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
-            Status
+            Dashboard
           </a>
           <a routerLink="/superadmin/accounts" routerLinkActive="bg-white font-semibold shadow-sm"
              class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
@@ -40,6 +40,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           <a routerLink="/superadmin/users" routerLinkActive="bg-white font-semibold shadow-sm"
              class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
             Users
+          </a>
+          <a routerLink="/superadmin/status" routerLinkActive="bg-white font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+            Instance status
           </a>
 
           @for (section of upcoming; track section.label) {
@@ -59,7 +63,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 })
 export class SuperAdminShell {
   protected readonly upcoming = [
-    { label: 'Dashboard', phase: 'Phase 3' },
     { label: 'Agent bots', phase: 'Phase 4' },
     { label: 'Instance settings', phase: 'Phase 4' },
   ];
