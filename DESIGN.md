@@ -431,23 +431,30 @@ itself. `text-left` became `text-start` so alignment follows that resolved direc
 
 Two things make this harder than swapping a utility class, and both were found by measuring:
 
-**An ancestor's `dir="auto"` ignores any descendant that carries its own `dir`.** The first
-attempt put `dir="auto"` on each line and `text-start` beside it. The name did not move. The
-line resolved RTL correctly, but it is a flex item sized to its own content, so there was no
-spare width for `text-align` to act in, and it stayed at the flex line's start. Moving `dir` up
-to the wrapping block fixed that — but only after removing it from the lines, because while it
-was on them the block skipped them, resolved from the `OPEN`/`URGENT` badges below, and came out
-LTR. Direction belongs on the block whose width the text is aligning within, and on nothing
-inside it.
+**`text-align` needs width to act in.** The first attempt put `dir="auto"` on each line and
+`text-start` beside it, and the name did not move at all. The line resolved RTL correctly, but
+as a content-sized flex item it had no spare width for `text-align`, so it stayed at the row's
+start. `min-w-0 flex-1` on the name is what makes `text-start` mean anything there.
+
+**An ancestor's `dir="auto"` ignores any descendant that carries its own `dir`.** Moving `dir`
+up to the wrapping block looks like the fix, and works only if the lines give theirs up: while
+they kept it, the block skipped them, resolved from the `OPEN`/`URGENT` badges below, and came
+out LTR. Worth knowing before reaching for a block-level `dir` — though the conversation row
+does not use one, for the reason below.
 
 **A second line in the other script needs the block, not the line.** In the contacts list the
 name is Arabic and the email is Latin. Aligning each line on its own left the name hard right
 and the email hard left in one stack. With the direction on the block they flush together, and
 an LTR email right-aligned under an RTL name is what an RTL layout should do.
 
-With the direction on the block, the row's metadata mirrors too: the status dot sits to the
-right of the name and the badge row flushes right. That is the point — the whole text block is
-RTL, not just its text runs.
+The conversation row keeps `dir` on its two text lines rather than on the block, so only those
+move. A block-level `dir` mirrors everything else inside it as well — the status dot jumps to
+the right of the name and the badge row flushes right. That is coherent RTL, but it rearranges
+far more of the row than the names, so the badges and the dot stay where they were.
+
+The thread header keeps its name content-sized beside the status badge for the same reason:
+giving the name width there would push the badge out to the far edge. `text-start` shows there
+only when the name truncates.
 
 One site was deliberately left alone. An attachment's filename sits beside its file icon, and
 flushing it right would strand it at the far edge of the row away from the icon it belongs to.
