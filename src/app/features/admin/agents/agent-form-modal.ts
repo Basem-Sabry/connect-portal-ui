@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, computed, input, output, signal } from '@angular/core';
-import { Modal } from '../../../shared/ui/modal/modal';
+import { Sheet } from '../../../shared/ui/sheet/sheet';
 import { AgentsService, ProvisioningStep } from '../../../core/services/agents.service';
 import { InboxesService } from '../../../core/services/inboxes.service';
 import { ApiError } from '../../../core/http/api-error';
@@ -17,7 +17,7 @@ const MIN_PASSWORD = 6;
 
 @Component({
   selector: 'app-agent-form-modal',
-  imports: [Modal, Icon],
+  imports: [Sheet, Icon],
   templateUrl: './agent-form-modal.html',
 })
 export class AgentFormModal implements OnInit {
@@ -57,6 +57,22 @@ export class AgentFormModal implements OnInit {
   protected readonly passwordTooShort = computed(
     () => this.password().length > 0 && this.password().length < MIN_PASSWORD,
   );
+
+  /**
+   * Chatwoot provisions users instance-wide, not per account. An email that already exists
+   * anywhere on the instance resolves to that user, who is then *added* to this account — and
+   * the password typed here is never applied, because they already have one.
+   *
+   * Only this account's agents can be checked from here; an admin cannot see the instance. So
+   * the exact match gets a named warning and everything else gets the general one, both before
+   * the submit button. Finding this out from an error afterwards is how an admin ends up
+   * believing they set a password that was quietly ignored.
+   */
+  protected readonly existingAgentWithEmail = computed(() => {
+    const typed = this.email().trim().toLowerCase();
+    if (!typed.includes('@')) return null;
+    return this.agentsService.agents().find((a) => a.email.toLowerCase() === typed) ?? null;
+  });
 
   protected readonly canSubmit = computed(() => {
     const basics =

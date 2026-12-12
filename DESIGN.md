@@ -248,3 +248,43 @@ That is a real interaction regression for an admin who does this all day: two st
 one. It is deliberate, and whoever signs this off should know it was chosen rather than overlooked.
 Every item stays reachable by keyboard — the trigger and the items are all buttons in DOM order,
 and Escape closes — though it is not a full ARIA menu with arrow-key navigation.
+
+---
+
+# Sheets and modals
+
+Two containers, split by what they ask of the person in front of them.
+
+**A modal asks one question.** It takes the screen away, names a single decision, and gives it two
+answers. Deactivating an agent is a modal. Deleting a label is a modal.
+
+**A sheet is for authoring.** It is right-anchored, 460px, and it leaves the page behind it
+visible on purpose. Adding an agent is not one question, and the thing an admin most needs while
+doing it — the list of people who already exist — is exactly what a centred modal covers up. With
+the sheet, *"is this person already here?"* is answered by looking, instead of cancelling,
+checking, and starting over.
+
+That reason sets the scrim. The house default of 40% with a 2px backdrop blur would have blurred
+the names and pushed the email column to **4.23** in dark — just past AA, and illegible for the
+one task the sheet exists to support. It is **25% and no blur**: still clearly inert, and
+secondary text behind it measures **7.35** in light and **5.92** in dark.
+
+`ui-sheet` mirrors `ui-modal`'s API — `title`, `width`, `dismiss` — so moving a form between them
+is one tag. It traps focus, locks the page's scroll, closes on Escape or the backdrop, and returns
+focus to the control it was opened from. All four are tested, because all four are invisible in a
+screenshot and are only ever noticed by someone navigating without a mouse.
+
+The trap filters by computed style, not `offsetParent`. `offsetParent` is null inside a
+fixed-position subtree in some engines and in every headless DOM, so the trap would have silently
+contained nothing at all.
+
+## The warning that has to arrive early
+
+Chatwoot provisions users **instance-wide**, not per account. An email that already exists anywhere
+on the instance resolves to that user, who is then *added* to this account — and the password the
+admin just typed is never applied, because that person already has one.
+
+An admin cannot see the instance, only this account. So the sheet says both things before the
+submit button: an exact match in this account is named outright, and every other case gets the
+general rule. Learning this from an error afterwards is how an admin comes to believe they set a
+password that was quietly discarded.

@@ -27,7 +27,7 @@
           <span class="flex h-5 w-5 items-center justify-center rounded-full text-micro font-semibold"
                 [class]="entry.n < step() ? 'bg-ok text-white'
                         : entry.n === step() ? 'bg-brand text-white' : 'bg-panel text-ink-muted'">
-            @if (entry.n < step()) { ✓ } @else { {{ entry.n }} }
+            @if (entry.n < step()) { <ui-icon name="check" [size]="12" /> } @else { {{ entry.n }} }
           </span>
           <span [class]="entry.n === step() ? 'font-medium text-ink' : 'text-ink-muted'">{{ entry.label }}</span>
         </li>

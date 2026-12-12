@@ -38,6 +38,16 @@ const RAW_SIZES = new Set(['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', 
 const PREFIXES = new Set(['bg', 'text', 'border', 'ring', 'divide', 'fill', 'stroke', 'outline',
   'accent', 'caret', 'decoration', 'placeholder', 'from', 'to', 'via', 'shadow']);
 
+/**
+ * Side-scoped variants of the same utilities: border-t-, divide-y-, and the logical forms.
+ *
+ * This set exists because it was missing. `border-t-brand-500` split as prefix `border` and
+ * token `t-brand-500`, which matches no root, so two dead classes sat in a spinner for three
+ * phases while the linter reported every file clean. A guardrail that only checks the shapes
+ * you remembered is a guardrail that fails open.
+ */
+const SIDES = new Set(['t', 'r', 'b', 'l', 's', 'e', 'x', 'y']);
+
 const declared = new Set(
   [...readFileSync(STYLES, 'utf8').matchAll(/--color-([a-z0-9-]+)\s*:/g)].map((m) => m[1]),
 );
@@ -60,7 +70,12 @@ for (const file of files) {
       // Drop variant prefixes (hover:, md:, focus-visible:) and an opacity modifier,
       // leaving `prefix-token`.
       const bare = word.replace(/^(?:[a-z][a-z-]*:)+/, '').replace(/\/\d+$/, '');
-      const split = /^([a-z]+)-(.+)$/.exec(bare);
+      let split = /^([a-z]+)-(.+)$/.exec(bare);
+      // border-t-brand -> prefix "border", token "brand".
+      if (split && PREFIXES.has(split[1])) {
+        const sided = /^([a-z]+)-(.+)$/.exec(split[2]);
+        if (sided && SIDES.has(sided[1])) split = [split[0], split[1], sided[2]];
+      }
       if (!split) continue;
       const [, prefix, token] = split;
       if (!PREFIXES.has(prefix)) continue;

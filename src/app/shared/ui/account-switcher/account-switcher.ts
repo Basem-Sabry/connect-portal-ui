@@ -26,7 +26,7 @@ import { landingPathFor } from '../../../core/navigation/landing-path';
                 <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.42l-7.5 7.5a1 1 0 01-1.42 0L3.3 9.7a1 1 0 011.42-1.42l3.07 3.08 6.79-6.79a1 1 0 011.42 0z" clip-rule="evenodd" />
               </svg>
             } @else if (switchingTo() === acct.id) {
-              <span class="h-3 w-3 animate-spin rounded-full border-2 border-line-strong border-t-brand-600"></span>
+              <span class="h-3 w-3 animate-spin rounded-full border-2 border-line-strong border-t-brand"></span>
             }
           </span>
           <span class="min-w-0 flex-1 truncate" [class.font-semibold]="acct.id === currentAccountId()">{{ acct.name }}</span>

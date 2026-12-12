@@ -7,6 +7,7 @@ import { AgentsService } from '../../../core/services/agents.service';
 import { ApiError } from '../../../core/http/api-error';
 import { WhatsAppInbox } from '../../../core/models/inbox.model';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 /**
  * Steps 2–4 of Chatwoot's create-inbox flow: configure the channel, add agents, done.
@@ -16,7 +17,7 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
  */
 @Component({
   selector: 'app-inbox-new-channel',
-  imports: [Avatar],
+  imports: [Avatar, Icon],
   templateUrl: './inbox-new-channel.html',
   host: { class: 'block' },
 })
