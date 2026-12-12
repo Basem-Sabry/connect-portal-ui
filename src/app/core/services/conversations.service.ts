@@ -9,7 +9,7 @@ import { ConversationMessage, MessageAttachment } from '../models/message.model'
 import { CableService } from '../realtime/cable.service';
 import { ContactsService } from './contacts.service';
 import { SettingsService } from './settings.service';
-import { isWindowOpen } from '../util/time.util';
+import { WindowStatus, windowExpired, windowStatus } from '../util/time.util';
 
 export type ConversationTab = 'mine' | 'unassigned' | 'assigned' | 'all';
 export type StatusFilter = ConversationStatus | 'all';
@@ -439,20 +439,49 @@ export class ConversationsService {
     );
   }
 
-  /**
-   * Whether a free-form reply is allowed.
+/**
+   * When the customer last wrote, which is what the 24-hour window counts from.
    *
-   * Prefers Chatwoot's `can_reply`, which reflects the channel's real session rules (for
-   * WhatsApp, the 24-hour customer-care window). Falls back to the local timestamp check only
-   * when the server has not told us — guessing would risk enabling a composer whose send the
-   * provider will reject.
+   * Decision D1(a): derived here from the thread's own messages rather than added to the
+   * gateway's conversation payload. The newest `incoming` message *is* the anchor, and the
+   * thread already holds it, so no backend owns a computed field and no webhook has to
+   * invalidate a cache. The cost is that a conversation whose thread has not been opened has
+   * no anchor, and the list can therefore show open or closed but never a countdown — which
+   * is what the design draws anyway: the timer lives in the thread.
+   *
+   * Reads the message signal directly rather than through {@link messagesFor}, which kicks off
+   * a fetch as a side effect; a computed that triggers a load every time it recomputes is a
+   * loop waiting to happen.
    */
-  windowOpenFor(conversationId: number): boolean {
-    const fromServer = this.canReply.get(conversationId);
-    if (fromServer !== undefined) return fromServer;
+  lastInboundAtFor(conversationId: number): string | null {
+    let newest: number | null = null;
+    let newestIso: string | null = null;
+    for (const message of this._messages()) {
+      if (message.conversationId !== conversationId || message.direction !== 'incoming') continue;
+      const at = new Date(message.createdAt).getTime();
+      if (Number.isNaN(at)) continue;
+      if (newest === null || at > newest) { newest = at; newestIso = message.createdAt; }
+    }
+    // bumpPreview records it when an inbound message arrives for a thread nobody has opened.
+    return newestIso ?? this.getConversation(conversationId)?.waLastInboundAt ?? null;
+  }
 
-    const conversation = this.getConversation(conversationId);
-    return !!conversation && isWindowOpen(conversation.waLastInboundAt);
+  /**
+   * The reply window, as both a state and a number.
+   *
+   * `can_reply` decides the state wherever the server has expressed one (D2). Where it has
+   * not — a conversation seen only through the list, or a socket frame that carried no
+   * can_reply — the clock is all there is, and an expired anchor counts as closed.
+   */
+  windowStateFor(conversationId: number, now = Date.now()): WindowStatus {
+    const anchor = this.lastInboundAtFor(conversationId);
+    const fromServer = this.canReply.get(conversationId);
+    return windowStatus(anchor, fromServer ?? !windowExpired(anchor, now), now);
+  }
+
+  /** Whether a free-form reply is allowed. Never enables a send the provider would reject. */
+  windowOpenFor(conversationId: number): boolean {
+    return this.windowStateFor(conversationId).state !== 'closed';
   }
 
   sendText(conversationId: number, content: string, authorAgentId: number): SendResult {

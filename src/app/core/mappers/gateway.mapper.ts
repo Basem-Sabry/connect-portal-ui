@@ -294,10 +294,14 @@ export const mapConversation = (raw: unknown): Conversation => {
     assigneeId: assignee ? num(assignee['id']) : null,
     teamId: meta['team'] != null ? num(asRecord(meta['team'])['id']) : null,
     unreadCount: num(d['unread_count']),
-    // Chatwoot computes the channel reply window server-side and exposes the result as
-    // can_reply. This app derives its own window from the last inbound timestamp, so the
-    // nearest honest source is the last activity; see ConversationsService.windowOpenFor.
-    waLastInboundAt: lastActivity,
+    // Not derivable from this payload, so it is not claimed. It used to be mapped from
+    // last_activity_at, which moves on *outbound* activity too — an agent's own reply reset the
+    // countdown, and the window read as open after it had closed. That was survivable while the
+    // UI showed only open/closed, because can_reply covered for it; it stops being survivable
+    // the moment a number is on screen. ConversationsService.lastInboundAtFor derives the real
+    // anchor from the thread's incoming messages, and bumpPreview sets this field when an
+    // inbound message actually arrives.
+    waLastInboundAt: null,
     snoozedUntil: d['snoozed_until'] != null ? toIso(d['snoozed_until']) : null,
     lastMessageAt: lastActivity,
     lastMessagePreview: str(previewRecord['content']),

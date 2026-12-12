@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConversationsService } from '../../../core/services/conversations.service';
 import { ContactsService } from '../../../core/services/contacts.service';
@@ -9,7 +9,9 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { StatusBadge } from '../../../shared/ui/status-badge/status-badge';
 import { MessageBubble } from '../components/message-bubble/message-bubble';
 import { TemplatePicker, TemplateSendPayload } from '../components/template-picker/template-picker';
-import { isWindowOpen, windowClosesIn, fullDateTime, dayKey, dayLabel } from '../../../core/util/time.util';
+import { fullDateTime, dayKey, dayLabel } from '../../../core/util/time.util';
+import { ClockService } from '../../../core/services/clock.service';
+import { WindowStrip } from '../components/window-strip/window-strip';
 import { AttachmentKind, ConversationMessage, MessageAttachment } from '../../../core/models/message.model';
 import { ConversationStatus } from '../../../core/models/conversation.model';
 import { CannedResponsesService } from '../../../core/services/canned-responses.service';
@@ -49,7 +51,7 @@ const SIZE_LIMITS: Record<AttachmentKind, number> = {
 
 @Component({
   selector: 'app-conversation-thread',
-  imports: [Avatar, StatusBadge, MessageBubble, TemplatePicker, ChannelIcon, Icon],
+  imports: [Avatar, StatusBadge, MessageBubble, TemplatePicker, ChannelIcon, Icon, WindowStrip],
   templateUrl: './conversation-thread.html',
   // `<router-outlet />` inserts the routed component as a SIBLING of the outlet, so this host
   // element is itself a flex item of the shell's <main>. Unstyled it would be a block of
@@ -109,7 +111,7 @@ export class ConversationThread {
       { label: 'Team', value: this.team()?.name ?? 'None' },
       { label: 'Priority', value: conversation.priority ? titleCase(conversation.priority) : 'None' },
       { label: 'Started', value: fullDateTime(conversation.createdAt) },
-      { label: 'Last customer reply', value: fullDateTime(conversation.waLastInboundAt) },
+      { label: 'Last customer reply', value: fullDateTime(this.conversationsService.lastInboundAtFor(conversation.id) ?? '') },
     ];
 
     if (conversation.status === 'snoozed' && conversation.snoozedUntil) {
@@ -220,20 +222,24 @@ export class ConversationThread {
     return groups;
   });
 
-  protected readonly windowOpen = computed(() => {
+  /**
+   * Re-runs once a minute because it reads the shared clock, and immediately whenever a message
+   * arrives, because it reads the message signal through the service. That second path is what
+   * moves the strip from closed back to open when the customer writes again — no reload, no
+   * poll, and no separate websocket handler to keep in step.
+   */
+  protected readonly windowStatus = computed(() => {
     const c = this.conversation();
-    return !!c && isWindowOpen(c.waLastInboundAt);
+    if (!c) return { state: 'closed' as const, minutesRemaining: null, closesAt: null };
+    return this.conversationsService.windowStateFor(c.id, this.clock.now());
   });
+
+  protected readonly windowOpen = computed(() => this.windowStatus().state !== 'closed');
   /** Names the person and the channel, so a reply is never typed into the wrong thread. */
   protected readonly composerPlaceholder = computed(() => {
     if (this.composerMode() === 'note') return 'Write a note for your team…';
     const name = this.contact()?.name ?? 'the customer';
     return `Reply to ${name} on ${this.inbox()?.name ?? 'this channel'}…`;
-  });
-
-  protected readonly windowClosesLabel = computed(() => {
-    const c = this.conversation();
-    return c ? windowClosesIn(c.waLastInboundAt) : '';
   });
 
   protected readonly assignableAgents = computed(() => {
@@ -242,8 +248,47 @@ export class ConversationThread {
     return this.agentsService.agents().filter((a) => a.status === 'active' && a.inboxIds.includes(c.inboxId));
   });
 
+  private readonly clock = inject(ClockService);
+
   protected readonly composerMode = signal<'reply' | 'note'>('reply');
   protected readonly draft = signal('');
+
+  /**
+   * What happens to half-written text when the window shuts underneath it.
+   *
+   * The old composer was *replaced* by a banner at that moment, so the reply an agent was in
+   * the middle of typing left the screen — recoverable only by switching to note mode, which
+   * nobody would think to try. The composer stays now, and this moves the text into a private
+   * note so it is still there, still theirs, and visible.
+   *
+   * It is deliberately not posted. Writing to the conversation on the agent's behalf, because a
+   * timer expired, is a side effect they did not ask for; the plan's "preserve as a private
+   * note" is satisfied by preserving it *as* a note draft and saying so.
+   */
+  protected readonly draftRescued = signal(false);
+
+  private wasClosed = false;
+
+  private readonly rescueDraftOnClose = effect(() => {
+    const closed = this.windowStatus().state === 'closed';
+    const justClosed = closed && !this.wasClosed;
+    this.wasClosed = closed;
+
+    if (!closed) {
+      this.draftRescued.set(false);
+      return;
+    }
+    // Only the moment it shuts. Reading the mode and the draft untracked keeps this effect
+    // tied to the window alone — otherwise every keystroke re-runs it, and an agent who
+    // deliberately switched back to Reply on a closed conversation would be pulled out of it
+    // again as soon as they typed.
+    if (!justClosed) return;
+    if (untracked(() => this.composerMode()) !== 'reply') return;
+    if (untracked(() => this.draft()).trim() === '') return;
+
+    this.composerMode.set('note');
+    this.draftRescued.set(true);
+  });
   protected readonly assignMenuOpen = signal(false);
   protected readonly statusMenuOpen = signal(false);
   protected readonly infoPanelOpen = signal(false);

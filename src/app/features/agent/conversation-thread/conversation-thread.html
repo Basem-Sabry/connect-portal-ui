@@ -26,22 +26,6 @@
           </div>
 
           <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <!-- The reply window is the most consequential fact on this screen, so it reads as
-                 a countdown rather than a state word. -->
-            @if (windowOpen()) {
-              <span class="hidden items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-2.5 py-1 text-meta font-medium text-ok-ink lg:inline-flex">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="9" />
-                  <path stroke-linecap="round" d="M12 7.5V12l3 1.8" />
-                </svg>
-                {{ windowClosesLabel() }} to reply
-              </span>
-            } @else {
-              <span class="hidden items-center gap-1.5 rounded-full border border-warn-line bg-warn-soft px-2.5 py-1 text-meta font-medium text-warn-ink lg:inline-flex">
-                <span class="h-1.5 w-1.5 rounded-full bg-warn"></span> Window closed
-              </span>
-            }
-
             <!-- Assign -->
             <div class="relative">
               <button type="button" (click)="assignMenuOpen.set(!assignMenuOpen())"
@@ -161,211 +145,210 @@
 
         <!-- Composer -->
         <footer class="shrink-0 bg-canvas px-4 pb-4 sm:px-8">
-          @if (composerMode() === 'reply' && !windowOpen()) {
-            <div class="flex items-center justify-between gap-3 rounded-xl border border-warn-line bg-warn-soft px-4 py-3">
-              <p class="text-body text-warn-ink">
-                The 24-hour window is closed. Send an approved template to reach {{ contact.name }} again.
-              </p>
-              <button type="button" (click)="templatePickerOpen.set(true)"
-                      class="shrink-0 rounded-lg bg-warn px-3.5 py-2 text-body font-medium text-on-warn transition hover:bg-warn-hover">
-                Choose a template
+          <ui-window-strip [status]="windowStatus()" [contactName]="contact.name"
+                           (chooseTemplate)="templatePickerOpen.set(true)" />
+          <div class="rounded-t-none rounded-b-xl border border-line bg-panel-raised shadow-sm"
+               [class.ring-1]="composerMode() === 'note'" [class.ring-warn-line]="composerMode() === 'note'">
+            <!-- Mode -->
+            <div class="flex items-center gap-1 px-3 pt-2.5">
+              <button type="button" (click)="composerMode.set('reply')"
+                      class="rounded-full px-3 py-1 text-meta font-medium transition"
+                      [class]="composerMode() === 'reply' ? 'bg-brand text-white' : 'text-ink-muted hover:bg-panel'">
+                Reply
+              </button>
+              <button type="button" (click)="composerMode.set('note')"
+                      class="flex items-center gap-1.5 rounded-full px-3 py-1 text-meta font-medium transition"
+                      [class]="composerMode() === 'note' ? 'bg-warn text-on-warn' : 'text-ink-muted hover:bg-panel'">
+                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path stroke-linecap="round" d="M8.5 11V8a3.5 3.5 0 017 0v3" />
+                </svg>
+                Private note
               </button>
             </div>
-          } @else {
-            <div class="rounded-xl border border-line bg-panel-raised shadow-sm"
-                 [class.ring-1]="composerMode() === 'note'" [class.ring-warn-line]="composerMode() === 'note'">
-              <!-- Mode -->
-              <div class="flex items-center gap-1 px-3 pt-2.5">
-                <button type="button" (click)="composerMode.set('reply')"
-                        class="rounded-full px-3 py-1 text-meta font-medium transition"
-                        [class]="composerMode() === 'reply' ? 'bg-brand text-white' : 'text-ink-muted hover:bg-panel'">
-                  Reply
-                </button>
-                <button type="button" (click)="composerMode.set('note')"
-                        class="flex items-center gap-1.5 rounded-full px-3 py-1 text-meta font-medium transition"
-                        [class]="composerMode() === 'note' ? 'bg-warn text-on-warn' : 'text-ink-muted hover:bg-panel'">
-                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="5" y="11" width="14" height="9" rx="2" />
-                    <path stroke-linecap="round" d="M8.5 11V8a3.5 3.5 0 017 0v3" />
+
+            @if (attachError(); as err) {
+              <p class="px-3 pt-2 text-meta font-medium text-danger-ink">{{ err }}</p>
+            }
+
+            <!-- Say what happened to their text. A draft that silently changes mode is a draft
+                 the agent will assume was lost. -->
+            @if (draftRescued()) {
+              <p class="px-3 pt-2 text-meta text-ink-muted">
+                The window closed while you were writing. Your text is kept here as a private
+                note — it has not been sent.
+              </p>
+            }
+
+            <!-- A rewrite replaced what the agent wrote, so say so and offer the way back. -->
+            @if (draftBeforeRewrite() !== null) {
+              <div class="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-info-soft px-2.5 py-1.5 text-meta text-info-ink">
+                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4L6.2 9.3l4.1-1.7L12 3.5z" />
+                </svg>
+                <span class="flex-1">Rewritten by Captain — check it before sending.</span>
+                <button type="button" (click)="undoRewrite()" class="shrink-0 font-medium underline hover:no-underline">Undo</button>
+                <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
+              </div>
+            }
+
+            @if (aiError(); as err) {
+              <div class="mx-3 mt-2 flex items-start gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-meta text-warn-ink">
+                <span class="flex-1">{{ err }}</span>
+                <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
+              </div>
+            }
+
+            <!-- Saved replies, inline. Typing `/` at the start of the draft opens this. -->
+            @if (slashOpen()) {
+              <div class="relative">
+                <div class="absolute bottom-1 left-2 right-2 z-50 max-h-64 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
+                  <p class="px-2 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">
+                    Saved replies · ↑↓ to choose, Enter to insert
+                  </p>
+                  @for (response of slashMatches(); track response.id; let i = $index) {
+                    <button type="button" (click)="applySlash(i)" (mouseenter)="slashIndex.set(i)"
+                            class="block w-full rounded-lg px-2.5 py-2 text-left transition"
+                            [class]="slashIndex() === i ? 'bg-brand-soft' : 'hover:bg-panel'">
+                      <span class="block font-mono text-micro font-medium"
+                            [class]="slashIndex() === i ? 'text-brand-ink' : 'text-ink-muted'">/{{ response.shortCode }}</span>
+                      <span class="mt-0.5 block truncate text-body text-ink">{{ response.content }}</span>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <textarea rows="2" #composerBox [value]="draft()" (input)="onDraftInput($any($event.target).value)"
+                      (keydown)="onComposerKeydown($event)"
+                      [placeholder]="composerPlaceholder()"
+                      class="max-h-40 w-full resize-none bg-transparent px-3.5 py-2.5 text-body text-ink placeholder:text-ink-muted focus-visible:outline-none"></textarea>
+
+            <!-- Toolbar -->
+            <div class="flex items-center gap-1 border-t border-line px-2.5 py-2">
+              <!-- Emoji -->
+              <div class="relative">
+                <button type="button" (click)="emojiMenuOpen.set(!emojiMenuOpen())" title="Insert an emoji" aria-label="Insert an emoji"
+                        class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink">
+                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="12" cy="12" r="8.5" />
+                    <path stroke-linecap="round" d="M8.5 14.5a4.5 4.5 0 007 0M9.5 9.5h.01M14.5 9.5h.01" />
                   </svg>
-                  Private note
                 </button>
+                @if (emojiMenuOpen()) {
+                  <div class="fixed inset-0 z-40" (click)="emojiMenuOpen.set(false)"></div>
+                  <div class="absolute bottom-full left-0 z-50 mb-2 grid w-48 grid-cols-6 gap-0.5 rounded-xl border border-line bg-panel-raised p-2 shadow-xl">
+                    @for (emoji of QUICK_EMOJI; track emoji) {
+                      <button type="button" (click)="insert(emoji)"
+                              class="flex h-7 w-7 items-center justify-center rounded-md text-display transition hover:bg-panel">{{ emoji }}</button>
+                    }
+                  </div>
+                }
               </div>
 
-              @if (attachError(); as err) {
-                <p class="px-3 pt-2 text-meta font-medium text-danger-ink">{{ err }}</p>
-              }
+              <!-- Attach -->
+              <label class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink"
+                     [class.pointer-events-none]="composerMode() === 'note'" [class.opacity-40]="composerMode() === 'note'"
+                     title="Attach a file">
+                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 11.5l-7.6 7.6a4.5 4.5 0 01-6.4-6.4l8-8a3 3 0 014.3 4.3l-8 8a1.5 1.5 0 01-2.2-2.1l7.3-7.3" />
+                </svg>
+                <input type="file" class="hidden" (change)="onFileSelected($event)" />
+              </label>
 
-              <!-- A rewrite replaced what the agent wrote, so say so and offer the way back. -->
-              @if (draftBeforeRewrite() !== null) {
-                <div class="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-info-soft px-2.5 py-1.5 text-meta text-info-ink">
-                  <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4L6.2 9.3l4.1-1.7L12 3.5z" />
+              <!-- Saved replies -->
+              <div class="relative">
+                <button type="button" (click)="cannedMenuOpen.set(!cannedMenuOpen())" title="Saved replies" aria-label="Saved replies"
+                        class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink">
+                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L5 13.5h5.5L10 21l8-10.5h-5.5L13 3z" />
                   </svg>
-                  <span class="flex-1">Rewritten by Captain — check it before sending.</span>
-                  <button type="button" (click)="undoRewrite()" class="shrink-0 font-medium underline hover:no-underline">Undo</button>
-                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
-                </div>
-              }
-
-              @if (aiError(); as err) {
-                <div class="mx-3 mt-2 flex items-start gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-meta text-warn-ink">
-                  <span class="flex-1">{{ err }}</span>
-                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
-                </div>
-              }
-
-              <!-- Saved replies, inline. Typing `/` at the start of the draft opens this. -->
-              @if (slashOpen()) {
-                <div class="relative">
-                  <div class="absolute bottom-1 left-2 right-2 z-50 max-h-64 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
-                    <p class="px-2 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">
-                      Saved replies · ↑↓ to choose, Enter to insert
-                    </p>
-                    @for (response of slashMatches(); track response.id; let i = $index) {
-                      <button type="button" (click)="applySlash(i)" (mouseenter)="slashIndex.set(i)"
-                              class="block w-full rounded-lg px-2.5 py-2 text-left transition"
-                              [class]="slashIndex() === i ? 'bg-brand-soft' : 'hover:bg-panel'">
-                        <span class="block font-mono text-micro font-medium"
-                              [class]="slashIndex() === i ? 'text-brand-ink' : 'text-ink-muted'">/{{ response.shortCode }}</span>
+                </button>
+                @if (cannedMenuOpen()) {
+                  <div class="fixed inset-0 z-40" (click)="cannedMenuOpen.set(false)"></div>
+                  <div class="absolute bottom-full left-0 z-50 mb-2 max-h-64 w-72 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
+                    @for (response of cannedResponses.responses(); track response.id) {
+                      <button type="button" (click)="insert(response.content)"
+                              class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
+                        <span class="block font-mono text-micro font-medium text-ink-muted">/{{ response.shortCode }}</span>
                         <span class="mt-0.5 block truncate text-body text-ink">{{ response.content }}</span>
+                      </button>
+                    } @empty {
+                      <p class="px-2.5 py-2 text-body text-ink-muted">No saved replies yet.</p>
+                    }
+                  </div>
+                }
+              </div>
+
+              <button type="button" (click)="templatePickerOpen.set(true)"
+                      class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-ink-muted transition hover:bg-panel hover:text-ink">
+                <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="4" y="4" width="16" height="16" rx="2.5" />
+                  <path stroke-linecap="round" d="M4 9h16M9 9v11" />
+                </svg>
+                Template
+              </button>
+
+              <!-- Improve. Chatwoot's own Captain rewrite, not a second model wired in here. -->
+              <!-- <div class="relative">
+                <button type="button" (click)="improveMenuOpen.set(!improveMenuOpen())"
+                        [disabled]="!draft().trim() || ai.running()"
+                        [title]="draft().trim() ? 'Rewrite this draft' : 'Write something first'"
+                        class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
+                        [class]="improveMenuOpen() ? 'bg-info-soft text-info-ink' : 'text-ink-muted hover:bg-panel hover:text-ink'">
+                  @if (ai.running()) {
+                    <svg class="h-[15px] w-[15px] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" d="M12 3a9 9 0 019 9" />
+                      <circle cx="12" cy="12" r="9" class="opacity-25" />
+                    </svg>
+                    Improving…
+                  } @else {
+                    <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4L6.2 9.3l4.1-1.7L12 3.5zM18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" />
+                    </svg>
+                    Improve
+                  }
+                </button>
+
+                @if (improveMenuOpen()) {
+                  <div class="fixed inset-0 z-40" (click)="improveMenuOpen.set(false)"></div>
+                  <div class="absolute bottom-full left-0 z-50 mb-2 w-60 rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
+                    @for (action of REWRITE_ACTIONS; track action.operation) {
+                      <button type="button" (click)="rewriteDraft(action.operation)"
+                              class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
+                        <span class="block text-body font-medium text-ink">{{ action.label }}</span>
+                        @if (action.hint) {
+                          <span class="block text-micro text-ink-muted">{{ action.hint }}</span>
+                        }
+                      </button>
+                    }
+                    <div class="my-1 h-px bg-panel"></div>
+                    <p class="px-2.5 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">Change tone</p>
+                    @for (action of TONE_ACTIONS; track action.operation) {
+                      <button type="button" (click)="rewriteDraft(action.operation)"
+                              class="block w-full rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
+                        {{ action.label }}
                       </button>
                     }
                   </div>
-                </div>
-              }
+                }
+              </div> -->
 
-              <textarea rows="2" #composerBox [value]="draft()" (input)="onDraftInput($any($event.target).value)"
-                        (keydown)="onComposerKeydown($event)"
-                        [placeholder]="composerPlaceholder()"
-                        class="max-h-40 w-full resize-none bg-transparent px-3.5 py-2.5 text-body text-ink placeholder:text-ink-muted focus-visible:outline-none"></textarea>
+              <span class="ms-auto hidden text-micro text-ink-muted lg:inline">
+                @if (cannedResponses.responses().length) { <span class="font-mono">/</span> for saved replies · }
+                Enter to send · Shift + Enter for new line
+              </span>
 
-              <!-- Toolbar -->
-              <div class="flex items-center gap-1 border-t border-line px-2.5 py-2">
-                <!-- Emoji -->
-                <div class="relative">
-                  <button type="button" (click)="emojiMenuOpen.set(!emojiMenuOpen())" title="Insert an emoji" aria-label="Insert an emoji"
-                          class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink">
-                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                      <circle cx="12" cy="12" r="8.5" />
-                      <path stroke-linecap="round" d="M8.5 14.5a4.5 4.5 0 007 0M9.5 9.5h.01M14.5 9.5h.01" />
-                    </svg>
-                  </button>
-                  @if (emojiMenuOpen()) {
-                    <div class="fixed inset-0 z-40" (click)="emojiMenuOpen.set(false)"></div>
-                    <div class="absolute bottom-full left-0 z-50 mb-2 grid w-48 grid-cols-6 gap-0.5 rounded-xl border border-line bg-panel-raised p-2 shadow-xl">
-                      @for (emoji of QUICK_EMOJI; track emoji) {
-                        <button type="button" (click)="insert(emoji)"
-                                class="flex h-7 w-7 items-center justify-center rounded-md text-display transition hover:bg-panel">{{ emoji }}</button>
-                      }
-                    </div>
-                  }
-                </div>
-
-                <!-- Attach -->
-                <label class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink"
-                       [class.pointer-events-none]="composerMode() === 'note'" [class.opacity-40]="composerMode() === 'note'"
-                       title="Attach a file">
-                  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 11.5l-7.6 7.6a4.5 4.5 0 01-6.4-6.4l8-8a3 3 0 014.3 4.3l-8 8a1.5 1.5 0 01-2.2-2.1l7.3-7.3" />
-                  </svg>
-                  <input type="file" class="hidden" (change)="onFileSelected($event)" />
-                </label>
-
-                <!-- Saved replies -->
-                <div class="relative">
-                  <button type="button" (click)="cannedMenuOpen.set(!cannedMenuOpen())" title="Saved replies" aria-label="Saved replies"
-                          class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition hover:bg-panel hover:text-ink">
-                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 3L5 13.5h5.5L10 21l8-10.5h-5.5L13 3z" />
-                    </svg>
-                  </button>
-                  @if (cannedMenuOpen()) {
-                    <div class="fixed inset-0 z-40" (click)="cannedMenuOpen.set(false)"></div>
-                    <div class="absolute bottom-full left-0 z-50 mb-2 max-h-64 w-72 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
-                      @for (response of cannedResponses.responses(); track response.id) {
-                        <button type="button" (click)="insert(response.content)"
-                                class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
-                          <span class="block font-mono text-micro font-medium text-ink-muted">/{{ response.shortCode }}</span>
-                          <span class="mt-0.5 block truncate text-body text-ink">{{ response.content }}</span>
-                        </button>
-                      } @empty {
-                        <p class="px-2.5 py-2 text-body text-ink-muted">No saved replies yet.</p>
-                      }
-                    </div>
-                  }
-                </div>
-
-                <button type="button" (click)="templatePickerOpen.set(true)"
-                        class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-ink-muted transition hover:bg-panel hover:text-ink">
-                  <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                    <rect x="4" y="4" width="16" height="16" rx="2.5" />
-                    <path stroke-linecap="round" d="M4 9h16M9 9v11" />
-                  </svg>
-                  Template
-                </button>
-
-                <!-- Improve. Chatwoot's own Captain rewrite, not a second model wired in here. -->
-                <!-- <div class="relative">
-                  <button type="button" (click)="improveMenuOpen.set(!improveMenuOpen())"
-                          [disabled]="!draft().trim() || ai.running()"
-                          [title]="draft().trim() ? 'Rewrite this draft' : 'Write something first'"
-                          class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
-                          [class]="improveMenuOpen() ? 'bg-info-soft text-info-ink' : 'text-ink-muted hover:bg-panel hover:text-ink'">
-                    @if (ai.running()) {
-                      <svg class="h-[15px] w-[15px] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" d="M12 3a9 9 0 019 9" />
-                        <circle cx="12" cy="12" r="9" class="opacity-25" />
-                      </svg>
-                      Improving…
-                    } @else {
-                      <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4L6.2 9.3l4.1-1.7L12 3.5zM18 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z" />
-                      </svg>
-                      Improve
-                    }
-                  </button>
-
-                  @if (improveMenuOpen()) {
-                    <div class="fixed inset-0 z-40" (click)="improveMenuOpen.set(false)"></div>
-                    <div class="absolute bottom-full left-0 z-50 mb-2 w-60 rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
-                      @for (action of REWRITE_ACTIONS; track action.operation) {
-                        <button type="button" (click)="rewriteDraft(action.operation)"
-                                class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
-                          <span class="block text-body font-medium text-ink">{{ action.label }}</span>
-                          @if (action.hint) {
-                            <span class="block text-micro text-ink-muted">{{ action.hint }}</span>
-                          }
-                        </button>
-                      }
-                      <div class="my-1 h-px bg-panel"></div>
-                      <p class="px-2.5 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">Change tone</p>
-                      @for (action of TONE_ACTIONS; track action.operation) {
-                        <button type="button" (click)="rewriteDraft(action.operation)"
-                                class="block w-full rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
-                          {{ action.label }}
-                        </button>
-                      }
-                    </div>
-                  }
-                </div> -->
-
-                <span class="ms-auto hidden text-micro text-ink-muted lg:inline">
-                  @if (cannedResponses.responses().length) { <span class="font-mono">/</span> for saved replies · }
-                  Enter to send · Shift + Enter for new line
-                </span>
-
-                <button type="button" (click)="send()" [disabled]="!draft().trim()"
-                        class="ms-2 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
-                        [class]="composerMode() === 'note' ? 'bg-warn hover:bg-warn-hover' : 'bg-brand hover:bg-brand-hover'">
-                  Send
-                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M3.4 20.4l17.4-7.5a1 1 0 000-1.8L3.4 3.6a1 1 0 00-1.4 1l1.9 6.3 9.1 1.1-9.1 1.1-1.9 6.3a1 1 0 001.4 1z" />
-                  </svg>
-                </button>
-              </div>
+              <button type="button" (click)="send()" [disabled]="!draft().trim()"
+                      class="ms-2 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+                      [class]="composerMode() === 'note' ? 'bg-warn hover:bg-warn-hover' : 'bg-brand hover:bg-brand-hover'">
+                Send
+                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3.4 20.4l17.4-7.5a1 1 0 000-1.8L3.4 3.6a1 1 0 00-1.4 1l1.9 6.3 9.1 1.1-9.1 1.1-1.9 6.3a1 1 0 001.4 1z" />
+                </svg>
+              </button>
             </div>
-          }
+          </div>
         </footer>
       </div>
 

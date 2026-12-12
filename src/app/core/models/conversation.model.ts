@@ -11,7 +11,8 @@ export interface Conversation {
   assigneeId: number | null;
   teamId: number | null;
   unreadCount: number;
-  waLastInboundAt: string;
+  /** When the customer last wrote. Null until an inbound message proves it; never inferred. */
+  waLastInboundAt: string | null;
   snoozedUntil: string | null;
   lastMessageAt: string;
   lastMessagePreview: string;

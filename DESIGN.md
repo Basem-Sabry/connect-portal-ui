@@ -167,3 +167,44 @@ does not move at all.
 **A status dot is not a status pill with the word removed.** At 7px, hue is the weakest channel
 there is, so the four dots differ in fill as well — hollow, half, solid, solid with a halo — and
 each carries the word as its accessible name and its tooltip.
+
+---
+
+# The 24-hour window
+
+WhatsApp lets a business reply freely for 24 hours after the customer's last message. After that
+only an approved template gets through. This is the most consequential fact on the thread screen,
+so it is an instrument welded to the top of the composer, not a chip in a header.
+
+**Three states.** `open` carries the `ok` tones, `closing` — the last hour — carries `warn`, and
+`closed` is a raised slab. Closed is deliberately not red and not amber: it is the normal state of
+any conversation more than a day old, not an error, and the agent has a way forward. Amber is
+already spoken for by the last hour, where there is still something to do about it.
+
+The meter is a fixed 200px, not `flex-1`. Stretched across a 1440px thread it stopped reading as
+an instrument and started reading as a rule under the header. It empties as time runs out, and it
+does not animate or pulse — it is a fact about a deadline that an agent looks at for hours.
+
+**Two sources that disagree, and which one wins (D2).** `can_reply` comes from the server and
+reflects the provider's real session rules; the clock is arithmetic on a timestamp. They diverge
+on clock skew, provider grace, or a template that reopened the window. `can_reply` decides the
+**state**, because a composer must never be enabled for a send the provider will reject. The clock
+decides only the **number shown**. So a `can_reply:false` conversation reads closed whatever the
+arithmetic says, and a conversation the server still calls open after 24 hours shows no number
+rather than a zero beside a working composer.
+
+**Where the countdown is anchored (D1a).** From the newest `incoming` message in the loaded
+thread. It used to come from `last_activity_at`, which moves on outbound activity too — so an
+agent's own reply reset the countdown and the window read as open after it had shut. The mapper no
+longer claims a value it cannot know; `waLastInboundAt` is null until an inbound message proves
+it. The accepted cost is that a conversation nobody has opened has no anchor, so the list shows
+open or closed but never a countdown. That is what the design draws: the timer lives in the thread.
+
+**One clock for the app.** The countdown ticks from a single root service, not a `Date.now()` in a
+template — in a zoneless app that would be read once and then freeze — and not an interval per
+component, which is both wasteful and visibly inconsistent when two of them disagree by a minute.
+
+**The composer never disappears; it changes mode.** What this replaced made it vanish behind a
+banner at the exact moment an agent had half a reply typed. Now the window closing moves that text
+into a private note and says so. It is not posted: writing to a conversation on the agent's behalf
+because a timer expired is a side effect nobody asked for.
