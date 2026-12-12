@@ -12,8 +12,22 @@ const ROLE_OPTIONS: { value: AgentRole; label: string; description: string }[] =
   { value: 'inbox-admin', label: 'Admin', description: 'Manages agents, inboxes and settings' },
 ];
 
-/** Chatwoot's own minimum, enforced here so the error arrives before the request does. */
+/**
+ * Chatwoot's own password rules, enforced here so the error arrives before the request does.
+ *
+ * Length was the only one checked, and the form said so in as many words -- "this is Chatwoot's
+ * own minimum". It is not. Chatwoot also demands an upper case letter, a lower case letter and a
+ * punctuation character, and refuses the create outright without them. An admin who typed
+ * 123456789 got a 500 back, because the refusal arrived as an exception rather than an answer.
+ */
 const MIN_PASSWORD = 6;
+
+const PASSWORD_RULES: { test: (v: string) => boolean; label: string }[] = [
+  { test: (v) => v.length >= MIN_PASSWORD, label: `at least ${MIN_PASSWORD} characters` },
+  { test: (v) => /[A-Z]/.test(v), label: 'an upper case letter' },
+  { test: (v) => /[a-z]/.test(v), label: 'a lower case letter' },
+  { test: (v) => /[^A-Za-z0-9]/.test(v), label: 'a special character' },
+];
 
 @Component({
   selector: 'app-agent-form-modal',
@@ -63,6 +77,21 @@ export class AgentFormModal implements OnInit {
 
   protected readonly isEdit = computed(() => this.editingAgent() !== null);
 
+  /** Which of Chatwoot's rules the typed password still fails, in the order they are listed. */
+  protected readonly passwordMissing = computed(() =>
+    PASSWORD_RULES.filter((r) => !r.test(this.password())).map((r) => r.label),
+  );
+
+  protected readonly passwordProblem = computed(() => {
+    const missing = this.passwordMissing();
+    if (this.password().length === 0 || missing.length === 0) return null;
+    const list =
+      missing.length === 1
+        ? missing[0]
+        : `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}`;
+    return `Needs ${list}.`;
+  });
+
   protected readonly passwordTooShort = computed(
     () => this.password().length > 0 && this.password().length < MIN_PASSWORD,
   );
@@ -92,7 +121,7 @@ export class AgentFormModal implements OnInit {
     // Editing and the invite flow need no password; setting one is required when skipping
     // verification, since the agent has no other way in.
     if (this.isEdit() || this.requireEmailVerification()) return true;
-    return this.password().length >= MIN_PASSWORD;
+    return this.passwordMissing().length === 0;
   });
 
   ngOnInit(): void {

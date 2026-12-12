@@ -133,13 +133,34 @@ describe('AgentFormModal', () => {
     component().setRequireEmailVerification(false);
     expect(component().canSubmit()).toBe(false);
 
-    component().password.set('s3cret-pass');
+    component().password.set('S3cret-pass');
     expect(component().canSubmit()).toBe(true);
   });
 
   it('rejects a password shorter than Chatwoot own minimum', () => {
-    withPassword('abc');
+    withPassword('Ab1!');
     expect(component().canSubmit()).toBe(false);
+  });
+
+  /**
+   * Chatwoot refuses on complexity, not only length, and used to do it with a 500 after the
+   * form had already accepted the password. Each of these is long enough and still refused.
+   */
+  it('rejects a long password missing any of Chatwoot complexity rules', () => {
+    withPassword('123456789');        // the one that produced the 500
+    expect(component().canSubmit()).toBe(false);
+
+    component().password.set('alllowercase!');  // no upper case
+    expect(component().canSubmit()).toBe(false);
+
+    component().password.set('ALLUPPERCASE!');  // no lower case
+    expect(component().canSubmit()).toBe(false);
+
+    component().password.set('NoSymbols123');   // no special character
+    expect(component().canSubmit()).toBe(false);
+
+    component().password.set('S3cret-pass');    // satisfies all four
+    expect(component().canSubmit()).toBe(true);
   });
 
   // ------------------------------------------------------------------ the two paths
@@ -158,13 +179,13 @@ describe('AgentFormModal', () => {
   });
 
   it('uses the provision endpoint with the password when verification is off', async () => {
-    withPassword('s3cret-pass');
+    withPassword('S3cret-pass');
     await settle(component().submit());
 
     const creates = sentTo(PROVISION);
     expect(creates).toHaveLength(1);
     const body = creates[0].body as Record<string, unknown>;
-    expect(body['password']).toBe('s3cret-pass');
+    expect(body['password']).toBe('S3cret-pass');
     // The UI role has to be translated to one Chatwoot understands.
     expect(body['role']).toBe('agent');
     // And the invitation endpoint must not also be called.
@@ -172,7 +193,7 @@ describe('AgentFormModal', () => {
   });
 
   it('does not claim an email was sent when none was', async () => {
-    withPassword('s3cret-pass');
+    withPassword('S3cret-pass');
     await settle(component().submit());
 
     expect(text()).toContain('No email was sent');
@@ -189,7 +210,7 @@ describe('AgentFormModal', () => {
 
   /** Switching back must not leave a password behind to be sent where it has no use. */
   it('discards a typed password when verification is switched back on', async () => {
-    withPassword('s3cret-pass');
+    withPassword('S3cret-pass');
     component().setRequireEmailVerification(true);
     await settle(component().submit());
 
@@ -210,7 +231,7 @@ describe('AgentFormModal', () => {
         notice: 'This email already had an account on this instance. The password you entered was NOT applied.',
       });
 
-    withPassword('s3cret-pass');
+    withPassword('S3cret-pass');
     await settle(component().submit());
 
     expect(component().notice()).toContain('NOT applied');
@@ -225,7 +246,7 @@ describe('AgentFormModal', () => {
         { status: 402, statusText: 'Payment Required' },
       );
 
-    withPassword('s3cret-pass');
+    withPassword('S3cret-pass');
     await settle(component().submit());
 
     expect(component().error()).toContain('Account limit exceeded');

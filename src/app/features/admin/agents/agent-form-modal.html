@@ -66,7 +66,7 @@
             <div class="flex gap-2">
               <input [type]="showPassword() ? 'text' : 'password'" [value]="password()"
                      (input)="password.set($any($event.target).value)" autocomplete="new-password"
-                     [placeholder]="'At least ' + minPassword + ' characters'"
+                     placeholder="Upper and lower case, a number or symbol"
                      class="w-full rounded-lg border px-3 py-2 text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                      [class.border-danger-line]="passwordTooShort()" [class.border-line]="!passwordTooShort()" />
               <button type="button" (click)="showPassword.set(!showPassword())"
@@ -74,9 +74,10 @@
                 {{ showPassword() ? 'Hide' : 'Show' }}
               </button>
             </div>
-            @if (passwordTooShort()) {
+            @if (passwordProblem(); as problem) {
               <span class="mt-1 block text-meta text-danger-ink">
-                At least {{ minPassword }} characters — this is Chatwoot's own minimum.
+                {{ problem }} These are Chatwoot's rules, not ours — it refuses the account
+                without them.
               </span>
             } @else {
               <span class="mt-1 block text-meta text-ink-muted">
