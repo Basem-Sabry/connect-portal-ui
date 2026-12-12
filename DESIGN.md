@@ -333,3 +333,52 @@ colour. Name reads at 16.38/16.99 on it, the email line at 9.55/8.02.
 The super-admin header stays the quieter `slab-raised`. The two can appear at once, and when they
 do the band has to win: impersonation is a state you need reminding of, while the header is just
 where you are.
+
+---
+
+# What the verification pass found
+
+Contrast was measured over the **54 colour pairs the product actually renders** — extracted by
+reading every `class` attribute in the source and pairing each background token with each
+foreground token beside it — rather than a synthetic cross-product of the palette. Each pair was
+composited through a canvas and measured in both themes.
+
+Decorative dividers were not held to the 3:1 non-text floor. That floor is for information
+required to identify a component or its state; a hairline between two rows is neither, and
+enforcing it would turn the product into a grid of heavy boxes.
+
+Four things the matrix caught, all now fixed:
+
+**The focus ring was drawn on the thing it was meant to outline.** Two brand-filled buttons set
+`focus-visible:outline-none` and replaced the browser's ring with `ring-focus` — which measures
+**1.26** against the brand fill in light and **1.40** in dark. They had traded a visible ring for
+an invisible one. A ring offset moves it onto the canvas, where the same token measures 3.71 and
+5.34. The other 24 brand-filled elements never set a custom ring, so they keep the browser's own;
+there is no global `outline: none` in this stylesheet, which is the only reason that is safe.
+
+**Hover made the primary button unreadable in dark.** `brand-hover` lightened to `#ff3a33`, which
+drops white text to **3.56** across 47 buttons. `#e81f16` is still lighter than the brand, so hover
+still lightens as a dark theme expects, and white holds at 4.53.
+
+**Phase 5's unread badges nearly vanished in dark.** `slab-raised` is 10.23 against the light
+canvas and **1.20** against the dark one. The count an agent scans a list for was invisible in one
+of the two themes. They use `ink` now — the inverse of the page, 16.38 and 16.99 — which is the
+third time that reasoning has been needed, after the window strip and the impersonation band.
+
+**The 24-hour meter appeared exactly where it did not fit.** It switched on at `lg`, and at
+precisely 1024px the sidebar, the list and the strip's fixed contents overflowed the document by
+23px. It appears at `xl` now. Below that the strip degrades to its label and remaining time, which
+is what it was designed to do — just one breakpoint later than it claimed.
+
+## Motion
+
+184 transition and animation utilities shipped with nothing for `prefers-reduced-motion`.
+Transitions and animations now collapse to nothing under it, with one exception: spinners keep
+turning, slowed to 1.5s. A spinner frozen mid-rotation does not read as motion withheld, it reads
+as a hung request. The reconnecting dot does stop — it is already warn-coloured, so the pulse was
+reinforcement, not the signal.
+
+## Layout
+
+No horizontal overflow in either theme at 1024, 1280 or 1440, and none at 900 where the sidebar
+collapses.

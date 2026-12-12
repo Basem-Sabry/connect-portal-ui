@@ -42,7 +42,7 @@
         <button
           type="submit"
           [disabled]="signingIn() || !email().trim() || !password()"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-body font-semibold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-body font-semibold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-60"
         >
           @if (signingIn()) {
             <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">

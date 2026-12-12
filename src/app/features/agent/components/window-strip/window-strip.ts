@@ -27,7 +27,7 @@ import { WindowStatus, formatRemaining, windowRemainingFraction } from '../../..
       @if (status().minutesRemaining !== null) {
         <!-- A fixed width, not flex-1: stretched across a 1440px thread the bar stops reading
              as an instrument and starts reading as a rule under the header. -->
-        <div class="hidden h-1 w-50 shrink-0 overflow-hidden rounded-full lg:block" [class]="track()">
+        <div class="hidden h-1 w-50 shrink-0 overflow-hidden rounded-full xl:block" [class]="track()">
           <div class="h-full rounded-full" [class]="fill()" [style.width.%]="percent()"></div>
         </div>
         <span class="shrink-0 text-meta tabular-nums">{{ remaining() }} left</span>

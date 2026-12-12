@@ -238,7 +238,7 @@
   --c-on-slab: #f2f2f5;
 
   --c-brand: #e00800;
-  --c-brand-hover: #ff3a33;
+  --c-brand-hover: #e81f16;
   --c-brand-soft: #3a0f0d;
   --c-brand-line: #7a1b17;
   --c-brand-ink: #ff8a85;
@@ -285,4 +285,33 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/**
+ * Reduced motion.
+ *
+ * 184 motion utilities shipped with no handling for anyone who has asked their system to stop
+ * moving things. This collapses transitions and animations to effectively nothing — the state
+ * still changes, it just stops being animated.
+ *
+ * Spinners are the exception, and keep turning at a slower rate. A spinner frozen mid-rotation
+ * does not read as "motion respectfully withheld", it reads as "this has hung", which is worse
+ * than the animation it replaced. The reconnecting dot does stop: it is already warn-coloured,
+ * so the pulse was reinforcement rather than the signal itself.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
