@@ -112,11 +112,17 @@ describe('AgentFormModal', () => {
 
   // ------------------------------------------------------------------ the choice
 
-  it('defaults to email verification, which is Chatwoot own behaviour', () => {
-    expect(component().requireEmailVerification()).toBe(true);
+  /**
+   * Chatwoot's own default is the opposite, and so was this one. An operator here provisions
+   * staff directly, and the invite depends on outbound mail and a live FRONTEND_URL; a link to
+   * a dead host fails after the admin has moved on. The verification path is one click away.
+   */
+  it('defaults to setting a password, so creating an agent sends no email', () => {
+    expect(component().requireEmailVerification()).toBe(false);
   });
 
   it('does not require a password when email verification is on', () => {
+    component().setRequireEmailVerification(true);
     fillBasics();
     expect(component().canSubmit()).toBe(true);
   });
@@ -139,6 +145,7 @@ describe('AgentFormModal', () => {
   // ------------------------------------------------------------------ the two paths
 
   it('uses the ordinary agents endpoint when verification is on', async () => {
+    component().setRequireEmailVerification(true);
     fillBasics();
     await settle(component().submit());
 
@@ -173,6 +180,7 @@ describe('AgentFormModal', () => {
   });
 
   it('still says an email was sent on the invitation path', async () => {
+    component().setRequireEmailVerification(true);
     fillBasics();
     await settle(component().submit());
 

@@ -41,11 +41,20 @@ export class AgentFormModal implements OnInit {
   /**
    * Whether Chatwoot should email the agent to verify their address.
    *
-   * Defaults to true, which is Chatwoot's own behaviour and the only flow that existed before.
-   * Turning it off is the deliberate choice, not the default, because it means an administrator
-   * chooses somebody else's password.
+   * Defaults to false: the admin sets a password and no email is sent. Chatwoot's own default is
+   * the opposite, and so was this one, on the reasoning that choosing somebody else's password
+   * should be a deliberate act rather than something that happens by not reading the form.
+   *
+   * That reasoning assumed the invite would arrive. Here an operator provisions staff directly,
+   * often sitting next to them, and the invite depends on outbound mail being configured and on
+   * FRONTEND_URL pointing somewhere real -- a link to a dead tunnel host is worse than no link,
+   * because it fails after the admin has already moved on.
+   *
+   * The caveat it was guarding has not gone away, so the form still states it: the admin has to
+   * tell the agent the password themselves, nothing is emailed, and the verification option is
+   * one click away for anyone who wants it.
    */
-  protected readonly requireEmailVerification = signal(true);
+  protected readonly requireEmailVerification = signal(false);
   protected readonly password = signal('');
   protected readonly showPassword = signal(false);
 
