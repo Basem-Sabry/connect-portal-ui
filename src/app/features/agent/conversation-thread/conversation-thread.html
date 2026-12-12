@@ -20,7 +20,7 @@
               </div>
               <p class="flex min-w-0 items-center gap-1.5 text-meta text-ink-muted">
                 <ui-channel-icon [channelType]="inbox()?.channelType" [size]="13" />
-                <span class="truncate">{{ inbox()?.name ?? 'Unknown channel' }} · {{ contact.phoneNumber ?? contact.identifier }}</span>
+                <span class="truncate"><bdi>{{ inbox()?.name ?? 'Unknown channel' }}</bdi> · {{ contact.phoneNumber ?? contact.identifier }}</span>
               </p>
             </div>
           </div>

@@ -382,3 +382,43 @@ reinforcement, not the signal.
 
 No horizontal overflow in either theme at 1024, 1280 or 1440, and none at 900 where the sidebar
 collapses.
+
+## Arabic content, and the fix that was wrong
+
+This product is aimed at Egypt and the MENA region, so customer names and messages arrive in
+Arabic. There is no Arabic UI and no full RTL mode: the chrome is English and left-to-right,
+and Arabic appears as *content* inside it. That is a deliberate shape for an agent console, not
+an oversight, but it has to be got right, because the two directions meet in the same line.
+
+An audit found 21 of 30 customer-text sites with no `dir` attribute, which looks damning. It is
+not. Seven realistic Arabic strings were rendered through the shipped stylesheet and measured
+glyph by glyph, with and without `dir="auto"`. **Six of the seven rendered identically.** Unicode
+bidi already resolves them. The separator in `content · 14:32` lands at the left for an Arabic
+message because the digits take the direction of the Arabic run they follow, so the whole line
+reads right-to-left and the time is at its end. That is correct, and nothing needed doing.
+
+The seventh changed, and adding `dir="auto"` made it *worse*:
+
+| `محمد Ahmed · 14:32` | renders as |
+|---|---|
+| as shipped | `محمد Ahmed · 14:32` — name intact |
+| with `dir="auto"` | `Ahmed · 14:32 محمد` — **name split, timestamp wedged inside it** |
+| with `<bdi>` on the content | `Ahmed محمد · 14:32` — name intact, read right-to-left |
+
+So the blanket fix, applied to all 21 sites, would have broken mixed Arabic/Latin names across
+the product. Do not add `dir="auto"` to these fields. A standalone name in its own element has
+no neighbour to disturb and needs nothing.
+
+What was real: in `content · separator · ourOwnText`, the timestamp's position depends on the
+message's language. Measured as a fraction of the bubble width, it sat at **6%** for an Arabic
+message and **50%** for a Latin one — in a mixed thread it jumps from one edge to the other
+between consecutive rows. Wrapping only the user's content in `<bdi>` isolates it, and the time
+then follows the text (41% and 50%) instead of teleporting. Two sites had the pattern with user
+content leading: the message bubble's meta line and the conversation header's channel line. The
+other two start with our own numerals, which anchor the line left-to-right already.
+
+Alignment is a separate, open question. `dir="auto"` is paired with `text-left` in the
+conversation list, so Arabic rows resolve to RTL but stay flush left with a ragged right edge;
+`text-start` would flush them right. Consistent left alignment keeps a mixed-language list
+scannable, so this is a judgement call and has deliberately been left alone rather than changed
+on a measurement that does not settle it.
