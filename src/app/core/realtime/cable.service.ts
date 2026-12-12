@@ -14,6 +14,18 @@ interface CableFrame {
 const RECONNECT_DELAYS_MS = [1_000, 2_000, 5_000, 10_000, 30_000];
 
 /**
+ * How often to tell Chatwoot we are still here.
+ *
+ * Chatwoot expires presence after `PRESENCE_DURATION`, 20 seconds by default, and `subscribed`
+ * registers it exactly once. Without this ping an agent fell out of the assignable pool twenty
+ * seconds after their page loaded and round-robin then had nobody to assign to at all.
+ *
+ * Fifteen leaves a 5-second margin for a slow round trip. Raising it to 20 would make every
+ * delayed frame a gap in availability.
+ */
+const PRESENCE_PING_MS = 15_000;
+
+/**
  * Live updates, relayed by the gateway.
  *
  * The browser connects to the GATEWAY's `/cable`, not Chatwoot's, and subscribes with **no
@@ -32,6 +44,7 @@ export class CableService {
   private socket: WebSocket | null = null;
   private attempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private presenceTimer: ReturnType<typeof setInterval> | null = null;
   /** Set when the caller asked to disconnect, so the close handler does not reconnect. */
   private deliberateClose = false;
 
@@ -62,6 +75,7 @@ export class CableService {
     });
     socket.addEventListener('message', (ev) => this.onFrame(ev));
     socket.addEventListener('close', () => {
+      this.stopPresencePings();
       this._state.set('closed');
       if (!this.deliberateClose) this.scheduleReconnect();
     });
@@ -71,6 +85,7 @@ export class CableService {
 
   disconnect(): void {
     this.deliberateClose = true;
+    this.stopPresencePings();
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -111,6 +126,8 @@ export class CableService {
     if (frame.type === 'confirm_subscription') {
       this.attempt = 0; // only a CONFIRMED subscription counts as healthy
       this._state.set('open');
+      // Started here rather than on `open`: an unconfirmed subscription would reject the ping.
+      this.startPresencePings();
       return;
     }
 
@@ -122,6 +139,37 @@ export class CableService {
     }
 
     if (frame.message?.event) this.events$.next(frame.message);
+  }
+
+  /**
+   * Keeps this agent inside Chatwoot's presence window.
+   *
+   * `update_presence` is an ACTION on RoomChannel, so it goes as a `message` frame whose `data`
+   * is a JSON string — double-encoded, like `identifier`. The gateway rewrites the identifier on
+   * `message` frames exactly as it does on `subscribe`, so this needs no credentials either.
+   *
+   * Chatwoot answers each one with a `presence.update` broadcast, which is how AgentsService
+   * learns everybody else's status: this ping is both "I am here" and "tell me who else is".
+   */
+  private startPresencePings(): void {
+    this.stopPresencePings();
+    this.presenceTimer = setInterval(() => {
+      if (this.socket?.readyState !== WebSocket.OPEN) return;
+      this.socket.send(
+        JSON.stringify({
+          command: 'message',
+          identifier: JSON.stringify({ channel: 'RoomChannel' }),
+          data: JSON.stringify({ action: 'update_presence' }),
+        }),
+      );
+    }, PRESENCE_PING_MS);
+  }
+
+  private stopPresencePings(): void {
+    if (this.presenceTimer) {
+      clearInterval(this.presenceTimer);
+      this.presenceTimer = null;
+    }
   }
 
   private scheduleReconnect(): void {

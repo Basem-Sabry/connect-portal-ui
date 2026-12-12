@@ -105,7 +105,9 @@ export class SessionService {
       role: user.isAdministrator ? 'inbox-admin' : 'inbox-agent',
       inboxIds: this._visibleInboxIds(),
       status: 'active',
-      presence: 'online',
+      // No `presence` here, deliberately. The session knows who you are, not whether you are
+      // available: that lives in Chatwoot and reaches the app through AgentsService. This used
+      // to say `'online'`, which meant choosing "Busy" could never change your own dot.
       avatarColor: avatarColorFor(user.id),
       initials: initialsFor(user.name),
       createdAt: new Date().toISOString(),

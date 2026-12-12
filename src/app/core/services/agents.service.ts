@@ -1,10 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '@env/environment';
 import { ApiError } from '../http/api-error';
 import { mapAgent } from '../mappers/gateway.mapper';
 import { Agent, AgentPresence, AgentRole } from '../models/agent.model';
+import { CableService } from '../realtime/cable.service';
+
+/** Chatwoot's `presence.update` payload. `contacts` is also present and not used here. */
+interface PresenceUpdate {
+  account_id: number;
+  users: Record<string, string>;
+}
 
 export interface NewAgentInput {
   name: string;
@@ -50,6 +58,7 @@ export interface ProvisioningStep {
 @Injectable({ providedIn: 'root' })
 export class AgentsService {
   private readonly http = inject(HttpClient);
+  private readonly cable = inject(CableService);
 
   private readonly _agents = signal<Agent[]>([]);
   private readonly _loading = signal(false);
@@ -66,6 +75,15 @@ export class AgentsService {
     // safe because every screen that injects this service sits behind a guard that has already
     // awaited the session, so the cookie is in place by the time the first request goes out.
     void this.load();
+
+    // Live presence. Chatwoot emits `presence.update` on every subscribe and on every
+    // `update_presence` action, so with the heartbeat in CableService this arrives about every
+    // fifteen seconds. `applyPresence` existed before this line did and was never called by
+    // anything, which is why the dots sat frozen at whatever `/agents` returned on page load.
+    this.cable
+      .on<PresenceUpdate>('presence.update')
+      .pipe(takeUntilDestroyed())
+      .subscribe((data) => this.applyPresence(data?.users ?? {}));
   }
 
   /** Loads once per session. Safe to call from every screen that needs agents. */
@@ -224,21 +242,59 @@ export class AgentsService {
   }
 
   /**
-   * Presence is reported by Chatwoot over the websocket and cannot be set for another user, so
-   * this only updates what is on screen. Live values arrive via `applyPresence`.
+   * Sets YOUR OWN availability, on the server.
+   *
+   * Availability is a property of the account MEMBERSHIP, not of the user, so the account id
+   * travels with the request — Chatwoot looks up `account_users` by it and rejects the call if
+   * you are not a member. There is no id parameter because `/profile/availability` always acts
+   * on the authenticated user: you cannot mark somebody else busy, which is also why presence
+   * for everyone else only ever arrives through {@link applyPresence}.
+   *
+   * This has to reach the server to mean anything. Chatwoot's round-robin assigns only to
+   * agents whose status is exactly `online` (`InboxAgentAvailability#available_agents`), so an
+   * availability that lives only in the browser leaves a "Busy" agent still taking new
+   * conversations — which is precisely what it used to do.
+   *
+   * The signal is set first so the menu answers immediately, and rolled back if the server
+   * refuses, because a dot reading "Busy" over a membership that still says `online` is worse
+   * than no change at all.
    */
-  setPresence(id: number, presence: AgentPresence): void {
-    this._agents.update((list) => list.map((a) => (a.id === id ? { ...a, presence } : a)));
+  async setMyAvailability(accountId: number, userId: number, presence: AgentPresence): Promise<void> {
+    const previous = this.getById(userId)?.presence;
+    this.patchPresence(userId, presence);
+
+    try {
+      // POST, not PUT: Chatwoot declares this as `post :availability` on the profile member.
+      await firstValueFrom(
+        this.http.post<unknown>(`${environment.api}/profile/availability`, {
+          profile: { account_id: accountId, availability: presence },
+        }),
+      );
+    } catch (err) {
+      this.patchPresence(userId, previous);
+      throw ApiError.from(err);
+    }
   }
 
-  /** Applies a presence map from the websocket: `{ userId: status }`, replacing what we had. */
-  applyPresence(presence: Record<number, string>): void {
+  /**
+   * Applies a presence map from the websocket: `{ userId: status }`.
+   *
+   * The keys are STRINGS — they come from Redis, where everything is a string.
+   *
+   * An agent MISSING from the map is offline, and that is the whole subtlety here. Chatwoot
+   * broadcasts `OnlineStatusTracker.get_available_users`, which contains only agents inside the
+   * presence window (plus any with `auto_offline` disabled); anyone else is simply absent. The
+   * previous version kept the old value when a key was missing, so an agent who closed their
+   * browser stayed green on everybody else's screen until a reload.
+   */
+  applyPresence(presence: Record<string, string>): void {
     this._agents.update((list) =>
-      list.map((a) => {
-        const status = presence[a.id];
-        return status ? { ...a, presence: status as AgentPresence } : a;
-      }),
+      list.map((a) => ({ ...a, presence: (presence[String(a.id)] ?? 'offline') as AgentPresence })),
     );
+  }
+
+  private patchPresence(id: number, presence: AgentPresence | undefined): void {
+    this._agents.update((list) => list.map((a) => (a.id === id ? { ...a, presence } : a)));
   }
 
   /** Inbox membership is what makes an inbox visible and assignable to an agent. */

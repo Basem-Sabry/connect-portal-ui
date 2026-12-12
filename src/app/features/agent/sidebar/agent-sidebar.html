@@ -190,18 +190,30 @@
   <!-- Account footer -->
   <div class="relative shrink-0 border-t border-line px-2 py-2">
     @if (accountMenuOpen()) {
-      <div class="fixed inset-0 z-40" (click)="accountMenuOpen.set(false)"></div>
+      <div class="fixed inset-0 z-40" (click)="toggleAccountMenu(false)"></div>
       <div class="absolute bottom-full left-2 right-2 z-50 mb-1 rounded-xl border border-line bg-panel-raised p-2 shadow-xl">
         <ui-account-switcher />
-        <button type="button" (click)="setPresence('online')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel">
-          <span class="h-2 w-2 rounded-full bg-ok"></span> Available
+        <button type="button" (click)="setPresence('online')" [disabled]="presenceSaving()"
+                class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel disabled:opacity-50">
+          <span class="h-2 w-2 rounded-full bg-ok"></span>
+          <span class="flex-1 text-left">Available</span>
+          @if (myPresence() === 'online') { <span class="text-meta text-ink-muted">Current</span> }
         </button>
-        <button type="button" (click)="setPresence('busy')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel">
-          <span class="h-2 w-2 rounded-full bg-warn"></span> Busy
+        <button type="button" (click)="setPresence('busy')" [disabled]="presenceSaving()"
+                class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel disabled:opacity-50">
+          <span class="h-2 w-2 rounded-full bg-warn"></span>
+          <span class="flex-1 text-left">Busy</span>
+          @if (myPresence() === 'busy') { <span class="text-meta text-ink-muted">Current</span> }
         </button>
-        <button type="button" (click)="setPresence('offline')" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel">
-          <span class="h-2 w-2 rounded-full bg-line-strong"></span> Appear offline
+        <button type="button" (click)="setPresence('offline')" [disabled]="presenceSaving()"
+                class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-body hover:bg-panel disabled:opacity-50">
+          <span class="h-2 w-2 rounded-full bg-line-strong"></span>
+          <span class="flex-1 text-left">Appear offline</span>
+          @if (myPresence() === 'offline') { <span class="text-meta text-ink-muted">Current</span> }
         </button>
+        @if (presenceError(); as error) {
+          <p class="px-2 py-1 text-meta text-danger-ink">{{ error }}</p>
+        }
         <div class="my-1 h-px bg-panel"></div>
         <p class="flex items-center gap-2 px-2 py-1 text-meta text-ink-muted">
           <span class="h-2 w-2 rounded-full" [class]="connectionDot()"></span> {{ connectionLabel() }}
@@ -224,9 +236,9 @@
         </button>
       </div>
     }
-    <button type="button" (click)="accountMenuOpen.set(!accountMenuOpen())"
+    <button type="button" (click)="toggleAccountMenu(!accountMenuOpen())"
             class="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition hover:bg-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-      <ui-avatar [initials]="agent().initials" [color]="agent().avatarColor" [presence]="agent().presence" [size]="32" />
+      <ui-avatar [initials]="agent().initials" [color]="agent().avatarColor" [presence]="myPresence()" [size]="32" />
       <span class="min-w-0 flex-1">
         <span class="block truncate text-body font-semibold text-ink">{{ agent().name }}</span>
         <span class="block truncate text-meta text-ink-muted">{{ presenceLabel() }}</span>

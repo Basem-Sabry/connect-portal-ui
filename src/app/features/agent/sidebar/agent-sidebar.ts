@@ -11,6 +11,7 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { ChannelIcon } from '../../../shared/ui/channel-icon/channel-icon';
 import { AccountSwitcher } from '../../../shared/ui/account-switcher/account-switcher';
 import { AgentPresence } from '../../../core/models/agent.model';
+import { ApiError } from '../../../core/http/api-error';
 import { ThemeToggle } from '../../../shared/ui/theme-toggle/theme-toggle';
 
 const PRESENCE_LABELS: Record<AgentPresence, string> = {
@@ -56,7 +57,26 @@ export class AgentSidebar {
 
   protected readonly agent = computed(() => this.session.currentUser()!);
   protected readonly isAdmin = computed(() => this.agent().role !== 'inbox-agent');
-  protected readonly presenceLabel = computed(() => PRESENCE_LABELS[this.agent().presence] ?? 'Available');
+
+  /**
+   * Your availability, read from AgentsService — the one place that is told it.
+   *
+   * It used to come from `session.currentUser().presence`, which was hard-coded to `'online'`,
+   * while the Busy button wrote to AgentsService. Two stores, and the one being written was not
+   * the one being read, so the control was inert in both directions.
+   *
+   * `getById` reads a signal, so this recomputes when a `presence.update` broadcast lands.
+   */
+  protected readonly myPresence = computed(() => this.agentsService.getById(this.agent().id)?.presence);
+
+  /** Until `/agents` answers we have not been told; the email is at least true. */
+  protected readonly presenceLabel = computed(() => {
+    const presence = this.myPresence();
+    return presence ? PRESENCE_LABELS[presence] : this.agent().email;
+  });
+
+  protected readonly presenceSaving = signal(false);
+  protected readonly presenceError = signal<string | null>(null);
 
   protected readonly accountMenuOpen = signal(false);
 
@@ -136,9 +156,32 @@ export class AgentSidebar {
     if (!this.onInboxRoute()) void this.router.navigateByUrl('/inbox');
   }
 
-  setPresence(presence: AgentPresence): void {
-    this.agentsService.setPresence(this.agent().id, presence);
-    this.accountMenuOpen.set(false);
+  /**
+   * The menu stays OPEN until the server has answered, and closes only on success.
+   *
+   * Closing it optimistically would leave a failure with nowhere to appear: the service rolls
+   * the dot back, so the only thing the agent would see is their choice quietly undoing itself.
+   */
+  async setPresence(presence: AgentPresence): Promise<void> {
+    const accountId = this.session.accountId();
+    if (accountId === null || this.presenceSaving()) return;
+
+    this.presenceSaving.set(true);
+    this.presenceError.set(null);
+    try {
+      await this.agentsService.setMyAvailability(accountId, this.agent().id, presence);
+      this.accountMenuOpen.set(false);
+    } catch (err) {
+      this.presenceError.set(ApiError.from(err).detail || 'Could not change availability.');
+    } finally {
+      this.presenceSaving.set(false);
+    }
+  }
+
+  /** Clears any failed-availability message, so it cannot greet the next person who opens this. */
+  toggleAccountMenu(open: boolean): void {
+    this.presenceError.set(null);
+    this.accountMenuOpen.set(open);
   }
 
   signOut(): void {
