@@ -125,3 +125,45 @@ The chrome is left-to-right. Only strings a customer wrote decide their own dire
 
 Spacing is logical (`ms-`, `me-`, `ps-`, `pe-`) rather than physical, so a gutter follows the
 text when a block resolves right-to-left.
+
+---
+
+# The conversation row
+
+Two densities, both fixed-height, declared on the row itself rather than summed from padding so
+the measurement is the design:
+
+| | Height | Avatar | Fields |
+|---|---|---|---|
+| `comfortable` | 72px (`h-18`) | 40px | name, preview, time, unread, channel, status, priority, assignee |
+| `compact` | 52px (`h-13`) | 32px | name, preview, time, unread, channel, status as a dot |
+
+The old row was ~100px and carried up to nine fields, so a 900px screen held about nine
+conversations; compact holds sixteen. Neither density shrinks type to fit — the ramp has a floor
+— so each drops fields by priority instead. **Labels and the inbox name are dropped at both.**
+The channel the message arrived on still rides on the avatar, and that is the part of the inbox
+that changes how you answer; labels remain in the thread and the context menu.
+
+**Selection is a lifted card**, not a tint: `panel-raised` fill, a full `line-strong` border,
+`rounded-row` (11px), a soft shadow. What it replaced was `bg-brand-soft` plus a 4px red bar down
+the left edge — a one-sided bar on a rounded box reads as a warning rail rather than a selection,
+and the tint put a brand fill on a state the agent set themselves by clicking.
+
+Two things this costs, both measured:
+
+- Every row carries the border, transparent when unselected, so selecting one does not shift the
+  text inside it by a pixel.
+- In light the selected fill separates from the list by only 1.07:1, so the lift there rests on
+  the border and the shadow rather than the fill. In dark it is 1.20:1 and the fill carries it,
+  which is the right way round: a shadow does nothing on a dark surface.
+
+**Switching density must not lose the selected conversation.** Row heights all change at once, so
+the list under the scrollbar is not the list that was there a moment ago. Measured: a row parked
+mid-viewport in a 120-row list lands 786px *above* the viewport after the switch, because
+`scrollTop` is preserved while everything above it shrinks. `toggleDensity()` corrects it after
+the rows have been laid out at the new height, with `block: 'nearest'` so a row already on screen
+does not move at all.
+
+**A status dot is not a status pill with the word removed.** At 7px, hue is the weakest channel
+there is, so the four dots differ in fill as well — hollow, half, solid, solid with a halo — and
+each carries the word as its accessible name and its tooltip.

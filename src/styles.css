@@ -140,6 +140,10 @@
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --radius-brand: 0.625rem;
+
+  /* The conversation row. Sits between the 10px controls and the 12px cards on purpose: a
+     selected row is a card inside a list, not a card on the page. */
+  --radius-row: 11px;
 }
 
 /*

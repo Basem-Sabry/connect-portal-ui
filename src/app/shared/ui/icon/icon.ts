@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 
-export type IconName = 'inbox' | 'search' | 'chat' | 'agents' | 'settings' | 'close' | 'check';
+export type IconName =
+  | 'inbox' | 'search' | 'chat' | 'agents' | 'settings' | 'close' | 'check'
+  | 'rows-comfortable' | 'rows-compact';
 
 /**
  * A small authored set, drawn on one 24-unit grid at one stroke weight.
@@ -58,6 +60,13 @@ export type IconName = 'inbox' | 'search' | 'chat' | 'agents' | 'settings' | 'cl
         }
         @case ('close') {
           <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />
+        }
+        @case ('rows-comfortable') {
+          <rect x="3.5" y="4.5" width="17" height="6" rx="1.5" />
+          <rect x="3.5" y="13.5" width="17" height="6" rx="1.5" />
+        }
+        @case ('rows-compact') {
+          <path d="M3.5 5.5h17M3.5 10h17M3.5 14.5h17M3.5 19h17" />
         }
         @case ('check') {
           <path d="m5.5 12.5 4.3 4.3 8.7-9.6" />

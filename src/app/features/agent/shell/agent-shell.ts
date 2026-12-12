@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -18,10 +18,12 @@ import { Conversation } from '../../../core/models/conversation.model';
 import { InboxNavBloc } from '../sidebar/inbox-nav.bloc';
 import { relativeTime } from '../../../core/util/time.util';
 import { PriorityBadge } from '../../../shared/ui/priority-badge/priority-badge';
+import { Icon } from '../../../shared/ui/icon/icon';
+import { DensityService } from '../../../core/services/density.service';
 
 @Component({
   selector: 'app-agent-shell',
-  imports: [RouterOutlet, Avatar, StatusBadge, EmptyState, AgentSidebar, ChannelIcon, ConversationContextMenu, Modal, PriorityBadge],
+  imports: [RouterOutlet, Avatar, StatusBadge, EmptyState, AgentSidebar, ChannelIcon, ConversationContextMenu, Modal, PriorityBadge, Icon],
   templateUrl: './agent-shell.html',
 })
 export class AgentShell {
@@ -33,6 +35,8 @@ export class AgentShell {
   /** The sidebar owns the scope; this shell only renders the list that scope implies. */
   protected readonly nav = inject(InboxNavBloc);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  protected readonly density = inject(DensityService);
 
   protected readonly agent = computed(() => this.session.currentUser()!);
 
@@ -46,6 +50,43 @@ export class AgentShell {
   protected readonly contextMenu = signal<{ conversation: Conversation; x: number; y: number } | null>(null);
   protected readonly confirmingDelete = signal<Conversation | null>(null);
   protected readonly deleting = signal(false);
+
+  /**
+   * Switching density changes every row height at once, so the list under the scrollbar is
+   * not the list that was there a moment ago: at 900px the selected conversation can move
+   * several hundred pixels and leave the viewport entirely. Reading the preference back out
+   * is not enough — the fix has to run after the rows have been laid out at the new height,
+   * which is what afterNextRender gives.  scrolls only as far as it has to, so a row
+   * already on screen does not move at all.
+   */
+  /**
+   * The selected row used to be a red-tinted strip with a bar down its left edge. A one-sided
+   * bar on a rounded box reads as a warning rail rather than a selection, and the tint put a
+   * brand fill on a state the agent set themselves by clicking. It is a lifted card instead:
+   * the raised surface, a full border and a soft shadow, which is the same thing the rest of
+   * the product means by "this one".
+   *
+   * Every row carries the border, transparent when unselected, so selecting one does not shift
+   * the text inside it by a pixel.
+   */
+  protected rowClasses(conversationId: number): string {
+    return [
+      this.density.density() === 'compact' ? 'h-13' : 'h-18',
+      this.selectedConversationId() === conversationId
+        ? 'border-line-strong bg-panel-raised shadow-sm'
+        : 'border-transparent hover:bg-panel/70',
+    ].join(' ');
+  }
+
+  toggleDensity(): void {
+    this.density.toggle();
+    const id = this.selectedConversationId();
+    if (id == null) return;
+    afterNextRender(
+      () => document.getElementById(`conversation-row-${id}`)?.scrollIntoView({ block: 'nearest' }),
+      { injector: this.injector },
+    );
+  }
 
   openContextMenu(event: MouseEvent, conversation: Conversation): void {
     event.preventDefault();

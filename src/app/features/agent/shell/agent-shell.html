@@ -26,6 +26,12 @@
           <h1 class="truncate font-display text-display font-semibold text-ink">{{ nav.title() }}</h1>
           <p class="mt-0.5 truncate text-meta text-ink-muted">{{ listSubtitle() }}</p>
         </div>
+        <button type="button" (click)="toggleDensity()"
+                [title]="density.density() === 'compact' ? 'Comfortable rows' : 'Compact rows'"
+                [attr.aria-label]="density.density() === 'compact' ? 'Switch to comfortable rows' : 'Switch to compact rows'"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-ink-muted transition hover:bg-panel hover:text-ink">
+          <ui-icon [name]="density.density() === 'compact' ? 'rows-comfortable' : 'rows-compact'" [size]="16" />
+        </button>
         <button type="button" (click)="filtersOpen.set(!filtersOpen())"
                 [attr.aria-expanded]="filtersOpen()" title="Filters"
                 class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line transition"
@@ -79,71 +85,67 @@
     }
 
     <!-- Rows -->
-    <div class="min-h-0 flex-1 overflow-y-auto border-t border-line">
+    <div class="min-h-0 flex-1 overflow-y-auto border-t border-line px-2 py-2">
       @if (rows().length === 0) {
         <ui-empty-state icon="inbox" title="No conversations here" description="Try a different tab, status or search." />
       }
       @for (row of rows(); track row.conversation.id) {
-        <button type="button" (click)="openConversation(row.conversation.id)"
+        <button type="button" [id]="'conversation-row-' + row.conversation.id"
+                (click)="openConversation(row.conversation.id)"
                 (contextmenu)="openContextMenu($event, row.conversation)"
-                class="relative flex w-full items-start gap-3 border-b border-line/70 py-3 ps-4 pe-3 text-left transition"
-                [class]="selectedConversationId() === row.conversation.id
-                          ? 'bg-brand-soft before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-brand'
-                          : 'hover:bg-panel/70'">
-          <!-- Avatar carries the channel it arrived on, so a mixed list stays readable. -->
+                class="mb-1 flex w-full items-center gap-3 overflow-hidden rounded-row border px-2.5 text-left transition"
+                [class]="rowClasses(row.conversation.id)">
+          @let compact = density.density() === 'compact';
+
+          <!-- Avatar carries the channel it arrived on, so a mixed list stays readable. The
+               inbox *name* is what both densities drop: the channel is the part of it that
+               changes how you answer, and it is already here. -->
           <span class="relative shrink-0">
-            <ui-avatar [initials]="row.contact.initials" [color]="row.contact.avatarColor" [size]="40" />
-            <span class="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-panel-raised text-ok-ink ring-2 ring-panel-raised">
-              <ui-channel-icon [channelType]="row.channelType" [size]="12" />
+            <ui-avatar [initials]="row.contact.initials" [color]="row.contact.avatarColor" [size]="compact ? 32 : 40" />
+            <span class="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-panel-raised text-ok-ink ring-2 ring-panel-raised"
+                  [class]="compact ? 'h-[15px] w-[15px]' : 'h-[18px] w-[18px]'">
+              <ui-channel-icon [channelType]="row.channelType" [size]="compact ? 10 : 12" />
             </span>
           </span>
 
           <div class="min-w-0 flex-1">
-            <div class="flex items-baseline justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              @if (compact) {
+                <!-- Compact has no room for the word, so the status becomes its dot. -->
+                <ui-status-badge [status]="row.conversation.status" display="dot" />
+              }
               <p dir="auto" class="truncate text-left text-body font-semibold text-ink">{{ row.contact.name }}</p>
-              <span class="shrink-0 text-micro text-ink-muted">{{ row.time }}</span>
             </div>
-            <p class="mt-0.5 truncate text-body"
+            <p dir="auto" class="truncate text-left text-body"
                [class]="row.conversation.unreadCount > 0 ? 'font-medium text-ink' : 'text-ink-muted'">
               {{ row.conversation.lastMessagePreview }}
             </p>
-            <!-- The inbox is on the card, not behind a click: in a mixed list the channel a
-                 message arrived on changes how you answer it. -->
-            @if (row.inboxName) {
-              <p class="mt-1 flex items-center gap-1 text-micro text-ink-muted">
-                <ui-channel-icon [channelType]="row.channelType" [size]="11" />
-                <span class="truncate">{{ row.inboxName }}</span>
-              </p>
-            }
 
-            @if (row.conversation.labels.length) {
-              <div class="mt-1.5 flex flex-wrap gap-1">
-                @for (label of row.conversation.labels; track label) {
-                  <span class="rounded-full bg-panel px-1.5 py-0.5 text-micro text-ink-soft">{{ label }}</span>
+            @if (!compact) {
+              <div class="mt-1 flex h-5 items-center gap-1.5">
+                <ui-status-badge [status]="row.conversation.status" size="sm" />
+                @if (row.conversation.priority; as priority) {
+                  <!-- Priority is set from the right-click menu, so it has to be visible there too. -->
+                  <ui-priority-badge [priority]="priority" size="sm" />
+                }
+                @if (row.assignee; as assignee) {
+                  <ui-avatar [initials]="assignee.initials" [color]="assignee.avatarColor" [size]="16" />
+                  <span class="truncate text-micro text-ink-muted">{{ assignee.name }}</span>
+                } @else {
+                  <span class="text-micro text-ink-muted">Unassigned</span>
                 }
               </div>
             }
-
-            <div class="mt-1.5 flex items-center gap-1.5">
-              @if (row.conversation.priority; as priority) {
-                <!-- Priority is set from the right-click menu, so it has to be visible there too. -->
-                <ui-priority-badge [priority]="priority" />
-              }
-              <ui-status-badge [status]="row.conversation.status" />
-              @if (row.assignee; as assignee) {
-                <ui-avatar [initials]="assignee.initials" [color]="assignee.avatarColor" [size]="16" />
-                <span class="truncate text-meta text-ink-muted">{{ assignee.name }}</span>
-              } @else {
-                <span class="text-meta text-ink-muted">Unassigned</span>
-              }
-            </div>
           </div>
 
-          @if (row.conversation.unreadCount > 0) {
-            <span class="mt-1 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-micro font-semibold text-white">
-              {{ row.conversation.unreadCount }}
-            </span>
-          }
+          <div class="flex shrink-0 flex-col items-end gap-1">
+            <span class="text-micro text-ink-muted">{{ row.time }}</span>
+            @if (row.conversation.unreadCount > 0) {
+              <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-micro font-semibold text-white">
+                {{ row.conversation.unreadCount }}
+              </span>
+            }
+          </div>
         </button>
       }
     </div>

@@ -19,10 +19,27 @@ export const BADGE_TONES: Record<BadgeTone, string> = {
   danger: 'bg-danger-muted text-danger-ink ring-danger',
 };
 
+/**
+ * The same five tones as a 7px dot, for the compact conversation row where there is no room
+ * for a word.
+ *
+ * A dot has no label, so hue would be the only channel — and at 7px, hue is the weakest
+ * channel there is. These differ in *fill* as well: hollow, half, solid, solid with a halo.
+ * That ordering survives greyscale, which is the same rule the pills follow. The element that
+ * carries one still needs an accessible name; [[StatusBadge]] supplies it.
+ */
+export const BADGE_DOTS: Record<BadgeTone, string> = {
+  neutral: 'ring-1 ring-ink-muted',
+  info: 'bg-info/40 ring-1 ring-info',
+  ok: 'bg-ok',
+  warn: 'bg-warn-strong ring-2 ring-warn/30',
+  danger: 'bg-danger ring-2 ring-danger/30',
+};
+
 @Component({
   selector: 'ui-badge',
   template: `
-    <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 ring-1 ring-inset" [class]="classes()">
+    <span class="inline-flex items-center gap-1 rounded-full ring-1 ring-inset" [class]="classes()">
       <ng-content />
     </span>
   `,
@@ -37,11 +54,20 @@ export class Badge {
    */
   readonly emphasis = input<'normal' | 'strong'>('normal');
 
-  protected readonly classes = computed(() =>
-    `${BADGE_TONES[this.tone()]} ${
-      this.emphasis() === 'strong'
-        ? 'text-micro font-semibold uppercase tracking-wide'
-        : 'text-meta font-medium'
-    }`,
-  );
+  /**
+   * `sm` exists for the comfortable conversation row, whose meta line is 16px tall. It drops
+   * the pill to the micro step rather than scaling the normal one down, so the text still
+   * lands on the ramp.
+   */
+  readonly size = input<'sm' | 'md'>('md');
+
+  protected readonly classes = computed(() => {
+    const size = this.size() === 'sm' ? 'px-1.5 py-0 leading-4' : 'px-2 py-0.5';
+    const type = this.emphasis() === 'strong'
+      ? 'text-micro font-semibold uppercase tracking-wide'
+      : this.size() === 'sm'
+        ? 'text-micro font-medium'
+        : 'text-meta font-medium';
+    return `${BADGE_TONES[this.tone()]} ${size} ${type}`;
+  });
 }

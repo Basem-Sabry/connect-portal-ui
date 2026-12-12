@@ -21,9 +21,10 @@ const TONES: Record<ConversationPriority, BadgeTone> = {
 @Component({
   selector: 'ui-priority-badge',
   imports: [Badge],
-  template: `<ui-badge [tone]="tone()" emphasis="strong">{{ priority() }}</ui-badge>`,
+  template: `<ui-badge [tone]="tone()" emphasis="strong" [size]="size()">{{ priority() }}</ui-badge>`,
 })
 export class PriorityBadge {
   readonly priority = input.required<ConversationPriority>();
+  readonly size = input<'sm' | 'md'>('md');
   protected readonly tone = computed(() => TONES[this.priority()]);
 }
