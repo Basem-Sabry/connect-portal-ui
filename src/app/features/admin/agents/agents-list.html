@@ -50,19 +50,20 @@
             </td>
             <td class="text-ink-muted">{{ fullDateTime(agent.createdAt) }}</td>
             <td class="num">
-              <div class="flex justify-end gap-3">
-                <button type="button" (click)="openEdit(agent)" class="text-meta font-medium text-ink-muted hover:text-ink">Edit</button>
-                @if (agent.status === 'inactive') {
-                  <button type="button" (click)="reactivate(agent)" [disabled]="busyAgentId() === agent.id"
-                          class="text-meta font-medium text-brand-ink hover:text-brand-ink disabled:opacity-50">
-                    {{ busyAgentId() === agent.id ? 'Reactivating…' : 'Reactivate' }}
-                  </button>
-                } @else {
-                  <button type="button" (click)="deactivate(agent)" [disabled]="busyAgentId() === agent.id"
-                          class="text-meta font-medium text-danger-ink hover:text-danger-ink disabled:opacity-50">
-                    {{ busyAgentId() === agent.id ? 'Deactivating…' : 'Deactivate' }}
-                  </button>
-                }
+              <div class="flex justify-end">
+                <ui-row-menu [label]="'Actions for ' + agent.name">
+                  <button type="button" (click)="openEdit(agent)">Edit</button>
+                  @if (agent.status === 'inactive') {
+                    <button type="button" (click)="reactivate(agent)" [disabled]="busyAgentId() === agent.id">
+                      {{ busyAgentId() === agent.id ? 'Reactivating…' : 'Reactivate' }}
+                    </button>
+                  } @else {
+                    <button type="button" class="danger" (click)="confirmingDeactivate.set(agent)"
+                            [disabled]="busyAgentId() === agent.id">
+                      {{ busyAgentId() === agent.id ? 'Deactivating…' : 'Deactivate' }}
+                    </button>
+                  }
+                </ui-row-menu>
               </div>
             </td>
           </tr>
@@ -73,4 +74,25 @@
 
 @if (formOpen()) {
   <app-agent-form-modal [editingAgent]="editingAgent()" (dismiss)="closeForm()" />
+}
+
+<!-- The confirm names the person. "Are you sure?" asks about nothing, and an admin who opened
+     the menu on the wrong row reads it as agreement with what they meant to do. -->
+@if (confirmingDeactivate(); as agent) {
+  <ui-modal title="Deactivate this agent?" [width]="440" (dismiss)="confirmingDeactivate.set(null)">
+    <p class="text-body text-ink-soft">
+      <span class="font-semibold text-ink">{{ agent.name }}</span> will be signed out and will stop
+      receiving conversations. Their history stays, and you can reactivate them at any time.
+    </p>
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="confirmingDeactivate.set(null)"
+              class="rounded-lg border border-line px-3.5 py-2 text-body font-medium text-ink-soft transition hover:bg-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+        Cancel
+      </button>
+      <button type="button" (click)="deactivate(agent)" [disabled]="busyAgentId() === agent.id"
+              class="rounded-lg border border-danger px-3.5 py-2 text-body font-medium text-danger-ink transition hover:bg-danger-soft disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger">
+        {{ busyAgentId() === agent.id ? 'Deactivating…' : 'Deactivate ' + agent.name }}
+      </button>
+    </div>
+  </ui-modal>
 }

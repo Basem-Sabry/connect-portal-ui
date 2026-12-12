@@ -7,10 +7,12 @@ import { Agent } from '../../../core/models/agent.model';
 import { fullDateTime } from '../../../core/util/time.util';
 import { Table } from '../../../shared/ui/table/table';
 import { Badge } from '../../../shared/ui/badge/badge';
+import { RowMenu } from '../../../shared/ui/row-menu/row-menu';
+import { Modal } from '../../../shared/ui/modal/modal';
 
 @Component({
   selector: 'app-agents-list',
-  imports: [Avatar, AgentFormModal, Table, Badge],
+  imports: [Avatar, AgentFormModal, Table, Badge, RowMenu, Modal],
   templateUrl: './agents-list.html',
 })
 export class AgentsList {
@@ -20,6 +22,7 @@ export class AgentsList {
   protected readonly formOpen = signal(false);
   protected readonly editingAgent = signal<Agent | null>(null);
   protected readonly busyAgentId = signal<number | null>(null);
+  protected readonly confirmingDeactivate = signal<Agent | null>(null);
   protected readonly fullDateTime = fullDateTime;
 
   protected readonly agents = computed(() =>
@@ -51,6 +54,7 @@ export class AgentsList {
     this.busyAgentId.set(agent.id);
     await this.agentsService.deactivateAgent(agent.id);
     this.busyAgentId.set(null);
+    this.confirmingDeactivate.set(null);
   }
 
   async reactivate(agent: Agent): Promise<void> {

@@ -108,7 +108,7 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
         @if (confirmingDelete()) {
           <div class="mt-2 flex items-center gap-2">
             <button type="button" (click)="remove()" [disabled]="deleting()"
-                    class="rounded-lg bg-danger px-3 py-1.5 text-body font-medium text-white hover:bg-danger-hover disabled:opacity-50">
+                    class="rounded-lg border border-danger px-3 py-1.5 text-body font-medium text-danger-ink transition hover:bg-danger-soft disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger">
               {{ deleting() ? 'Deleting…' : 'Yes, delete ' + b.name }}
             </button>
             <button type="button" (click)="confirmingDelete.set(false)"

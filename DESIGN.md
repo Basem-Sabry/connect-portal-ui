@@ -208,3 +208,43 @@ component, which is both wasteful and visibly inconsistent when two of them disa
 banner at the exact moment an agent had half a reply typed. Now the window closing moves that text
 into a private note and says so. It is not posted: writing to a conversation on the agent's behalf
 because a timer expired is a side effect nobody asked for.
+
+---
+
+# Red discipline
+
+Red had eight jobs — unread, selected row, Reply mode, primary button, active nav, mention dot,
+focus ring, link — while danger sat three hue degrees away. Nothing red read as urgent because
+everything was red.
+
+**Red keeps three jobs and no others:**
+
+1. **The primary action on a surface.** One filled red per screen, and it is the thing meant to be
+   pressed.
+2. **The brand mark.** The logo, and nothing else that is merely branded.
+3. **Genuine alarm.** Which in this product is rarer than it looks.
+
+Everything else that was red is now neutral:
+
+| Was | Is | Why |
+|---|---|---|
+| Active nav, `bg-brand text-white` | Lifted pill — `panel-raised`, border, ink | The same idiom a selected conversation row uses, so "this one" means one thing |
+| Active nav on the dark admin sidebar | `slab-raised` + a white hairline | The same pill translated to a dark surface |
+| Unread count, red fill | `slab-raised` pill | Must be scannable down a list, which is why it is not the plan's literal `panel-raised`: a white chip with a hairline ring on a white row cannot be scanned |
+| Sidebar tallies, red fill | Weight alone, `text-ink font-semibold` | A tally is a number; importance is weight |
+| Mention dot, `bg-brand` | `bg-ink` | The loudest mark available that is not an action |
+| Sign out, `text-danger-ink` | `text-ink-soft` | Signing out undoes nothing and loses nothing |
+| Destructive buttons, `bg-danger text-white` | Outlined — `border-danger text-danger-ink` | 11 of them. Outlined red ink keeps the warning and gives the filled red back to the primary action |
+
+The focus ring moved to the `focus` role in Phase 1 and needed nothing here: 93 sites, zero
+`ring-brand` remaining.
+
+**Destructive actions are two steps and name their target.** Deactivating an agent used to be one
+click on a red word in a row of other words, with no confirmation at all. It is now behind a `⋯`
+row menu and a confirm that says *"Mona Khalil will be signed out"* — not *"Are you sure?"*, which
+asks about nothing and reads as agreement to an admin who opened the menu on the wrong row.
+
+That is a real interaction regression for an admin who does this all day: two steps instead of
+one. It is deliberate, and whoever signs this off should know it was chosen rather than overlooked.
+Every item stays reachable by keyboard — the trigger and the items are all buttons in DOM order,
+and Escape closes — though it is not a full ARIA menu with arrow-key navigation.

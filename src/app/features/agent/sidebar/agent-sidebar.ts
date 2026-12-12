@@ -40,7 +40,12 @@ export class AgentSidebar {
    * four properties at once; a pile of conditional single-class bindings makes it very easy to
    * end up with half a state applied.
    */
-  protected readonly ACTIVE = 'bg-brand font-medium text-white';
+  /**
+   * Active is a lifted pill, not a red fill — the same idiom a selected conversation row uses,
+   * so "this one" means one thing across the product. Red had eight jobs here and nothing red
+   * read as urgent because everything was red.
+   */
+  protected readonly ACTIVE = 'bg-panel-raised font-medium text-ink ring-1 ring-line-strong';
   protected readonly IDLE = 'text-ink-soft hover:bg-panel hover:text-ink';
 
   protected readonly CONVERSATION_FILTERS: { type: ConversationType; label: string }[] = [

@@ -129,7 +129,7 @@ const LOCALES = ['en', 'ar', 'fr', 'de', 'es', 'pt_BR', 'it', 'nl', 'tr', 'ru'];
           </label>
           <div class="mt-3 flex gap-2">
             <button type="button" (click)="remove(a)" [disabled]="typedName !== a.name || saving()"
-                    class="rounded-lg bg-danger px-3 py-1.5 text-body font-medium text-white hover:bg-danger-hover disabled:opacity-40">
+                    class="rounded-lg border border-danger px-3 py-1.5 text-body font-medium text-danger-ink transition hover:bg-danger-soft disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger">
               Delete permanently
             </button>
             <button type="button" (click)="confirming.set(false)"

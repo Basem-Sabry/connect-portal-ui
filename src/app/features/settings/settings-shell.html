@@ -15,7 +15,7 @@
     <div class="min-h-0 flex-1 overflow-y-auto p-2">
       @for (section of sections(); track section.path) {
         <a [routerLink]="section.path" (click)="menuOpen.set(false)"
-           routerLinkActive="!bg-brand-soft !text-brand-ink"
+           routerLinkActive="!bg-panel-raised !text-ink !ring-1 !ring-line-strong"
            class="mb-0.5 flex items-start gap-3 rounded-lg px-3 py-2.5 text-ink-soft transition hover:bg-panel">
           <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: section.icon }" />
           <span class="min-w-0 flex-1">

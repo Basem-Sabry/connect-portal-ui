@@ -65,7 +65,7 @@
                 {{ t.label }}
                 @if (t.count > 0) {
                   <span class="rounded-full px-1.5 text-micro font-semibold leading-4"
-                        [class]="t.id === 'mine' ? 'bg-brand text-white' : 'bg-panel text-ink-soft'">{{ t.count }}</span>
+                        [class]="t.id === 'mine' ? 'bg-panel-raised text-ink ring-1 ring-line-strong' : 'bg-panel text-ink-soft'">{{ t.count }}</span>
                 }
               </button>
             }
@@ -141,7 +141,7 @@
           <div class="flex shrink-0 flex-col items-end gap-1">
             <span class="text-micro text-ink-muted">{{ row.time }}</span>
             @if (row.conversation.unreadCount > 0) {
-              <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-micro font-semibold text-white">
+              <span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-slab-raised px-1.5 text-micro font-semibold text-on-slab">
                 {{ row.conversation.unreadCount }}
               </span>
             }
@@ -160,7 +160,7 @@
               [class.ring-focus]="selectedConversationId() === row.conversation.id">
         <ui-avatar [initials]="row.contact.initials" [color]="row.contact.avatarColor" [size]="40" />
         @if (row.conversation.unreadCount > 0) {
-          <span class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-micro font-semibold text-white ring-2 ring-panel-raised">
+          <span class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-slab-raised px-1 text-micro font-semibold text-on-slab ring-2 ring-panel-raised">
             {{ row.conversation.unreadCount }}
           </span>
         }
@@ -210,7 +210,7 @@
       <button type="button" (click)="confirmingDelete.set(null)"
               class="rounded-lg border border-line px-4 py-2 text-body font-medium text-ink-soft transition hover:bg-panel">Cancel</button>
       <button type="button" (click)="confirmDelete()" [disabled]="deleting()"
-              class="rounded-lg bg-danger px-4 py-2 text-body font-medium text-white transition hover:bg-danger-hover disabled:opacity-40">
+              class="rounded-lg border border-danger px-4 py-2 text-body font-medium text-danger-ink transition hover:bg-danger-soft disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger">
         {{ deleting() ? 'Deleting…' : 'Delete conversation' }}
       </button>
     </div>

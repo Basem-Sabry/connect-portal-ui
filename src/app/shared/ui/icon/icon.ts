@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 export type IconName =
   | 'inbox' | 'search' | 'chat' | 'agents' | 'settings' | 'close' | 'check'
-  | 'rows-comfortable' | 'rows-compact';
+  | 'rows-comfortable' | 'rows-compact' | 'more';
 
 /**
  * A small authored set, drawn on one 24-unit grid at one stroke weight.
@@ -67,6 +67,11 @@ export type IconName =
         }
         @case ('rows-compact') {
           <path d="M3.5 5.5h17M3.5 10h17M3.5 14.5h17M3.5 19h17" />
+        }
+        @case ('more') {
+          <circle cx="5.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+          <circle cx="18.5" cy="12" r="1.25" fill="currentColor" stroke="none" />
         }
         @case ('check') {
           <path d="m5.5 12.5 4.3 4.3 8.7-9.6" />

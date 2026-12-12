@@ -49,7 +49,7 @@
       </svg>
       <span class="min-w-0 flex-1 truncate text-left">My inbox</span>
       @if (nav.myInboxCount() > 0) {
-        <span class="shrink-0 rounded-full bg-brand px-1.5 text-micro font-semibold leading-[18px] text-white">{{ nav.myInboxCount() }}</span>
+        <span class="shrink-0 text-micro font-semibold text-ink">{{ nav.myInboxCount() }}</span>
       }
     </button>
 
@@ -102,10 +102,12 @@
             <span class="min-w-0 flex-1 truncate text-left">{{ entry.label }}</span>
             @if (nav.countForType(entry.type); as count) {
               @if (entry.type === 'mention') {
-                <!-- A mention is a direct ping, so it reads as an alert dot rather than a tally. -->
-                <span class="h-2 w-2 shrink-0 rounded-full bg-brand"></span>
+                <!-- A mention is a direct ping, so it reads as an alert dot rather than a tally.
+                     Ink and not brand: red is reserved for the thing meant to be pressed, and a
+                     solid ink dot is the loudest mark available that is not an action. -->
+                <span class="h-2 w-2 shrink-0 rounded-full bg-ink"></span>
               } @else if (entry.type === 'unattended') {
-                <span class="shrink-0 rounded-full bg-brand px-1.5 text-micro font-semibold leading-[18px] text-white">{{ count }}</span>
+                <span class="shrink-0 text-micro font-semibold text-ink">{{ count }}</span>
               } @else {
                 <span class="shrink-0 text-micro font-semibold text-ink-muted">{{ count }}</span>
               }
@@ -161,7 +163,7 @@
     <div class="my-3 h-px bg-panel"></div>
 
     <!-- Contacts -->
-    <a routerLink="/contacts" routerLinkActive="!bg-brand !text-white" (click)="nav.mobileOpen.set(false)"
+    <a routerLink="/contacts" routerLinkActive="!bg-panel-raised !text-ink !ring-1 !ring-line-strong" (click)="nav.mobileOpen.set(false)"
        class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-body text-ink-soft transition hover:bg-panel hover:text-ink">
       <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
         <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
@@ -173,7 +175,7 @@
     <!-- Settings. A single link, like Contacts: the settings screen has its own section
          menu, so nesting those sections here duplicated navigation for no gain. -->
     @if (isAdmin()) {
-      <a routerLink="/settings" routerLinkActive="!bg-brand !text-white" (click)="nav.mobileOpen.set(false)"
+      <a routerLink="/settings" routerLinkActive="!bg-panel-raised !text-ink !ring-1 !ring-line-strong" (click)="nav.mobileOpen.set(false)"
          class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-body text-ink-soft transition hover:bg-panel hover:text-ink">
         <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="12" cy="12" r="2.75" />
@@ -217,7 +219,7 @@
           <ui-theme-toggle />
         </div>
         <div class="my-1 h-px bg-panel"></div>
-        <button type="button" (click)="signOut()" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-body text-danger-ink hover:bg-danger-soft">
+        <button type="button" (click)="signOut()" class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel hover:text-ink">
           Sign out
         </button>
       </div>

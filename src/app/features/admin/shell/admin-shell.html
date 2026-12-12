@@ -35,17 +35,17 @@
       </div>
 
       <nav class="flex flex-col gap-1">
-        <a routerLink="/admin/agents" routerLinkActive="bg-brand text-white" [routerLinkActiveOptions]="{exact:false}"
+        <a routerLink="/admin/agents" routerLinkActive="bg-slab-raised text-on-slab ring-1 ring-white/10" [routerLinkActiveOptions]="{exact:false}"
            (click)="sidebarOpen.set(false)"
            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-body font-medium text-on-slab-muted transition hover:bg-white/10 hover:text-white">
           <ui-icon name="agents" /> Agents
         </a>
-        <a routerLink="/admin/inboxes" routerLinkActive="bg-brand text-white"
+        <a routerLink="/admin/inboxes" routerLinkActive="bg-slab-raised text-on-slab ring-1 ring-white/10"
            (click)="sidebarOpen.set(false)"
            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-body font-medium text-on-slab-muted transition hover:bg-white/10 hover:text-white">
           <ui-icon name="inbox" /> WhatsApp inboxes
         </a>
-        <a routerLink="/admin/settings" routerLinkActive="bg-brand text-white"
+        <a routerLink="/admin/settings" routerLinkActive="bg-slab-raised text-on-slab ring-1 ring-white/10"
            (click)="sidebarOpen.set(false)"
            class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-body font-medium text-on-slab-muted transition hover:bg-white/10 hover:text-white">
           <ui-icon name="settings" /> Policies &amp; settings
@@ -78,7 +78,7 @@
             <ui-theme-toggle />
           </div>
           <div class="my-1 h-px bg-panel"></div>
-          <button type="button" (click)="signOut()" class="block w-full rounded-lg px-2.5 py-2 text-left text-body text-danger-ink hover:bg-danger-soft">Sign out</button>
+          <button type="button" (click)="signOut()" class="block w-full rounded-lg px-2.5 py-2 text-left text-body text-ink-soft transition hover:bg-panel hover:text-ink">Sign out</button>
         </div>
       }
     </div>
