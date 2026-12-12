@@ -15,43 +15,43 @@ import { SuperAdminAccountsService } from '../../../core/services/superadmin-acc
   selector: 'app-superadmin-account-new',
   imports: [FormsModule, RouterLink],
   template: `
-    <a routerLink="/superadmin/accounts" class="text-sm text-brand-700 hover:underline">&larr; All accounts</a>
-    <h1 class="mt-2 text-xl font-semibold text-ink-900">New account</h1>
+    <a routerLink="/superadmin/accounts" class="text-sm text-brand-ink hover:underline">&larr; All accounts</a>
+    <h1 class="mt-2 text-xl font-semibold text-ink">New account</h1>
 
     @if (error(); as message) {
-      <p class="mt-4 max-w-md rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+      <p class="mt-4 max-w-md rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">
         {{ message }}
       </p>
     }
 
     <form (ngSubmit)="create()" class="mt-5 max-w-md space-y-3">
       <label class="block">
-        <span class="text-sm text-ink-600">Name <span class="text-red-600">*</span></span>
+        <span class="text-sm text-ink-soft">Name <span class="text-danger-ink">*</span></span>
         <input [(ngModel)]="form.name" name="name" required autofocus
-               class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
       </label>
 
       <label class="block">
-        <span class="text-sm text-ink-600">Locale</span>
+        <span class="text-sm text-ink-soft">Locale</span>
         <select [(ngModel)]="form.locale" name="locale"
-                class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm">
+                class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm">
           @for (code of locales; track code) { <option [value]="code">{{ code }}</option> }
         </select>
       </label>
 
       <label class="block">
-        <span class="text-sm text-ink-600">Support email <span class="text-ink-400">(optional)</span></span>
+        <span class="text-sm text-ink-soft">Support email <span class="text-ink-muted">(optional)</span></span>
         <input [(ngModel)]="form.supportEmail" name="supportEmail" type="email"
-               class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
       </label>
 
       <button type="submit" [disabled]="!form.name.trim() || saving()"
-              class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+              class="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
         {{ saving() ? 'Creating…' : 'Create account' }}
       </button>
     </form>
 
-    <p class="mt-4 max-w-md text-xs text-ink-400">
+    <p class="mt-4 max-w-md text-xs text-ink-muted">
       The account is created with no users. Add its first administrator from the Users section.
     </p>
   `,

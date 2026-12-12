@@ -17,44 +17,44 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="flex h-full flex-col">
-      <header class="flex items-center gap-3 border-b border-ink-800 bg-ink-900 px-4 py-2.5 text-white">
-        <span class="rounded bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-ink-900">
+      <header class="flex items-center gap-3 border-b border-line-strong bg-slab px-4 py-2.5 text-white">
+        <span class="rounded bg-warn-strong px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-on-warn">
           Super admin
         </span>
-        <span class="text-sm text-ink-300">Platform-wide — every account on this instance</span>
-        <a routerLink="/inbox" class="ml-auto text-sm text-ink-300 underline hover:text-white">
+        <span class="text-sm text-on-slab-muted">Platform-wide — every account on this instance</span>
+        <a routerLink="/inbox" class="ml-auto text-sm text-on-slab-muted underline hover:text-white">
           Leave super admin
         </a>
       </header>
 
       <div class="flex min-h-0 flex-1">
-        <nav class="w-52 shrink-0 border-r border-ink-100 bg-surface-muted p-2">
-          <a routerLink="/superadmin/dashboard" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+        <nav class="w-52 shrink-0 border-r border-line bg-panel p-2">
+          <a routerLink="/superadmin/dashboard" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Dashboard
           </a>
-          <a routerLink="/superadmin/accounts" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/accounts" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Accounts
           </a>
-          <a routerLink="/superadmin/users" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/users" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Users
           </a>
-          <a routerLink="/superadmin/status" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/status" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Instance status
           </a>
-          <a routerLink="/superadmin/agent-bots" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/agent-bots" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Agent bots
           </a>
-          <a routerLink="/superadmin/settings" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/settings" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Instance settings
           </a>
-          <a routerLink="/superadmin/audit" routerLinkActive="bg-white font-semibold shadow-sm"
-             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-700 hover:bg-white">
+          <a routerLink="/superadmin/audit" routerLinkActive="bg-panel-raised font-semibold shadow-sm"
+             class="mt-0.5 block rounded-lg px-3 py-2 text-sm text-ink-soft hover:bg-panel-raised">
             Audit trail
           </a>
         </nav>

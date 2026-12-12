@@ -3,10 +3,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { SessionService } from '../../../core/services/session.service';
 import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { AccountSwitcher } from '../../../shared/ui/account-switcher/account-switcher';
+import { ThemeToggle } from '../../../shared/ui/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, AccountSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, AccountSwitcher, ThemeToggle],
   templateUrl: './admin-shell.html',
 })
 export class AdminShell {

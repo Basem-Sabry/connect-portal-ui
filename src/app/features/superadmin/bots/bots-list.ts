@@ -17,71 +17,71 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
   imports: [RouterLink],
   template: `
     <div class="flex items-center gap-3">
-      <h1 class="text-xl font-semibold text-ink-900">Agent bots</h1>
+      <h1 class="text-xl font-semibold text-ink">Agent bots</h1>
       @if (bots(); as list) {
-        <span class="rounded-full bg-ink-100 px-2 py-0.5 text-xs text-ink-600">{{ list.length }}</span>
+        <span class="rounded-full bg-panel px-2 py-0.5 text-xs text-ink-soft">{{ list.length }}</span>
       }
       <a routerLink="/superadmin/agent-bots/new"
-         class="ml-auto rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">
+         class="ml-auto rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover">
         New bot
       </a>
     </div>
 
-    <p class="mt-2 max-w-2xl text-sm text-ink-500">
+    <p class="mt-2 max-w-2xl text-sm text-ink-muted">
       A bot receives conversation events at its webhook URL and replies through the API. A bot with
       no account is instance-wide and can be assigned to any account's inbox.
     </p>
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
     } @else if (bots(); as list) {
       @if (list.length === 0) {
-        <p class="mt-6 rounded-lg border border-dashed border-ink-200 px-4 py-8 text-center text-sm text-ink-500">
+        <p class="mt-6 rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-ink-muted">
           No agent bots yet.
         </p>
       } @else {
         <table class="mt-4 w-full border-separate border-spacing-0 text-sm">
-          <thead class="text-left text-xs uppercase tracking-wide text-ink-400">
+          <thead class="text-left text-xs uppercase tracking-wide text-ink-muted">
             <tr>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">Bot</th>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">Account</th>
-              <th class="border-b border-ink-100 py-2 font-medium">Webhook</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">Bot</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">Account</th>
+              <th class="border-b border-line py-2 font-medium">Webhook</th>
             </tr>
           </thead>
           <tbody>
             @for (b of list; track b.id) {
-              <tr class="hover:bg-surface-muted">
-                <td class="border-b border-ink-50 py-2 pr-3">
+              <tr class="hover:bg-panel">
+                <td class="border-b border-line py-2 pr-3">
                   <a [routerLink]="['/superadmin/agent-bots', b.id]"
-                     class="font-medium text-brand-700 hover:underline">{{ b.name }}</a>
-                  <span class="ml-1.5 text-xs text-ink-400">#{{ b.id }}</span>
+                     class="font-medium text-brand-ink hover:underline">{{ b.name }}</a>
+                  <span class="ml-1.5 text-xs text-ink-muted">#{{ b.id }}</span>
                   @if (b.botType !== 'webhook') {
-                    <span class="ml-2 rounded bg-ink-100 px-1.5 py-0.5 text-[11px] text-ink-600">{{ b.botType }}</span>
+                    <span class="ml-2 rounded bg-panel px-1.5 py-0.5 text-[11px] text-ink-soft">{{ b.botType }}</span>
                   }
                   @if (!b.manageable) {
-                    <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800"
+                    <span class="ml-2 rounded bg-warn-muted px-1.5 py-0.5 text-[11px] text-warn-ink"
                           title="Not registered with the platform app, so Chatwoot will refuse any change">
                       read-only
                     </span>
                   }
                 </td>
-                <td class="border-b border-ink-50 py-2 pr-3">
+                <td class="border-b border-line py-2 pr-3">
                   @if (b.global) {
-                    <span class="rounded bg-brand-50 px-1.5 py-0.5 text-[11px] font-medium text-brand-700">
+                    <span class="rounded bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-brand-ink">
                       instance-wide
                     </span>
                   } @else {
-                    {{ b.accountName }} <span class="text-xs text-ink-400">#{{ b.accountId }}</span>
+                    {{ b.accountName }} <span class="text-xs text-ink-muted">#{{ b.accountId }}</span>
                   }
                 </td>
-                <td class="border-b border-ink-50 py-2 font-mono text-xs text-ink-500">{{ b.outgoingUrl }}</td>
+                <td class="border-b border-line py-2 font-mono text-xs text-ink-muted">{{ b.outgoingUrl }}</td>
               </tr>
             }
           </tbody>
         </table>
       }
     } @else {
-      <p class="mt-4 text-sm text-ink-400">Loading…</p>
+      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
     }
   `,
 })

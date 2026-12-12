@@ -2,10 +2,10 @@ import { Component, computed, input } from '@angular/core';
 import { ConversationStatus } from '../../../core/models/conversation.model';
 
 const STYLES: Record<ConversationStatus, string> = {
-  open: 'bg-success-50 text-success-700 ring-1 ring-inset ring-success-200',
-  pending: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200',
-  resolved: 'bg-ink-100 text-ink-600 ring-1 ring-inset ring-ink-200',
-  snoozed: 'bg-accent-50 text-accent-600 ring-1 ring-inset ring-accent-100',
+  open: 'bg-ok-soft text-ok-ink ring-1 ring-inset ring-ok-line',
+  pending: 'bg-warn-soft text-warn-ink ring-1 ring-inset ring-warn-line',
+  resolved: 'bg-panel text-ink-soft ring-1 ring-inset ring-line-strong',
+  snoozed: 'bg-info-soft text-info-ink ring-1 ring-inset ring-info-line',
 };
 
 const LABELS: Record<ConversationStatus, string> = {

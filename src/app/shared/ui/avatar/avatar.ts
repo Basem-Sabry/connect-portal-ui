@@ -11,12 +11,12 @@ import { AgentPresence } from '../../../core/models/agent.model';
           [style.font-size.px]="fontSize()">
       {{ initials() }}
       @if (presence(); as p) {
-        <span class="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-white"
+        <span class="absolute -bottom-0.5 -right-0.5 rounded-full ring-2 ring-panel-raised"
               [style.width.px]="dotSize()"
               [style.height.px]="dotSize()"
-              [class.bg-success-500]="p === 'online'"
-              [class.bg-warn-500]="p === 'busy'"
-              [class.bg-ink-300]="p === 'offline'"></span>
+              [class.bg-ok]="p === 'online'"
+              [class.bg-warn]="p === 'busy'"
+              [class.bg-line-strong]="p === 'offline'"></span>
       }
     </span>
   `,

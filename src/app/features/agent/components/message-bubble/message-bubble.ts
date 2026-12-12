@@ -30,13 +30,13 @@ export class MessageBubble {
    * distinguishable from the customer's white bubbles.
    */
   protected readonly bubbleClass = computed(() => {
-    if (this.isTemplate()) return 'bg-accent-50 text-ink-900 ring-1 ring-accent-100';
-    if (this.isMine()) return 'bg-brand-50 text-ink-900 ring-1 ring-brand-100';
-    return 'bg-surface-raised text-ink-900 ring-1 ring-ink-100';
+    if (this.isTemplate()) return 'bg-info-soft text-ink ring-1 ring-info-line';
+    if (this.isMine()) return 'bg-brand-soft text-ink ring-1 ring-brand-line';
+    return 'bg-panel-raised text-ink ring-1 ring-line';
   });
 
   protected readonly chipClass = computed(() =>
-    this.isTemplate() ? 'bg-accent-100/60' : this.isMine() ? 'bg-brand-100/60' : 'bg-surface-muted',
+    this.isTemplate() ? 'bg-info-line/60' : this.isMine() ? 'bg-brand-soft/60' : 'bg-panel',
   );
 
   /** Who sent it and when, as one line — matching how the mockup labels each bubble. */

@@ -49,10 +49,10 @@ export class AgentShell {
   /** Priority chip colours, loudest at the top so urgency reads at a glance. */
   priorityClass(priority: string): string {
     switch (priority) {
-      case 'urgent': return 'bg-danger-50 text-danger-500 ring-1 ring-inset ring-red-200';
-      case 'high': return 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200';
-      case 'medium': return 'bg-accent-50 text-accent-600 ring-1 ring-inset ring-accent-100';
-      default: return 'bg-ink-100 text-ink-600 ring-1 ring-inset ring-ink-200';
+      case 'urgent': return 'bg-danger-soft text-danger-ink ring-1 ring-inset ring-danger-line';
+      case 'high': return 'bg-warn-soft text-warn-ink ring-1 ring-inset ring-warn-line';
+      case 'medium': return 'bg-info-soft text-info-ink ring-1 ring-inset ring-info-line';
+      default: return 'bg-panel text-ink-soft ring-1 ring-inset ring-line-strong';
     }
   }
 
@@ -204,10 +204,10 @@ export class AgentShell {
 
   connectionDot(): string {
     switch (this.conversations.connection()) {
-      case 'open': return 'bg-emerald-500';
+      case 'open': return 'bg-ok';
       case 'connecting':
-      case 'reconnecting': return 'bg-amber-500 animate-pulse';
-      default: return 'bg-ink-300';
+      case 'reconnecting': return 'bg-warn animate-pulse';
+      default: return 'bg-line-strong';
     }
   }
 }

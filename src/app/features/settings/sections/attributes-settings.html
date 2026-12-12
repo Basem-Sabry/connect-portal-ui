@@ -1,71 +1,71 @@
 <div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
   <header class="mb-5 flex items-start justify-between gap-3">
     <div>
-      <h2 class="font-display text-xl font-semibold text-ink-900">Custom attributes</h2>
-      <p class="mt-1 text-sm text-ink-500">Extra fields stored on conversations and contacts.</p>
+      <h2 class="font-display text-xl font-semibold text-ink">Custom attributes</h2>
+      <p class="mt-1 text-sm text-ink-muted">Extra fields stored on conversations and contacts.</p>
     </div>
     <button type="button" (click)="openCreate()"
-            class="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+            class="shrink-0 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover">
       + New attribute
     </button>
   </header>
 
   <!-- Chatwoot keys attributes per record, and the same key may exist on both. -->
-  <div class="mb-4 flex gap-0.5 rounded-lg bg-surface-muted p-0.5">
+  <div class="mb-4 flex gap-0.5 rounded-lg bg-panel p-0.5">
     <button type="button" (click)="model.set('conversation_attribute')"
             class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition"
-            [class]="model() === 'conversation_attribute' ? 'bg-surface-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'">
+            [class]="model() === 'conversation_attribute' ? 'bg-panel-raised text-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
       Conversation
-      <span class="rounded-full bg-ink-100 px-1.5 text-[10px] font-semibold leading-4 text-ink-600">{{ counts().conversation_attribute }}</span>
+      <span class="rounded-full bg-panel px-1.5 text-[10px] font-semibold leading-4 text-ink-soft">{{ counts().conversation_attribute }}</span>
     </button>
     <button type="button" (click)="model.set('contact_attribute')"
             class="flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition"
-            [class]="model() === 'contact_attribute' ? 'bg-surface-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'">
+            [class]="model() === 'contact_attribute' ? 'bg-panel-raised text-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
       Contact
-      <span class="rounded-full bg-ink-100 px-1.5 text-[10px] font-semibold leading-4 text-ink-600">{{ counts().contact_attribute }}</span>
+      <span class="rounded-full bg-panel px-1.5 text-[10px] font-semibold leading-4 text-ink-soft">{{ counts().contact_attribute }}</span>
     </button>
   </div>
 
   @if (service.error(); as err) {
-    <p class="mb-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+    <p class="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
   }
 
-  <div class="overflow-hidden rounded-xl border border-ink-100 bg-surface-raised">
+  <div class="overflow-hidden rounded-xl border border-line bg-panel-raised">
     @if (shown().length === 0 && !service.loading()) {
       <div class="px-5 py-10 text-center">
-        <p class="text-sm font-medium text-ink-900">No custom attributes here yet</p>
-        <p class="mt-1 text-sm text-ink-500">
+        <p class="text-sm font-medium text-ink">No custom attributes here yet</p>
+        <p class="mt-1 text-sm text-ink-muted">
           Add fields your team needs that the Backend Service does not store out of the box — an order number,
           a plan tier, a renewal date.
         </p>
       </div>
     } @else {
-      <ul class="divide-y divide-ink-100">
+      <ul class="divide-y divide-line">
         @for (attribute of shown(); track attribute.id) {
           <li class="flex items-start gap-3 px-5 py-3.5">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
-                <p class="truncate text-sm font-medium text-ink-900">{{ attribute.displayName }}</p>
-                <span class="shrink-0 rounded bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] text-ink-600">{{ attribute.key }}</span>
-                <span class="shrink-0 rounded-full border border-ink-200 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-500">
+                <p class="truncate text-sm font-medium text-ink">{{ attribute.displayName }}</p>
+                <span class="shrink-0 rounded bg-panel px-1.5 py-0.5 font-mono text-[11px] text-ink-soft">{{ attribute.key }}</span>
+                <span class="shrink-0 rounded-full border border-line-strong px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted">
                   {{ typeLabel(attribute.displayType) }}
                 </span>
               </div>
               @if (attribute.description) {
-                <p class="mt-0.5 truncate text-xs text-ink-500">{{ attribute.description }}</p>
+                <p class="mt-0.5 truncate text-xs text-ink-muted">{{ attribute.description }}</p>
               }
               @if (attribute.values.length) {
-                <p class="mt-1 truncate text-xs text-ink-400">Options: {{ attribute.values.join(', ') }}</p>
+                <p class="mt-1 truncate text-xs text-ink-muted">Options: {{ attribute.values.join(', ') }}</p>
               }
             </div>
-            <button type="button" (click)="openEdit(attribute)" class="shrink-0 text-xs font-medium text-ink-500 hover:text-ink-900">Edit</button>
-            <button type="button" (click)="confirmingDelete.set(attribute)" class="shrink-0 text-xs font-medium text-danger-500 hover:text-red-700">Delete</button>
+            <button type="button" (click)="openEdit(attribute)" class="shrink-0 text-xs font-medium text-ink-muted hover:text-ink">Edit</button>
+            <button type="button" (click)="confirmingDelete.set(attribute)" class="shrink-0 text-xs font-medium text-danger-ink hover:text-danger-ink">Delete</button>
           </li>
         }
       </ul>
     }
     @if (service.loading()) {
-      <p class="border-t border-ink-100 px-5 py-3 text-sm text-ink-500">Loading…</p>
+      <p class="border-t border-line px-5 py-3 text-sm text-ink-muted">Loading…</p>
     }
   </div>
 </div>
@@ -74,28 +74,28 @@
   <ui-modal [title]="editing() ? 'Edit attribute' : 'New attribute'" [width]="520" (dismiss)="close()">
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-700">Display name</span>
+        <span class="mb-1 block text-sm font-medium text-ink-soft">Display name</span>
         <input type="text" placeholder="Order number" [value]="displayName()"
                (input)="onDisplayNameInput($any($event.target).value)"
-               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
       </label>
 
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-700">Key</span>
+        <span class="mb-1 block text-sm font-medium text-ink-soft">Key</span>
         <input type="text" [value]="key()" (input)="onKeyInput($any($event.target).value)"
-               class="w-full rounded-lg border bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2"
-               [class]="keyError() ? 'border-danger-500/40 focus-visible:ring-danger-500' : 'border-ink-100 focus-visible:ring-brand-500'" />
+               class="w-full rounded-lg border bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2"
+               [class]="keyError() ? 'border-danger/40 focus-visible:ring-danger' : 'border-line focus-visible:ring-focus'" />
         @if (keyError(); as err) {
-          <span class="mt-1 block text-xs text-danger-500">{{ err }}</span>
+          <span class="mt-1 block text-xs text-danger-ink">{{ err }}</span>
         } @else {
-          <span class="mt-1 block text-xs text-ink-500">How the field is addressed in the API and in automations.</span>
+          <span class="mt-1 block text-xs text-ink-muted">How the field is addressed in the API and in automations.</span>
         }
       </label>
 
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-700">Type</span>
+        <span class="mb-1 block text-sm font-medium text-ink-soft">Type</span>
         <select [value]="displayType()" (change)="displayType.set($any($event.target).value)"
-                class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           @for (option of DISPLAY_TYPES; track option.value) {
             <option [value]="option.value" [selected]="option.value === displayType()">{{ option.label }}</option>
           }
@@ -104,35 +104,35 @@
 
       @if (isList()) {
         <label class="block sm:col-span-2">
-          <span class="mb-1 block text-sm font-medium text-ink-700">Options</span>
+          <span class="mb-1 block text-sm font-medium text-ink-soft">Options</span>
           <textarea rows="4" placeholder="One option per line" [value]="valuesText()"
                     (input)="valuesText.set($any($event.target).value)"
-                    class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
-          <span class="mt-1 block text-xs text-ink-500">One per line. Only used by the List type.</span>
+                    class="w-full resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"></textarea>
+          <span class="mt-1 block text-xs text-ink-muted">One per line. Only used by the List type.</span>
         </label>
       }
 
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-700">Description</span>
+        <span class="mb-1 block text-sm font-medium text-ink-soft">Description</span>
         <input type="text" [value]="description()" (input)="description.set($any($event.target).value)"
-               class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
       </label>
     </div>
 
-    <p class="mt-3 text-xs text-ink-500">
-      Applies to <span class="font-medium text-ink-700">{{ model() === 'contact_attribute' ? 'contacts' : 'conversations' }}</span>,
+    <p class="mt-3 text-xs text-ink-muted">
+      Applies to <span class="font-medium text-ink-soft">{{ model() === 'contact_attribute' ? 'contacts' : 'conversations' }}</span>,
       which is the tab you are on.
     </p>
 
     @if (service.error(); as err) {
-      <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+      <p class="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
     }
 
     <div class="mt-5 flex justify-end gap-2">
       <button type="button" (click)="close()"
-              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+              class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">Cancel</button>
       <button type="button" (click)="save()" [disabled]="!canSave() || busy()"
-              class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+              class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
         {{ busy() ? 'Saving…' : editing() ? 'Save changes' : 'Create attribute' }}
       </button>
     </div>
@@ -141,15 +141,15 @@
 
 @if (confirmingDelete(); as attribute) {
   <ui-modal title="Delete attribute" [width]="420" (dismiss)="confirmingDelete.set(null)">
-    <p class="text-sm text-ink-700">
-      Delete <span class="font-medium text-ink-900">{{ attribute.displayName }}</span>? Values
+    <p class="text-sm text-ink-soft">
+      Delete <span class="font-medium text-ink">{{ attribute.displayName }}</span>? Values
       already stored against it are lost. This cannot be undone.
     </p>
     <div class="mt-5 flex justify-end gap-2">
       <button type="button" (click)="confirmingDelete.set(null)"
-              class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+              class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">Cancel</button>
       <button type="button" (click)="confirmDelete()" [disabled]="busy()"
-              class="rounded-lg bg-danger-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-40">
+              class="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white transition hover:bg-danger-hover disabled:opacity-40">
         {{ busy() ? 'Deleting…' : 'Delete attribute' }}
       </button>
     </div>

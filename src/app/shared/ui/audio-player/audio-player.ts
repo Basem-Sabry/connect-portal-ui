@@ -17,9 +17,9 @@ const SPEEDS = [1, 1.5, 2];
 @Component({
   selector: 'ui-audio-player',
   template: `
-    <div class="flex w-full min-w-0 items-center gap-2.5 rounded-xl border border-ink-100 bg-surface px-2.5 py-2">
+    <div class="flex w-full min-w-0 items-center gap-2.5 rounded-xl border border-line bg-canvas px-2.5 py-2">
       <button type="button" (click)="toggle()"
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700 disabled:opacity-40"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white transition hover:bg-brand-hover disabled:opacity-40"
               [disabled]="failed()"
               [attr.aria-label]="playing() ? 'Pause' : 'Play'">
         @if (playing()) {
@@ -36,24 +36,24 @@ const SPEEDS = [1, 1.5, 2];
 
       <div class="min-w-0 flex-1">
         @if (failed()) {
-          <p class="text-xs text-danger-500">This audio cannot be played in the browser.</p>
+          <p class="text-xs text-danger-ink">This audio cannot be played in the browser.</p>
           <a [href]="src()" target="_blank" rel="noopener"
-             class="text-xs font-medium text-brand-600 hover:text-brand-700">Open the file</a>
+             class="text-xs font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
         } @else {
           <!-- Range input rather than a styled div: it is keyboard-operable and announced as a
                slider for free, which a div with a drag handler is not. -->
           <input type="range" min="0" [max]="duration() || 0" step="0.01"
                  [value]="position()"
                  (input)="seek($any($event.target).valueAsNumber)"
-                 class="h-1 w-full cursor-pointer appearance-none rounded-full bg-ink-100 accent-brand-600"
+                 class="h-1 w-full cursor-pointer appearance-none rounded-full bg-panel accent-brand"
                  [style.background]="trackGradient()"
                  aria-label="Seek" />
           <div class="mt-1 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] tabular-nums text-ink-500">
+            <span class="font-mono text-[11px] tabular-nums text-ink-muted">
               {{ clock(position()) }} / {{ duration() ? clock(duration()) : '--:--' }}
             </span>
             <button type="button" (click)="cycleSpeed()"
-                    class="rounded px-1.5 text-[11px] font-medium text-ink-500 transition hover:bg-surface-muted hover:text-ink-900"
+                    class="rounded px-1.5 text-[11px] font-medium text-ink-muted transition hover:bg-panel hover:text-ink"
                     aria-label="Playback speed">
               {{ speed() }}&times;
             </button>

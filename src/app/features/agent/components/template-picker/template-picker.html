@@ -1,42 +1,42 @@
 <ui-modal [title]="selected() ? 'Send ' + selected()!.name : 'Choose a template'" [width]="480" (dismiss)="dismiss.emit()">
   @if (!selected()) {
-    <p class="mb-3 text-sm text-ink-500">
+    <p class="mb-3 text-sm text-ink-muted">
       The 24-hour window is closed, so only approved WhatsApp templates can be sent (UC-12).
     </p>
     <div class="flex flex-col gap-2">
       @for (template of templates(); track template.id) {
         <button type="button" (click)="choose(template)"
-                class="rounded-xl border border-ink-100 px-3.5 py-3 text-left transition hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                class="rounded-xl border border-line px-3.5 py-3 text-left transition hover:border-brand-line hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           <div class="flex items-center justify-between">
-            <span class="font-medium text-ink-900">{{ template.name }}</span>
-            <span class="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-medium uppercase text-ink-500">{{ template.category }}</span>
+            <span class="font-medium text-ink">{{ template.name }}</span>
+            <span class="rounded-full bg-panel px-2 py-0.5 text-[11px] font-medium uppercase text-ink-muted">{{ template.category }}</span>
           </div>
-          <p class="mt-1 text-xs text-ink-500">{{ template.body }}</p>
+          <p class="mt-1 text-xs text-ink-muted">{{ template.body }}</p>
         </button>
       }
     </div>
   } @else {
-    <button type="button" (click)="back()" class="mb-3 text-xs font-medium text-brand-600 hover:underline">← Choose a different template</button>
+    <button type="button" (click)="back()" class="mb-3 text-xs font-medium text-brand-ink hover:underline">← Choose a different template</button>
 
     <div class="flex flex-col gap-3">
       @for (variable of selected()!.variables; track $index) {
         <label class="block">
-          <span class="mb-1 block text-xs font-medium text-ink-700">{{ variable }}</span>
+          <span class="mb-1 block text-xs font-medium text-ink-soft">{{ variable }}</span>
           <input type="text" [value]="variables()[$index]" (input)="setVariable($index, $any($event.target).value)"
-                 class="w-full rounded-lg border border-ink-100 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                 class="w-full rounded-lg border border-line px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
         </label>
       }
     </div>
 
-    <div class="mt-4 rounded-xl bg-accent-50 p-3.5 ring-1 ring-accent-100">
-      <p class="mb-1 text-[11px] font-medium uppercase tracking-wide text-accent-600">Preview</p>
-      <p class="whitespace-pre-wrap text-sm text-ink-900">{{ preview() }}</p>
+    <div class="mt-4 rounded-xl bg-info-soft p-3.5 ring-1 ring-info-line">
+      <p class="mb-1 text-[11px] font-medium uppercase tracking-wide text-info-ink">Preview</p>
+      <p class="whitespace-pre-wrap text-sm text-ink">{{ preview() }}</p>
     </div>
 
     <div class="mt-5 flex justify-end gap-2">
-      <button type="button" (click)="dismiss.emit()" class="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-500 hover:bg-surface-muted">Cancel</button>
+      <button type="button" (click)="dismiss.emit()" class="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-muted hover:bg-panel">Cancel</button>
       <button type="button" (click)="confirmSend()" [disabled]="!canSend()"
-              class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40">
+              class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40">
         Send template
       </button>
     </div>

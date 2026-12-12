@@ -14,18 +14,18 @@ import { SessionService } from '../../../core/services/session.service';
   selector: 'app-impersonation-banner',
   template: `
     @if (session.impersonating()) {
-      <div class="flex items-center gap-3 bg-amber-400 px-4 py-2 text-sm text-ink-900">
+      <div class="flex items-center gap-3 bg-warn-strong px-4 py-2 text-sm text-on-warn">
         <span class="font-semibold">Viewing as {{ session.name() }}</span>
-        <span class="text-ink-800">
+        <span class="text-on-warn/70">
           {{ session.email() }} — using the access of {{ session.impersonatedBy() }}
         </span>
 
         @if (error(); as message) {
-          <span class="font-medium text-red-900">{{ message }}</span>
+          <span class="font-semibold text-on-warn">{{ message }}</span>
         }
 
         <button type="button" (click)="stop()" [disabled]="busy()"
-                class="ml-auto shrink-0 rounded-lg bg-ink-900 px-3 py-1 text-xs font-medium text-white hover:bg-ink-800 disabled:opacity-50">
+                class="ml-auto shrink-0 rounded-lg bg-slab px-3 py-1 text-xs font-medium text-white hover:bg-slab-raised disabled:opacity-50">
           {{ busy() ? 'Returning…' : 'Return to super admin' }}
         </button>
       </div>

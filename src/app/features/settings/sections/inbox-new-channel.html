@@ -1,15 +1,15 @@
 <div class="mx-auto max-w-2xl px-5 py-6 sm:px-8">
   @if (!option() || option()!.comingSoon) {
-    <p class="rounded-lg bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+    <p class="rounded-lg bg-warn-soft px-3.5 py-2.5 text-sm text-warn-ink">
       That channel cannot be connected from this app yet.
     </p>
     <button type="button" (click)="back()"
-            class="mt-3 rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">
+            class="mt-3 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">
       Back to channels
     </button>
   } @else {
     <button type="button" (click)="back()"
-            class="mb-4 flex items-center gap-1.5 text-xs font-medium text-ink-500 transition hover:text-ink-900">
+            class="mb-4 flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink">
       <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
       </svg>
@@ -25,88 +25,88 @@
       ]; track entry.n; let last = $last) {
         <li class="flex items-center gap-2">
           <span class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold"
-                [class]="entry.n < step() ? 'bg-success-600 text-white'
-                        : entry.n === step() ? 'bg-brand-600 text-white' : 'bg-surface-muted text-ink-400'">
+                [class]="entry.n < step() ? 'bg-ok text-white'
+                        : entry.n === step() ? 'bg-brand text-white' : 'bg-panel text-ink-muted'">
             @if (entry.n < step()) { ✓ } @else { {{ entry.n }} }
           </span>
-          <span [class]="entry.n === step() ? 'font-medium text-ink-900' : 'text-ink-400'">{{ entry.label }}</span>
+          <span [class]="entry.n === step() ? 'font-medium text-ink' : 'text-ink-muted'">{{ entry.label }}</span>
         </li>
-        @if (!last) { <li aria-hidden="true" class="h-px w-5 bg-ink-200"></li> }
+        @if (!last) { <li aria-hidden="true" class="h-px w-5 bg-line-strong"></li> }
       }
     </ol>
 
     @if (error(); as err) {
-      <p class="mb-4 rounded-lg bg-danger-50 px-3.5 py-2.5 text-sm text-danger-500">{{ err }}</p>
+      <p class="mb-4 rounded-lg bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink">{{ err }}</p>
     }
 
     <!-- Step 2 -->
     @if (step() === 2) {
       <header class="mb-5">
-        <h2 class="font-display text-xl font-semibold text-ink-900">Connect {{ option()!.title }}</h2>
-        <p class="mt-1 text-sm text-ink-500">
+        <h2 class="font-display text-xl font-semibold text-ink">Connect {{ option()!.title }}</h2>
+        <p class="mt-1 text-sm text-ink-muted">
           From Meta's WhatsApp Manager, under your app's API setup.
         </p>
       </header>
 
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
         <div class="grid gap-4 sm:grid-cols-2">
           <label class="block sm:col-span-2">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Inbox name</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Inbox name</span>
             <input type="text" placeholder="Customer Care" [value]="name()" (input)="name.set($any($event.target).value)"
-                   class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
-            <span class="mt-1 block text-xs text-ink-500">What agents see in the sidebar.</span>
+                   class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+            <span class="mt-1 block text-xs text-ink-muted">What agents see in the sidebar.</span>
           </label>
 
           <label class="block">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Phone number</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Phone number</span>
             <input type="tel" placeholder="+201000000000" [value]="phoneNumber()" (input)="phoneNumber.set($any($event.target).value)"
-                   class="w-full rounded-lg border bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2"
-                   [class]="phoneError() ? 'border-danger-500/40 focus-visible:ring-danger-500' : 'border-ink-100 focus-visible:ring-brand-500'" />
+                   class="w-full rounded-lg border bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2"
+                   [class]="phoneError() ? 'border-danger/40 focus-visible:ring-danger' : 'border-line focus-visible:ring-focus'" />
             @if (phoneError(); as err) {
-              <span class="mt-1 block text-xs text-danger-500">{{ err }}</span>
+              <span class="mt-1 block text-xs text-danger-ink">{{ err }}</span>
             }
           </label>
 
           <label class="block">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Phone number ID</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Phone number ID</span>
             <input type="text" [value]="phoneNumberId()" (input)="phoneNumberId.set($any($event.target).value)"
-                   class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                   class="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
           </label>
 
           <label class="block sm:col-span-2">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Business account ID</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Business account ID</span>
             <input type="text" [value]="businessAccountId()" (input)="businessAccountId.set($any($event.target).value)"
-                   class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                   class="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
           </label>
 
           <label class="block sm:col-span-2">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Access token</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Access token</span>
             <!-- A live Meta credential: masked, never pre-filled, and cleared once the inbox exists. -->
             <input type="password" autocomplete="off" [value]="apiKey()" (input)="apiKey.set($any($event.target).value)"
-                   class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
-            <span class="mt-1 block text-xs text-ink-500">
+                   class="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+            <span class="mt-1 block text-xs text-ink-muted">
               Stored by the Backend Service, not by this app. A permanent token outlives the 24-hour temporary one.
             </span>
           </label>
         </div>
 
-        <label class="mt-4 flex items-start gap-2.5 border-t border-ink-100 pt-4">
+        <label class="mt-4 flex items-start gap-2.5 border-t border-line pt-4">
           <input type="checkbox" [checked]="autoAssign()" (change)="autoAssign.set($any($event.target).checked)"
-                 class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-          <span class="text-sm text-ink-700">
+                 class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+          <span class="text-sm text-ink-soft">
             Enable auto assignment
-            <span class="block text-xs text-ink-500">New conversations go to an available agent automatically.</span>
+            <span class="block text-xs text-ink-muted">New conversations go to an available agent automatically.</span>
           </span>
         </label>
 
-        <p class="mt-4 rounded-lg bg-surface px-3 py-2 text-xs text-ink-500">
+        <p class="mt-4 rounded-lg bg-canvas px-3 py-2 text-xs text-ink-muted">
           The Backend Service checks these against Meta while saving, so a wrong value fails here rather
           than silently producing an inbox that cannot send.
         </p>
 
         <div class="mt-5 flex justify-end">
           <button type="button" (click)="create()" [disabled]="!canSubmit() || submitting()"
-                  class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                  class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
             {{ submitting() ? 'Verifying with Meta…' : 'Create inbox' }}
           </button>
         </div>
@@ -116,38 +116,38 @@
     <!-- Step 3 -->
     @if (step() === 3) {
       <header class="mb-5">
-        <h2 class="font-display text-xl font-semibold text-ink-900">Add agents</h2>
-        <p class="mt-1 text-sm text-ink-500">
+        <h2 class="font-display text-xl font-semibold text-ink">Add agents</h2>
+        <p class="mt-1 text-sm text-ink-muted">
           Only agents on this inbox can see its conversations. You can change this later.
         </p>
       </header>
 
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
-        <div class="max-h-72 overflow-y-auto rounded-lg border border-ink-100">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
+        <div class="max-h-72 overflow-y-auto rounded-lg border border-line">
           @for (agent of activeAgents(); track agent.id) {
-            <label class="flex cursor-pointer items-center gap-3 border-b border-ink-100 px-3 py-2.5 last:border-b-0 hover:bg-surface-muted">
+            <label class="flex cursor-pointer items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0 hover:bg-panel">
               <input type="checkbox" [checked]="isSelected(agent.id)" (change)="toggleAgent(agent.id)"
-                     class="h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+                     class="h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
               <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="28" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium text-ink-900">{{ agent.name }}</span>
-                <span class="block truncate text-xs text-ink-500">{{ agent.email }}</span>
+                <span class="block truncate text-sm font-medium text-ink">{{ agent.name }}</span>
+                <span class="block truncate text-xs text-ink-muted">{{ agent.email }}</span>
               </span>
             </label>
           } @empty {
-            <p class="px-3 py-4 text-sm text-ink-500">No active agents yet.</p>
+            <p class="px-3 py-4 text-sm text-ink-muted">No active agents yet.</p>
           }
         </div>
 
         <div class="mt-4 flex items-center justify-between gap-3">
-          <span class="text-xs text-ink-500">{{ selectedAgentIds().length }} selected</span>
+          <span class="text-xs text-ink-muted">{{ selectedAgentIds().length }} selected</span>
           <div class="flex gap-2">
             <button type="button" (click)="skipAgents()"
-                    class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">
+                    class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">
               Skip
             </button>
             <button type="button" (click)="addAgents()" [disabled]="submitting() || selectedAgentIds().length === 0"
-                    class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                    class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
               {{ submitting() ? 'Adding…' : 'Add agents' }}
             </button>
           </div>
@@ -158,31 +158,31 @@
     <!-- Step 4 -->
     @if (step() === 4) {
       @if (createdInbox(); as inbox) {
-        <div class="rounded-xl border border-ink-100 bg-surface-raised p-6 text-center">
-          <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success-50 text-success-600">
+        <div class="rounded-xl border border-line bg-panel-raised p-6 text-center">
+          <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-ok-soft text-ok-ink">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           </span>
-          <h2 class="font-display text-xl font-semibold text-ink-900">{{ inbox.name }} is ready</h2>
-          <p class="mt-1 text-sm text-ink-500">
+          <h2 class="font-display text-xl font-semibold text-ink">{{ inbox.name }} is ready</h2>
+          <p class="mt-1 text-sm text-ink-muted">
             Messages to {{ inbox.phoneNumber }} will arrive in this inbox.
           </p>
 
           @if (inbox.inboxIdentifier) {
             <dl class="mt-5 space-y-2 text-left text-sm">
-              <dt class="text-xs font-medium uppercase tracking-wide text-ink-400">Inbox identifier</dt>
-              <dd class="break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink-700">{{ inbox.inboxIdentifier }}</dd>
+              <dt class="text-xs font-medium uppercase tracking-wide text-ink-muted">Inbox identifier</dt>
+              <dd class="break-all rounded bg-canvas px-2 py-1 font-mono text-xs text-ink-soft">{{ inbox.inboxIdentifier }}</dd>
             </dl>
           }
 
           <div class="mt-6 flex justify-center gap-2">
             <button type="button" (click)="back()"
-                    class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">
+                    class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">
               Add another
             </button>
             <button type="button" (click)="openInbox()"
-                    class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+                    class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover">
               Inbox settings
             </button>
           </div>

@@ -21,15 +21,15 @@ import {
   selector: 'app-superadmin-audit',
   template: `
     <div class="flex items-center gap-3">
-      <h1 class="text-xl font-semibold text-ink-900">Audit trail</h1>
+      <h1 class="text-xl font-semibold text-ink">Audit trail</h1>
       @if (page(); as p) {
         @if (p.total >= 0) {
-          <span class="rounded-full bg-ink-100 px-2 py-0.5 text-xs text-ink-600">{{ p.total }}</span>
+          <span class="rounded-full bg-panel px-2 py-0.5 text-xs text-ink-soft">{{ p.total }}</span>
         }
       }
     </div>
 
-    <p class="mt-2 max-w-2xl text-sm text-ink-500">
+    <p class="mt-2 max-w-2xl text-sm text-ink-muted">
       Every write and every impersonation on this surface, newest first. Values that could be a
       credential are withheld before the entry is stored, so nothing here contains a token,
       secret or password.
@@ -39,30 +39,30 @@ import {
       @if (!p.durable) {
         <!-- The loudest thing on the page. "Nothing happened" and "nothing was kept" look
              identical in an empty table, and only one of them is reassuring. -->
-        <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
-          <p class="text-sm font-medium text-amber-900">This trail is not being kept.</p>
-          <p class="mt-1 text-sm text-amber-800">{{ p.notice }}</p>
-          <p class="mt-1 text-xs text-amber-700">Backend: {{ p.backend }}</p>
+        <div class="mt-4 rounded-lg border border-warn-line bg-warn-soft px-4 py-3">
+          <p class="text-sm font-medium text-warn-ink">This trail is not being kept.</p>
+          <p class="mt-1 text-sm text-warn-ink">{{ p.notice }}</p>
+          <p class="mt-1 text-xs text-warn-ink">Backend: {{ p.backend }}</p>
         </div>
       }
 
       <div class="mt-4 flex items-center gap-2 text-sm">
-        <span class="text-ink-500">Show</span>
+        <span class="text-ink-muted">Show</span>
         @for (choice of filters; track choice.value) {
           <button type="button" (click)="filter(choice.value)"
                   [class]="chip(choice.value)">{{ choice.label }}</button>
         }
         @if (p.outcome === 'refused' && p.total === 0) {
-          <span class="ml-2 text-xs text-ink-500">Nothing was refused.</span>
+          <span class="ml-2 text-xs text-ink-muted">Nothing was refused.</span>
         }
       </div>
     }
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
     } @else if (page(); as p) {
       @if (p.events.length === 0) {
-        <p class="mt-6 rounded-lg border border-dashed border-ink-200 px-4 py-8 text-center text-sm text-ink-500">
+        <p class="mt-6 rounded-lg border border-dashed border-line-strong px-4 py-8 text-center text-sm text-ink-muted">
           @if (!p.durable) {
             Nothing can be shown, because nothing is being stored.
           } @else if (p.outcome) {
@@ -73,55 +73,55 @@ import {
         </p>
       } @else {
         <table class="mt-4 w-full border-separate border-spacing-0 text-sm">
-          <thead class="text-left text-xs uppercase tracking-wide text-ink-400">
+          <thead class="text-left text-xs uppercase tracking-wide text-ink-muted">
             <tr>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">When</th>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">Operator</th>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">Action</th>
-              <th class="border-b border-ink-100 py-2 pr-3 font-medium">Target</th>
-              <th class="border-b border-ink-100 py-2 font-medium">Detail</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">When</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">Operator</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">Action</th>
+              <th class="border-b border-line py-2 pr-3 font-medium">Target</th>
+              <th class="border-b border-line py-2 font-medium">Detail</th>
             </tr>
           </thead>
           <tbody>
             @for (e of p.events; track $index) {
-              <tr class="align-top hover:bg-surface-muted">
-                <td class="border-b border-ink-50 py-2 pr-3 whitespace-nowrap text-ink-600">
+              <tr class="align-top hover:bg-panel">
+                <td class="border-b border-line py-2 pr-3 whitespace-nowrap text-ink-soft">
                   {{ when(e.at) }}
                 </td>
-                <td class="border-b border-ink-50 py-2 pr-3">
+                <td class="border-b border-line py-2 pr-3">
                   {{ e.actorEmail }}
-                  <span class="ml-1 text-xs text-ink-400">#{{ e.actorUserId }}</span>
+                  <span class="ml-1 text-xs text-ink-muted">#{{ e.actorUserId }}</span>
                   @if (e.requestIp) {
-                    <div class="font-mono text-[11px] text-ink-400">{{ e.requestIp }}</div>
+                    <div class="font-mono text-[11px] text-ink-muted">{{ e.requestIp }}</div>
                   }
                 </td>
-                <td class="border-b border-ink-50 py-2 pr-3">
+                <td class="border-b border-line py-2 pr-3">
                   <span class="font-mono text-xs">{{ e.action }}</span>
                   @if (e.outcome !== 'ok') {
                     <span [class]="badge(e.outcome)">{{ e.outcome }}</span>
                   }
                   @if (sensitive(e)) {
-                    <span class="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 text-[11px] font-medium text-brand-700"
+                    <span class="ml-1.5 rounded bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-brand-ink"
                           title="Reaches another user's data or removes something">sensitive</span>
                   }
                 </td>
-                <td class="border-b border-ink-50 py-2 pr-3 text-ink-600">
+                <td class="border-b border-line py-2 pr-3 text-ink-soft">
                   @if (e.targetType) {
                     {{ e.targetType }}
                     @if (e.targetId !== null) {
-                      <span class="text-xs text-ink-400">#{{ e.targetId }}</span>
+                      <span class="text-xs text-ink-muted">#{{ e.targetId }}</span>
                     }
                   } @else {
-                    <span class="text-ink-300">—</span>
+                    <span class="text-ink-muted">—</span>
                   }
                 </td>
-                <td class="border-b border-ink-50 py-2 text-xs text-ink-500">
+                <td class="border-b border-line py-2 text-xs text-ink-muted">
                   @if (detail(e); as pairs) {
                     @for (pair of pairs; track pair) {
                       <div class="font-mono">{{ pair }}</div>
                     }
                   } @else {
-                    <span class="text-ink-300">—</span>
+                    <span class="text-ink-muted">—</span>
                   }
                 </td>
               </tr>
@@ -131,8 +131,8 @@ import {
 
         <div class="mt-4 flex items-center gap-3 text-sm">
           <button type="button" (click)="go(p.page - 1)" [disabled]="p.page <= 1"
-                  class="rounded-lg border border-ink-200 px-2.5 py-1 disabled:opacity-40">Previous</button>
-          <span class="text-ink-500">
+                  class="rounded-lg border border-line-strong px-2.5 py-1 disabled:opacity-40">Previous</button>
+          <span class="text-ink-muted">
             @if (p.total >= 0) {
               Page {{ p.page }} of {{ lastPage(p) }}
             } @else {
@@ -142,11 +142,11 @@ import {
           <!-- With an uncountable backend there is no last page to stop at, so the only honest
                guard is whether this page came back full. -->
           <button type="button" (click)="go(p.page + 1)" [disabled]="atEnd(p)"
-                  class="rounded-lg border border-ink-200 px-2.5 py-1 disabled:opacity-40">Next</button>
+                  class="rounded-lg border border-line-strong px-2.5 py-1 disabled:opacity-40">Next</button>
         </div>
       }
     } @else {
-      <p class="mt-4 text-sm text-ink-400">Loading…</p>
+      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
     }
   `,
 })
@@ -190,15 +190,15 @@ export class SuperAdminAuditLog {
   protected chip(value: AuditOutcome | null): string {
     const active = this.outcome() === value;
     return active
-      ? 'rounded-lg border border-brand-600 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700'
-      : 'rounded-lg border border-ink-200 px-2.5 py-1 text-xs text-ink-600 hover:bg-surface-muted';
+      ? 'rounded-lg border border-brand bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-ink'
+      : 'rounded-lg border border-line-strong px-2.5 py-1 text-xs text-ink-soft hover:bg-panel';
   }
 
   protected badge(outcome: string): string {
     const tone =
       outcome === 'refused'
-        ? 'bg-amber-100 text-amber-800'
-        : 'bg-red-100 text-red-800';
+        ? 'bg-warn-muted text-warn-ink'
+        : 'bg-danger-muted text-danger-ink';
     return `ml-1.5 rounded px-1.5 py-0.5 text-[11px] font-medium ${tone}`;
   }
 

@@ -19,38 +19,38 @@ const CHART = { width: 720, height: 160, padding: 4 };
   imports: [RouterLink],
   template: `
     <div class="flex items-center gap-3">
-      <h1 class="text-xl font-semibold text-ink-900">Dashboard</h1>
+      <h1 class="text-xl font-semibold text-ink">Dashboard</h1>
       <button type="button" (click)="refresh()" [disabled]="busy()"
-              class="ml-auto rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:opacity-50">
+              class="ml-auto rounded-lg border border-line-strong px-3 py-1.5 text-sm disabled:opacity-50">
         {{ busy() ? 'Recomputing…' : 'Recompute now' }}
       </button>
     </div>
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
     } @else if (stats(); as s) {
       <div class="mt-5 grid grid-cols-4 gap-4">
         <a routerLink="/superadmin/accounts"
-           class="rounded-lg border border-ink-100 bg-white p-4 hover:border-brand-300">
-          <span class="text-xs uppercase tracking-wide text-ink-400">Accounts</span>
-          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink-900">{{ s.accounts }}</span>
+           class="rounded-lg border border-line bg-panel-raised p-4 hover:border-brand-line">
+          <span class="text-xs uppercase tracking-wide text-ink-muted">Accounts</span>
+          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink">{{ s.accounts }}</span>
         </a>
         <a routerLink="/superadmin/users"
-           class="rounded-lg border border-ink-100 bg-white p-4 hover:border-brand-300">
-          <span class="text-xs uppercase tracking-wide text-ink-400">Users</span>
-          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink-900">{{ s.users }}</span>
+           class="rounded-lg border border-line bg-panel-raised p-4 hover:border-brand-line">
+          <span class="text-xs uppercase tracking-wide text-ink-muted">Users</span>
+          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink">{{ s.users }}</span>
         </a>
-        <div class="rounded-lg border border-ink-100 bg-white p-4">
-          <span class="text-xs uppercase tracking-wide text-ink-400">Inboxes</span>
-          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink-900">{{ s.inboxes }}</span>
+        <div class="rounded-lg border border-line bg-panel-raised p-4">
+          <span class="text-xs uppercase tracking-wide text-ink-muted">Inboxes</span>
+          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink">{{ s.inboxes }}</span>
         </div>
-        <div class="rounded-lg border border-ink-100 bg-white p-4">
-          <span class="text-xs uppercase tracking-wide text-ink-400">Conversations</span>
-          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink-900">
+        <div class="rounded-lg border border-line bg-panel-raised p-4">
+          <span class="text-xs uppercase tracking-wide text-ink-muted">Conversations</span>
+          <span class="mt-1 block text-2xl font-semibold tabular-nums text-ink">
             @if (s.conversationsEstimated) { ~ }{{ s.conversations }}
           </span>
           @if (s.conversationsEstimated) {
-            <span class="mt-1 block text-[11px] text-ink-400"
+            <span class="mt-1 block text-[11px] text-ink-muted"
                   title="Read from Postgres planner statistics, as Chatwoot's own dashboard does — an exact count scans the whole table">
               estimated
             </span>
@@ -58,26 +58,26 @@ const CHART = { width: 720, height: 160, padding: 4 };
         </div>
       </div>
 
-      <section class="mt-6 rounded-lg border border-ink-100 bg-white p-4">
+      <section class="mt-6 rounded-lg border border-line bg-panel-raised p-4">
         <div class="flex items-baseline gap-2">
-          <h2 class="text-sm font-semibold text-ink-900">Conversations started</h2>
-          <span class="text-xs text-ink-400">last 30 days (UTC)</span>
-          <span class="ml-auto text-xs text-ink-500">{{ total() }} total</span>
+          <h2 class="text-sm font-semibold text-ink">Conversations started</h2>
+          <span class="text-xs text-ink-muted">last 30 days (UTC)</span>
+          <span class="ml-auto text-xs text-ink-muted">{{ total() }} total</span>
         </div>
 
         @if (peak() === 0) {
-          <p class="mt-4 text-sm text-ink-400">No conversations were started in this window.</p>
+          <p class="mt-4 text-sm text-ink-muted">No conversations were started in this window.</p>
         } @else {
           <svg [attr.viewBox]="viewBox" class="mt-3 h-40 w-full" role="img"
                [attr.aria-label]="'Conversations started per day over the last 30 days. Peak ' + peak() + '.'">
             @for (bar of bars(); track bar.day) {
               <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="bar.width" [attr.height]="bar.height"
-                    rx="1" class="fill-brand-500">
+                    rx="1" class="fill-brand">
                 <title>{{ bar.day }}: {{ bar.conversations }}</title>
               </rect>
             }
           </svg>
-          <div class="mt-1 flex justify-between text-[11px] text-ink-400">
+          <div class="mt-1 flex justify-between text-[11px] text-ink-muted">
             <span>{{ firstDay() }}</span>
             <span>peak {{ peak() }}</span>
             <span>{{ lastDay() }}</span>
@@ -85,12 +85,12 @@ const CHART = { width: 720, height: 160, padding: 4 };
         }
       </section>
 
-      <p class="mt-4 text-xs text-ink-400">
+      <p class="mt-4 text-xs text-ink-muted">
         Computed {{ s.computedAt }}. The gateway caches these for 30 minutes, the same window
         Chatwoot uses, because an exact conversation count scans the whole table.
       </p>
     } @else {
-      <p class="mt-4 text-sm text-ink-400">Loading…</p>
+      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
     }
   `,
 })

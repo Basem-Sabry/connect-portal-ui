@@ -1,6 +1,6 @@
 <div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
   <button type="button" (click)="back()"
-          class="mb-4 flex items-center gap-1.5 text-xs font-medium text-ink-500 transition hover:text-ink-900">
+          class="mb-4 flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink">
     <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
       <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
     </svg>
@@ -12,24 +12,24 @@
     @for (step of steps; track step.label; let i = $index; let last = $last) {
       <li class="flex items-center gap-2">
         <span class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold"
-              [class]="i === 0 ? 'bg-brand-600 text-white' : 'bg-surface-muted text-ink-400'">{{ i + 1 }}</span>
-        <span [class]="i === 0 ? 'font-medium text-ink-900' : 'text-ink-400'">{{ step.label }}</span>
+              [class]="i === 0 ? 'bg-brand text-white' : 'bg-panel text-ink-muted'">{{ i + 1 }}</span>
+        <span [class]="i === 0 ? 'font-medium text-ink' : 'text-ink-muted'">{{ step.label }}</span>
       </li>
       @if (!last) {
-        <li aria-hidden="true" class="h-px w-5 bg-ink-200"></li>
+        <li aria-hidden="true" class="h-px w-5 bg-line-strong"></li>
       }
     }
   </ol>
 
   <header class="mb-5">
-    <h2 class="font-display text-xl font-semibold text-ink-900">Choose a channel</h2>
-    <p class="mt-1 text-sm text-ink-500">
+    <h2 class="font-display text-xl font-semibold text-ink">Choose a channel</h2>
+    <p class="mt-1 text-sm text-ink-muted">
       Pick where your customers will reach you. You can connect more channels later.
     </p>
   </header>
 
   @if (!anyAvailable()) {
-    <p class="mb-5 rounded-lg bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800">
+    <p class="mb-5 rounded-lg bg-warn-soft px-3.5 py-2.5 text-sm text-warn-ink">
       No channel can be connected from this app yet. The list below is what it will support —
       each one still needs its provider setup building. Inboxes created in the Backend Service itself appear
       here and work normally.
@@ -44,11 +44,11 @@
               [title]="channel.comingSoon ? channel.title + ' is not available to connect yet' : 'Connect ' + channel.title"
               class="group relative flex flex-col items-start gap-2.5 rounded-xl border p-4 text-left transition"
               [class]="channel.comingSoon
-                        ? 'cursor-not-allowed border-ink-100 bg-surface-raised opacity-55'
-                        : 'border-ink-100 bg-surface-raised hover:border-brand-300 hover:shadow-sm'">
+                        ? 'cursor-not-allowed border-line bg-panel-raised opacity-55'
+                        : 'border-line bg-panel-raised hover:border-brand-line hover:shadow-sm'">
 
         @if (channel.comingSoon) {
-          <span class="absolute right-3 top-3 rounded-full border border-ink-200 bg-surface px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-500">
+          <span class="absolute right-3 top-3 rounded-full border border-line-strong bg-canvas px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
             Coming soon
           </span>
         }
@@ -121,8 +121,8 @@
           }
         </span>
 
-        <span class="block text-sm font-semibold text-ink-900">{{ channel.title }}</span>
-        <span class="block text-xs leading-relaxed text-ink-500">{{ channel.description }}</span>
+        <span class="block text-sm font-semibold text-ink">{{ channel.title }}</span>
+        <span class="block text-xs leading-relaxed text-ink-muted">{{ channel.description }}</span>
       </button>
     }
   </div>

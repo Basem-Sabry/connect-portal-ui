@@ -15,50 +15,50 @@ import { SuperAdminUsersService } from '../../../core/services/superadmin-users.
   selector: 'app-superadmin-user-new',
   imports: [FormsModule, RouterLink],
   template: `
-    <a routerLink="/superadmin/users" class="text-sm text-brand-700 hover:underline">&larr; All users</a>
-    <h1 class="mt-2 text-xl font-semibold text-ink-900">New user</h1>
+    <a routerLink="/superadmin/users" class="text-sm text-brand-ink hover:underline">&larr; All users</a>
+    <h1 class="mt-2 text-xl font-semibold text-ink">New user</h1>
 
     @if (error(); as message) {
-      <p class="mt-4 max-w-md rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+      <p class="mt-4 max-w-md rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">
         {{ message }}
       </p>
     }
 
     <form (ngSubmit)="create()" class="mt-5 max-w-md space-y-3">
       <label class="block">
-        <span class="text-sm text-ink-600">Name <span class="text-red-600">*</span></span>
+        <span class="text-sm text-ink-soft">Name <span class="text-danger-ink">*</span></span>
         <input [(ngModel)]="form.name" name="name" required autofocus
-               class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
       </label>
 
       <label class="block">
-        <span class="text-sm text-ink-600">Email <span class="text-red-600">*</span></span>
+        <span class="text-sm text-ink-soft">Email <span class="text-danger-ink">*</span></span>
         <input [(ngModel)]="form.email" name="email" type="email" required
-               class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
-        <span class="mt-1 block text-xs text-ink-400">
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
+        <span class="mt-1 block text-xs text-ink-muted">
           If this address already belongs to someone, Chatwoot returns that existing user rather
           than creating a new one. You will be told which happened.
         </span>
       </label>
 
       <label class="block">
-        <span class="text-sm text-ink-600">Temporary password <span class="text-red-600">*</span></span>
+        <span class="text-sm text-ink-soft">Temporary password <span class="text-danger-ink">*</span></span>
         <input [(ngModel)]="form.password" name="password" type="password" required minlength="6"
                autocomplete="new-password"
-               class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
-        <span class="mt-1 block text-xs text-ink-400">
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
+        <span class="mt-1 block text-xs text-ink-muted">
           No email is sent — users created here skip confirmation. You will need to pass this on
           yourself, and they should change it.
         </span>
       </label>
 
       <button type="submit" [disabled]="!valid() || saving()"
-              class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+              class="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
         {{ saving() ? 'Creating…' : 'Create user' }}
       </button>
     </form>
 
-    <p class="mt-4 max-w-md text-xs text-ink-400">
+    <p class="mt-4 max-w-md text-xs text-ink-muted">
       The user is created with no account memberships and cannot sign in until you add one on
       their page.
     </p>

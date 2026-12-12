@@ -5,7 +5,7 @@ import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
   selector: 'app-conversation-empty',
   imports: [EmptyState],
   template: `
-    <div class="flex h-full items-center justify-center bg-surface">
+    <div class="flex h-full items-center justify-center bg-canvas">
       <ui-empty-state icon="👋" title="Pick a conversation"
                       description="Select a thread from the list. New messages arrive automatically." />
     </div>

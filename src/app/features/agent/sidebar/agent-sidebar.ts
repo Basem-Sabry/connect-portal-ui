@@ -11,6 +11,7 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { ChannelIcon } from '../../../shared/ui/channel-icon/channel-icon';
 import { AccountSwitcher } from '../../../shared/ui/account-switcher/account-switcher';
 import { AgentPresence } from '../../../core/models/agent.model';
+import { ThemeToggle } from '../../../shared/ui/theme-toggle/theme-toggle';
 
 const PRESENCE_LABELS: Record<AgentPresence, string> = {
   online: 'Available',
@@ -20,7 +21,7 @@ const PRESENCE_LABELS: Record<AgentPresence, string> = {
 
 @Component({
   selector: 'app-agent-sidebar',
-  imports: [RouterLink, RouterLinkActive, Avatar, ChannelIcon, AccountSwitcher],
+  imports: [RouterLink, RouterLinkActive, Avatar, ChannelIcon, AccountSwitcher, ThemeToggle],
   templateUrl: './agent-sidebar.html',
   host: { class: 'contents' },
 })
@@ -39,8 +40,8 @@ export class AgentSidebar {
    * four properties at once; a pile of conditional single-class bindings makes it very easy to
    * end up with half a state applied.
    */
-  protected readonly ACTIVE = 'bg-brand-600 font-medium text-white';
-  protected readonly IDLE = 'text-ink-700 hover:bg-surface-muted hover:text-ink-900';
+  protected readonly ACTIVE = 'bg-brand font-medium text-white';
+  protected readonly IDLE = 'text-ink-soft hover:bg-panel hover:text-ink';
 
   protected readonly CONVERSATION_FILTERS: { type: ConversationType; label: string }[] = [
     { type: 'mention', label: 'Mentions' },
@@ -92,10 +93,10 @@ export class AgentSidebar {
 
   protected readonly connectionDot = computed(() => {
     switch (this.conversations.connection()) {
-      case 'open': return 'bg-emerald-500';
+      case 'open': return 'bg-ok';
       case 'connecting':
-      case 'reconnecting': return 'bg-amber-500 animate-pulse';
-      default: return 'bg-ink-300';
+      case 'reconnecting': return 'bg-warn animate-pulse';
+      default: return 'bg-line-strong';
     }
   });
 
@@ -121,7 +122,7 @@ export class AgentSidebar {
 
   /** The channel glyph inherits the row's colour, except on the solid-brand selected row. */
   protected channelGlyphClass(inboxId: number): string {
-    return this.isSelected({ kind: 'inbox', inboxId }) ? 'text-white' : 'text-ink-500';
+    return this.isSelected({ kind: 'inbox', inboxId }) ? 'text-white' : 'text-ink-muted';
   }
 
   /** Picking a scope from another screen returns to the inbox, which is where it takes effect. */

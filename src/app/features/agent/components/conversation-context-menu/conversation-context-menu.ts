@@ -9,11 +9,11 @@ import { Avatar } from '../../../../shared/ui/avatar/avatar';
 type Submenu = 'label' | 'agent' | 'team' | 'priority';
 
 const PRIORITIES: { value: ConversationPriority | null; label: string; dot: string }[] = [
-  { value: 'urgent', label: 'Urgent', dot: 'bg-danger-500' },
-  { value: 'high', label: 'High', dot: 'bg-warn-500' },
-  { value: 'medium', label: 'Medium', dot: 'bg-accent-500' },
-  { value: 'low', label: 'Low', dot: 'bg-ink-300' },
-  { value: null, label: 'None', dot: 'bg-transparent ring-1 ring-ink-200' },
+  { value: 'urgent', label: 'Urgent', dot: 'bg-danger' },
+  { value: 'high', label: 'High', dot: 'bg-warn' },
+  { value: 'medium', label: 'Medium', dot: 'bg-info' },
+  { value: 'low', label: 'Low', dot: 'bg-line-strong' },
+  { value: null, label: 'None', dot: 'bg-transparent ring-1 ring-line-strong' },
 ];
 
 /**

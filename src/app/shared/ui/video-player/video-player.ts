@@ -13,23 +13,23 @@ import { Component, input, signal } from '@angular/core';
   selector: 'ui-video-player',
   template: `
     @if (failed()) {
-      <div class="flex items-center gap-2.5 rounded-xl border border-ink-100 bg-surface px-2.5 py-2">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-ink-500">
+      <div class="flex items-center gap-2.5 rounded-xl border border-line bg-canvas px-2.5 py-2">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-panel text-ink-muted">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7.5h10a1 1 0 011 1v7a1 1 0 01-1 1H4a1 1 0 01-1-1v-7a1 1 0 011-1zM16 11l4-2.5v7L16 13" />
           </svg>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block text-xs text-ink-700">This video cannot be played in the browser.</span>
+          <span class="block text-xs text-ink-soft">This video cannot be played in the browser.</span>
           <a [href]="src()" target="_blank" rel="noopener"
-             class="text-xs font-medium text-brand-600 hover:text-brand-700">Open the file</a>
+             class="text-xs font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
         </span>
       </div>
     } @else {
       <!-- playsinline matters on iOS: without it, tapping play takes over the whole screen
            instead of playing inside the conversation. -->
       <video [src]="src()" controls playsinline preload="metadata"
-             class="max-h-60 w-full rounded-xl bg-ink-900"
+             class="max-h-60 w-full rounded-xl bg-slab"
              (error)="failed.set(true)"></video>
     }
   `,

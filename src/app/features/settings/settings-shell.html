@@ -1,26 +1,26 @@
 <div class="flex min-h-0 flex-1 pt-12 md:pt-0">
   <!-- Section menu. A drawer on phones, a column from `md` up, mirroring Chatwoot's layout. -->
   @if (menuOpen()) {
-    <div class="fixed inset-0 z-40 bg-ink-900/50 md:hidden" (click)="menuOpen.set(false)"></div>
+    <div class="fixed inset-0 z-40 bg-slab/50 md:hidden" (click)="menuOpen.set(false)"></div>
   }
 
-  <nav class="fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-ink-100 bg-surface-raised transition-transform duration-200 md:static md:z-auto md:w-72 md:translate-x-0"
+  <nav class="fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-line bg-panel-raised transition-transform duration-200 md:static md:z-auto md:w-72 md:translate-x-0"
        [class.-translate-x-full]="!menuOpen()"
        aria-label="Settings sections">
-    <div class="shrink-0 border-b border-ink-100 px-5 py-4">
-      <h1 class="font-display text-lg font-semibold text-ink-900">Settings</h1>
-      <p class="mt-0.5 truncate text-xs text-ink-500">{{ accountName() }}</p>
+    <div class="shrink-0 border-b border-line px-5 py-4">
+      <h1 class="font-display text-lg font-semibold text-ink">Settings</h1>
+      <p class="mt-0.5 truncate text-xs text-ink-muted">{{ accountName() }}</p>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto p-2">
       @for (section of sections(); track section.path) {
         <a [routerLink]="section.path" (click)="menuOpen.set(false)"
-           routerLinkActive="!bg-brand-50 !text-brand-700"
-           class="mb-0.5 flex items-start gap-3 rounded-lg px-3 py-2.5 text-ink-700 transition hover:bg-surface-muted">
+           routerLinkActive="!bg-brand-soft !text-brand-ink"
+           class="mb-0.5 flex items-start gap-3 rounded-lg px-3 py-2.5 text-ink-soft transition hover:bg-panel">
           <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: section.icon }" />
           <span class="min-w-0 flex-1">
             <span class="block truncate text-sm font-medium">{{ section.label }}</span>
-            <span class="block truncate text-xs text-ink-500">{{ section.description }}</span>
+            <span class="block truncate text-xs text-ink-muted">{{ section.description }}</span>
           </span>
         </a>
       }
@@ -29,9 +29,9 @@
 
   <!-- Content -->
   <div class="flex min-w-0 flex-1 flex-col">
-    <div class="shrink-0 border-b border-ink-100 bg-surface-raised px-4 py-2.5 md:hidden">
+    <div class="shrink-0 border-b border-line bg-panel-raised px-4 py-2.5 md:hidden">
       <button type="button" (click)="menuOpen.set(true)"
-              class="flex items-center gap-2 text-sm font-medium text-ink-700">
+              class="flex items-center gap-2 text-sm font-medium text-ink-soft">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
         </svg>

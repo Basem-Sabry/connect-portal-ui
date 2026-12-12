@@ -16,70 +16,70 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
   selector: 'app-superadmin-user-detail',
   imports: [FormsModule, RouterLink],
   template: `
-    <a routerLink="/superadmin/users" class="text-sm text-brand-700 hover:underline">&larr; All users</a>
+    <a routerLink="/superadmin/users" class="text-sm text-brand-ink hover:underline">&larr; All users</a>
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
     }
 
     @if (user(); as u) {
       <div class="mt-2 flex items-center gap-3">
-        <h1 class="text-xl font-semibold text-ink-900">{{ u.name }}</h1>
-        <span class="text-sm text-ink-400">#{{ u.id }}</span>
+        <h1 class="text-xl font-semibold text-ink">{{ u.name }}</h1>
+        <span class="text-sm text-ink-muted">#{{ u.id }}</span>
         @if (u.superAdmin) {
-          <span class="rounded bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold uppercase text-ink-900">
+          <span class="rounded bg-warn-strong px-1.5 py-0.5 text-[11px] font-bold uppercase text-on-warn">
             super admin
           </span>
         }
         @if (!u.confirmed) {
-          <span class="rounded bg-ink-100 px-2 py-0.5 text-xs text-ink-600">unconfirmed email</span>
+          <span class="rounded bg-panel px-2 py-0.5 text-xs text-ink-soft">unconfirmed email</span>
         }
       </div>
 
       @if (!u.manageable) {
-        <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p class="mt-3 rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-sm text-warn-ink">
           This user is not registered with the platform app, so Chatwoot will refuse any change to
           them. Running the permissibles backfill script fixes this.
         </p>
       }
 
       <form (ngSubmit)="save()" class="mt-6 max-w-md space-y-3">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-400">Details</h2>
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">Details</h2>
 
         <label class="block">
-          <span class="text-sm text-ink-600">Name</span>
+          <span class="text-sm text-ink-soft">Name</span>
           <input [(ngModel)]="form.name" name="name" [disabled]="!u.manageable"
-                 class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:bg-ink-50" />
+                 class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm disabled:bg-panel" />
         </label>
 
         <label class="block">
-          <span class="text-sm text-ink-600">Display name</span>
+          <span class="text-sm text-ink-soft">Display name</span>
           <input [(ngModel)]="form.displayName" name="displayName" [disabled]="!u.manageable"
-                 class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:bg-ink-50" />
+                 class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm disabled:bg-panel" />
         </label>
 
         <label class="block">
-          <span class="text-sm text-ink-600">Email</span>
+          <span class="text-sm text-ink-soft">Email</span>
           <input [(ngModel)]="form.email" name="email" type="email" [disabled]="!u.manageable"
-                 class="mt-1 w-full rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:bg-ink-50" />
-          <span class="mt-1 block text-xs text-ink-400">
+                 class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm disabled:bg-panel" />
+          <span class="mt-1 block text-xs text-ink-muted">
             Changed through the Platform API, which skips Chatwoot's reconfirmation step — the new
             address becomes active immediately without the user confirming it.
           </span>
         </label>
 
         <button type="submit" [disabled]="!u.manageable || busy()"
-                class="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50">
+                class="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
           {{ busy() ? 'Saving…' : 'Save changes' }}
         </button>
-        @if (saved()) { <span class="ml-2 text-sm text-green-700">Saved.</span> }
+        @if (saved()) { <span class="ml-2 text-sm text-ok-ink">Saved.</span> }
       </form>
 
-      <section class="mt-8 max-w-xl border-t border-ink-100 pt-5">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-400">Account memberships</h2>
+      <section class="mt-8 max-w-xl border-t border-line pt-5">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">Account memberships</h2>
 
         @if (u.memberships.length === 0) {
-          <p class="mt-2 text-sm text-ink-500">
+          <p class="mt-2 text-sm text-ink-muted">
             This user belongs to no account, so they cannot sign in to anything yet.
           </p>
         } @else {
@@ -87,27 +87,27 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
             <tbody>
               @for (m of u.memberships; track m.accountId) {
                 <tr>
-                  <td class="border-b border-ink-50 py-2 pr-3">
-                    {{ m.accountName }} <span class="text-xs text-ink-400">#{{ m.accountId }}</span>
+                  <td class="border-b border-line py-2 pr-3">
+                    {{ m.accountName }} <span class="text-xs text-ink-muted">#{{ m.accountId }}</span>
                   </td>
-                  <td class="border-b border-ink-50 py-2 pr-3">
+                  <td class="border-b border-line py-2 pr-3">
                     <select [ngModel]="m.role" (ngModelChange)="setRole(u, m.accountId, $event)"
                             [name]="'role-' + m.accountId" [disabled]="!u.manageable || busy()"
-                            class="rounded-lg border border-ink-200 px-2 py-1 text-sm disabled:bg-ink-50">
+                            class="rounded-lg border border-line-strong px-2 py-1 text-sm disabled:bg-panel">
                       <option value="agent">agent</option>
                       <option value="administrator">administrator</option>
                     </select>
                     @if (m.customRoleId) {
-                      <span class="ml-2 rounded bg-ink-100 px-1.5 py-0.5 text-[11px] text-ink-600"
+                      <span class="ml-2 rounded bg-panel px-1.5 py-0.5 text-[11px] text-ink-soft"
                             title="An enterprise custom role is attached, so effective permissions are not the plain role above">
                         custom role #{{ m.customRoleId }}
                       </span>
                     }
                   </td>
-                  <td class="border-b border-ink-50 py-2 text-right">
+                  <td class="border-b border-line py-2 text-right">
                     <button type="button" (click)="removeMembership(u, m.accountId)"
                             [disabled]="!u.manageable || busy()"
-                            class="rounded-lg border border-ink-200 px-2 py-1 text-xs text-red-700 disabled:opacity-40">
+                            class="rounded-lg border border-line-strong px-2 py-1 text-xs text-danger-ink disabled:opacity-40">
                       Remove
                     </button>
                   </td>
@@ -119,9 +119,9 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
 
         <div class="mt-3 flex items-end gap-2">
           <label class="block">
-            <span class="text-xs text-ink-500">Add to account</span>
+            <span class="text-xs text-ink-muted">Add to account</span>
             <select [(ngModel)]="newMembership.accountId" name="newAccount" [disabled]="!u.manageable"
-                    class="mt-1 rounded-lg border border-ink-200 px-2 py-1 text-sm disabled:bg-ink-50">
+                    class="mt-1 rounded-lg border border-line-strong px-2 py-1 text-sm disabled:bg-panel">
               <option [ngValue]="0">Choose…</option>
               @for (a of addableAccounts(u); track a.id) {
                 <option [ngValue]="a.id">{{ a.name }}</option>
@@ -129,40 +129,40 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
             </select>
           </label>
           <label class="block">
-            <span class="text-xs text-ink-500">as</span>
+            <span class="text-xs text-ink-muted">as</span>
             <select [(ngModel)]="newMembership.role" name="newRole" [disabled]="!u.manageable"
-                    class="mt-1 rounded-lg border border-ink-200 px-2 py-1 text-sm disabled:bg-ink-50">
+                    class="mt-1 rounded-lg border border-line-strong px-2 py-1 text-sm disabled:bg-panel">
               <option value="agent">agent</option>
               <option value="administrator">administrator</option>
             </select>
           </label>
           <button type="button" (click)="addMembership(u)"
                   [disabled]="!u.manageable || busy() || !newMembership.accountId"
-                  class="rounded-lg border border-ink-200 px-3 py-1.5 text-sm disabled:opacity-40">
+                  class="rounded-lg border border-line-strong px-3 py-1.5 text-sm disabled:opacity-40">
             Add
           </button>
         </div>
       </section>
 
       <!-- Impersonation: an identity change, not a record change. Kept apart deliberately. -->
-      <section class="mt-8 max-w-xl rounded-lg border border-ink-200 bg-surface-muted p-4">
-        <h2 class="text-sm font-semibold text-ink-900">View Chatwoot as this user</h2>
+      <section class="mt-8 max-w-xl rounded-lg border border-line-strong bg-panel p-4">
+        <h2 class="text-sm font-semibold text-ink">View Chatwoot as this user</h2>
 
         @if (u.superAdmin) {
-          <p class="mt-1 text-sm text-ink-600">
+          <p class="mt-1 text-sm text-ink-soft">
             Another super admin cannot be impersonated. Borrowing platform-wide authority is a
             different act from seeing what a user sees, and it would obscure who is really acting.
           </p>
         } @else if (u.memberships.length === 0) {
-          <p class="mt-1 text-sm text-ink-600">
+          <p class="mt-1 text-sm text-ink-soft">
             This user belongs to no account, so there is nothing to view as them.
           </p>
         } @else {
-          <p class="mt-1 text-sm text-ink-600">
+          <p class="mt-1 text-sm text-ink-soft">
             Opens the console as <strong>{{ u.name }}</strong>, with their accounts and their
             permissions. Your own session is kept, and a banner will offer the way back.
           </p>
-          <p class="mt-2 text-xs text-ink-500">
+          <p class="mt-2 text-xs text-ink-muted">
             Chatwoot's audit trail does not record this as an impersonation — the Platform API
             cannot mint an impersonation-flagged credential, so nothing in Chatwoot will show
             that it was you. This console logs it instead.
@@ -171,51 +171,51 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
           @if (confirmingImpersonation()) {
             <div class="mt-3 flex gap-2">
               <button type="button" (click)="impersonate(u)" [disabled]="busy()"
-                      class="rounded-lg bg-ink-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-ink-800 disabled:opacity-50">
+                      class="rounded-lg bg-slab px-3 py-1.5 text-sm font-medium text-white hover:bg-slab-raised disabled:opacity-50">
                 {{ busy() ? 'Switching…' : 'Yes, view as ' + u.name }}
               </button>
               <button type="button" (click)="confirmingImpersonation.set(false)"
-                      class="rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-sm">Cancel</button>
+                      class="rounded-lg border border-line-strong bg-panel-raised px-3 py-1.5 text-sm">Cancel</button>
             </div>
           } @else {
             <button type="button" (click)="confirmingImpersonation.set(true)"
-                    class="mt-3 rounded-lg border border-ink-300 bg-white px-3 py-1.5 text-sm">
+                    class="mt-3 rounded-lg border border-line-strong bg-panel-raised px-3 py-1.5 text-sm">
               View as this user…
             </button>
           }
         }
       </section>
 
-      <section class="mt-8 max-w-xl rounded-lg border border-red-200 bg-red-50 p-4">
-        <h2 class="text-sm font-semibold text-red-900">Delete this user</h2>
-        <p class="mt-1 text-sm text-red-800">
+      <section class="mt-8 max-w-xl rounded-lg border border-danger-line bg-danger-soft p-4">
+        <h2 class="text-sm font-semibold text-danger-ink">Delete this user</h2>
+        <p class="mt-1 text-sm text-danger-ink">
           Permanently removes the user and detaches them from
           {{ u.memberships.length }} account(s). This cannot be undone.
         </p>
 
         @if (confirmingDelete()) {
           <label class="mt-3 block">
-            <span class="text-sm text-red-900">Type <strong>{{ u.email }}</strong> to confirm</span>
+            <span class="text-sm text-danger-ink">Type <strong>{{ u.email }}</strong> to confirm</span>
             <input [(ngModel)]="typedEmail" name="confirmEmail"
-                   class="mt-1 w-full rounded-lg border border-red-300 px-3 py-1.5 text-sm" />
+                   class="mt-1 w-full rounded-lg border border-danger-line px-3 py-1.5 text-sm" />
           </label>
           <div class="mt-3 flex gap-2">
             <button type="button" (click)="remove(u)" [disabled]="typedEmail !== u.email || busy()"
-                    class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-40">
+                    class="rounded-lg bg-danger px-3 py-1.5 text-sm font-medium text-white hover:bg-danger-hover disabled:opacity-40">
               Delete permanently
             </button>
             <button type="button" (click)="confirmingDelete.set(false)"
-                    class="rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-sm">Cancel</button>
+                    class="rounded-lg border border-line-strong bg-panel-raised px-3 py-1.5 text-sm">Cancel</button>
           </div>
         } @else {
           <button type="button" (click)="confirmingDelete.set(true)" [disabled]="!u.manageable"
-                  class="mt-3 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-sm text-red-700 disabled:opacity-50">
+                  class="mt-3 rounded-lg border border-danger-line bg-panel-raised px-3 py-1.5 text-sm text-danger-ink disabled:opacity-50">
             Delete user…
           </button>
         }
       </section>
     } @else if (!error()) {
-      <p class="mt-4 text-sm text-ink-400">Loading…</p>
+      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
     }
   `,
 })

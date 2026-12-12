@@ -1,23 +1,23 @@
 <div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
   @if (service.loading() && !inbox()) {
-    <p class="text-sm text-ink-500">Loading…</p>
+    <p class="text-sm text-ink-muted">Loading…</p>
   } @else if (inbox(); as inbox) {
     <!-- Header -->
     <header class="mb-5">
       <button type="button" (click)="back()"
-              class="mb-3 flex items-center gap-1.5 text-xs font-medium text-ink-500 transition hover:text-ink-900">
+              class="mb-3 flex items-center gap-1.5 text-xs font-medium text-ink-muted transition hover:text-ink">
         <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
         </svg>
         All inboxes
       </button>
       <div class="flex items-center gap-3">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-ink-600">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-panel text-ink-soft">
           <ui-channel-icon [channelType]="inbox.channelType" [size]="20" />
         </span>
         <div class="min-w-0">
-          <h2 class="truncate font-display text-xl font-semibold text-ink-900">{{ inbox.name }}</h2>
-          <p class="truncate text-sm text-ink-500">
+          <h2 class="truncate font-display text-xl font-semibold text-ink">{{ inbox.name }}</h2>
+          <p class="truncate text-sm text-ink-muted">
             {{ channelLabel() }}
             @if (inbox.phoneNumber) { · {{ inbox.phoneNumber }} }
             @if (inbox.email) { · {{ inbox.email }} }
@@ -27,7 +27,7 @@
     </header>
 
     <!-- Tabs -->
-    <div class="mb-5 flex gap-0.5 overflow-x-auto rounded-lg bg-surface-muted p-0.5">
+    <div class="mb-5 flex gap-0.5 overflow-x-auto rounded-lg bg-panel p-0.5">
       @for (entry of [
         { id: 'settings', label: 'Settings', whatsAppOnly: false },
         { id: 'collaborators', label: 'Collaborators', whatsAppOnly: false },
@@ -38,7 +38,7 @@
         @if (!entry.whatsAppOnly || isWhatsAppCloud()) {
         <button type="button" (click)="tab.set($any(entry.id))"
                 class="shrink-0 rounded-md px-3 py-1.5 text-sm font-medium transition"
-                [class]="tab() === entry.id ? 'bg-surface-raised text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-900'">
+                [class]="tab() === entry.id ? 'bg-panel-raised text-ink shadow-sm' : 'text-ink-muted hover:text-ink'">
           {{ entry.label }}
         </button>
         }
@@ -46,94 +46,94 @@
     </div>
 
     @if (service.error(); as err) {
-      <p class="mb-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+      <p class="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
     }
 
     <!-- Settings -->
     @if (tab() === 'settings') {
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
         <label class="block">
-          <span class="mb-1 block text-sm font-medium text-ink-700">Inbox name</span>
+          <span class="mb-1 block text-sm font-medium text-ink-soft">Inbox name</span>
           <input type="text" [value]="name()" (input)="name.set($any($event.target).value)"
-                 class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                 class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
         </label>
 
         <label class="mt-4 block">
-          <span class="mb-1 block text-sm font-medium text-ink-700">Sender name</span>
+          <span class="mb-1 block text-sm font-medium text-ink-soft">Sender name</span>
           <select [value]="senderNameType()" (change)="senderNameType.set($any($event.target).value)"
-                  class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                  class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
             @for (option of SENDER_NAME_TYPES; track option.value) {
               <option [value]="option.value" [selected]="option.value === senderNameType()">{{ option.label }}</option>
             }
           </select>
-          <span class="mt-1 block text-xs text-ink-500">How replies are attributed to the customer.</span>
+          <span class="mt-1 block text-xs text-ink-muted">How replies are attributed to the customer.</span>
         </label>
 
         <label class="mt-4 block">
-          <span class="mb-1 block text-sm font-medium text-ink-700">Business name</span>
+          <span class="mb-1 block text-sm font-medium text-ink-soft">Business name</span>
           <input type="text" [value]="businessName()" (input)="businessName.set($any($event.target).value)"
-                 class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                 class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
         </label>
 
-        <div class="mt-5 space-y-3.5 border-t border-ink-100 pt-4">
+        <div class="mt-5 space-y-3.5 border-t border-line pt-4">
           <label class="flex items-start gap-2.5">
             <input type="checkbox" [checked]="enableAutoAssignment()" (change)="enableAutoAssignment.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-            <span class="text-sm text-ink-700">
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+            <span class="text-sm text-ink-soft">
               Enable auto assignment
-              <span class="block text-xs text-ink-500">New conversations are handed to an available agent automatically.</span>
+              <span class="block text-xs text-ink-muted">New conversations are handed to an available agent automatically.</span>
             </span>
           </label>
 
           <label class="flex items-start gap-2.5">
             <input type="checkbox" [checked]="csatSurveyEnabled()" (change)="csatSurveyEnabled.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-            <span class="text-sm text-ink-700">
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+            <span class="text-sm text-ink-soft">
               Send a CSAT survey on resolve
-              <span class="block text-xs text-ink-500">Asks the customer to rate the conversation once it is closed.</span>
+              <span class="block text-xs text-ink-muted">Asks the customer to rate the conversation once it is closed.</span>
             </span>
           </label>
 
           <label class="flex items-start gap-2.5">
             <input type="checkbox" [checked]="allowMessagesAfterResolved()" (change)="allowMessagesAfterResolved.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-            <span class="text-sm text-ink-700">
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+            <span class="text-sm text-ink-soft">
               Allow messages after resolve
-              <span class="block text-xs text-ink-500">A customer reply reopens the conversation instead of being refused.</span>
+              <span class="block text-xs text-ink-muted">A customer reply reopens the conversation instead of being refused.</span>
             </span>
           </label>
 
           <label class="flex items-start gap-2.5">
             <input type="checkbox" [checked]="lockToSingleConversation()" (change)="lockToSingleConversation.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-            <span class="text-sm text-ink-700">
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+            <span class="text-sm text-ink-soft">
               Lock to a single conversation
-              <span class="block text-xs text-ink-500">Everything from one contact stays in one thread rather than opening new ones.</span>
+              <span class="block text-xs text-ink-muted">Everything from one contact stays in one thread rather than opening new ones.</span>
             </span>
           </label>
 
           <label class="flex items-start gap-2.5">
             <input type="checkbox" [checked]="greetingEnabled()" (change)="greetingEnabled.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-            <span class="text-sm text-ink-700">
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+            <span class="text-sm text-ink-soft">
               Send a greeting
-              <span class="block text-xs text-ink-500">Sent automatically when a conversation starts.</span>
+              <span class="block text-xs text-ink-muted">Sent automatically when a conversation starts.</span>
             </span>
           </label>
 
           @if (greetingEnabled()) {
             <label class="block pl-6">
-              <span class="mb-1 block text-xs font-medium text-ink-700">Greeting message</span>
+              <span class="mb-1 block text-xs font-medium text-ink-soft">Greeting message</span>
               <textarea rows="2" [value]="greetingMessage()" (input)="greetingMessage.set($any($event.target).value)"
-                        class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
+                        class="w-full resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"></textarea>
             </label>
           }
         </div>
 
         <div class="mt-5 flex items-center justify-end gap-3">
-          @if (saved()) { <span class="text-sm font-medium text-success-600">Saved</span> }
+          @if (saved()) { <span class="text-sm font-medium text-ok-ink">Saved</span> }
           <button type="button" (click)="saveSettings()" [disabled]="service.saving() || !name().trim()"
-                  class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                  class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
             {{ service.saving() ? 'Saving…' : 'Save changes' }}
           </button>
         </div>
@@ -142,37 +142,37 @@
 
     <!-- Collaborators -->
     @if (tab() === 'collaborators') {
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
-        <p class="mb-3 text-sm text-ink-500">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
+        <p class="mb-3 text-sm text-ink-muted">
           Agents who can see and work this inbox. The Backend Service scopes the conversation list by this
           list, so an agent who is not a member sees nothing here.
         </p>
 
-        <div class="max-h-80 overflow-y-auto rounded-lg border border-ink-100">
+        <div class="max-h-80 overflow-y-auto rounded-lg border border-line">
           @for (agent of activeAgents(); track agent.id) {
-            <label class="flex cursor-pointer items-center gap-3 border-b border-ink-100 px-3 py-2.5 last:border-b-0 hover:bg-surface-muted">
+            <label class="flex cursor-pointer items-center gap-3 border-b border-line px-3 py-2.5 last:border-b-0 hover:bg-panel">
               <input type="checkbox" [checked]="isMember(agent.id)" (change)="toggleMember(agent.id)"
-                     class="h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+                     class="h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
               <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="28" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-medium text-ink-900">{{ agent.name }}</span>
-                <span class="block truncate text-xs text-ink-500">{{ agent.email }}</span>
+                <span class="block truncate text-sm font-medium text-ink">{{ agent.name }}</span>
+                <span class="block truncate text-xs text-ink-muted">{{ agent.email }}</span>
               </span>
               @if (agent.role !== 'inbox-agent') {
-                <span class="shrink-0 rounded border border-ink-200 px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-400">Admin</span>
+                <span class="shrink-0 rounded border border-line-strong px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted">Admin</span>
               }
             </label>
           } @empty {
-            <p class="px-3 py-4 text-sm text-ink-500">No active agents to add.</p>
+            <p class="px-3 py-4 text-sm text-ink-muted">No active agents to add.</p>
           }
         </div>
 
         <div class="mt-4 flex items-center justify-between gap-3">
-          <span class="text-xs text-ink-500">{{ selectedMemberIds().length }} selected</span>
+          <span class="text-xs text-ink-muted">{{ selectedMemberIds().length }} selected</span>
           <div class="flex items-center gap-3">
-            @if (saved()) { <span class="text-sm font-medium text-success-600">Saved</span> }
+            @if (saved()) { <span class="text-sm font-medium text-ok-ink">Saved</span> }
             <button type="button" (click)="saveMembers()" [disabled]="service.saving()"
-                    class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                    class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
               {{ service.saving() ? 'Saving…' : 'Save collaborators' }}
             </button>
           </div>
@@ -182,21 +182,21 @@
 
     <!-- Business hours -->
     @if (tab() === 'hours') {
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
         <label class="flex items-start gap-2.5">
           <input type="checkbox" [checked]="workingHoursEnabled()" (change)="workingHoursEnabled.set($any($event.target).checked)"
-                 class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
-          <span class="text-sm text-ink-700">
+                 class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
+          <span class="text-sm text-ink-soft">
             Enable business hours
-            <span class="block text-xs text-ink-500">Outside these hours the Backend Service replies with the out-of-office message.</span>
+            <span class="block text-xs text-ink-muted">Outside these hours the Backend Service replies with the out-of-office message.</span>
           </span>
         </label>
 
         <div class="mt-4 flex items-center justify-between gap-3">
           <label class="min-w-0 flex-1">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Timezone</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Timezone</span>
             <select [value]="timezone()" (change)="timezone.set($any($event.target).value)"
-                    class="w-full rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                    class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
               @for (zone of TIMEZONES; track zone) {
                 <option [value]="zone" [selected]="zone === timezone()">{{ zone }}</option>
               }
@@ -205,11 +205,11 @@
               }
             </select>
             @if (localNow(); as now) {
-              <span class="mt-1 block text-xs text-ink-500">It is <span class="font-medium text-ink-700">{{ now }}</span> there right now.</span>
+              <span class="mt-1 block text-xs text-ink-muted">It is <span class="font-medium text-ink-soft">{{ now }}</span> there right now.</span>
             }
           </label>
           <button type="button" (click)="applyMondayToWeekdays()"
-                  class="mt-6 shrink-0 rounded-lg border border-ink-100 px-3 py-2 text-xs font-medium text-ink-700 transition hover:bg-surface-muted">
+                  class="mt-6 shrink-0 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-soft transition hover:bg-panel">
             Copy Monday to Tue–Fri
           </button>
         </div>
@@ -217,56 +217,56 @@
         @if (timezoneMismatch(); as accountZone) {
           <!-- The quiet failure behind "out-of-office never fires": hours are evaluated in the
                INBOX's zone, which defaults to UTC rather than the account's. -->
-          <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <p class="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn-ink">
             These hours are evaluated in <span class="font-medium">{{ timezone() }}</span>, but the
             account's timezone is <span class="font-medium">{{ accountZone }}</span>. A 9–17 schedule
             here will not line up with 9–17 for your team.
           </p>
         }
 
-        <div class="mt-4 space-y-1.5 border-t border-ink-100 pt-4">
+        <div class="mt-4 space-y-1.5 border-t border-line pt-4">
           @for (day of hours(); track day.dayOfWeek) {
             <div class="flex flex-wrap items-center gap-2 rounded-lg px-1 py-1.5">
-              <span class="w-24 shrink-0 text-sm font-medium text-ink-900">{{ DAY_NAMES[day.dayOfWeek] }}</span>
+              <span class="w-24 shrink-0 text-sm font-medium text-ink">{{ DAY_NAMES[day.dayOfWeek] }}</span>
 
-              <label class="flex shrink-0 items-center gap-1.5 text-xs text-ink-600">
+              <label class="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
                 <input type="checkbox" [checked]="day.closedAllDay"
                        (change)="updateDay(day.dayOfWeek, { closedAllDay: $any($event.target).checked, openAllDay: false })"
-                       class="h-3.5 w-3.5 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+                       class="h-3.5 w-3.5 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
                 Closed
               </label>
 
-              <label class="flex shrink-0 items-center gap-1.5 text-xs text-ink-600">
+              <label class="flex shrink-0 items-center gap-1.5 text-xs text-ink-soft">
                 <input type="checkbox" [checked]="day.openAllDay"
                        (change)="updateDay(day.dayOfWeek, { openAllDay: $any($event.target).checked, closedAllDay: false })"
-                       class="h-3.5 w-3.5 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+                       class="h-3.5 w-3.5 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
                 24 hours
               </label>
 
               @if (!day.closedAllDay && !day.openAllDay) {
                 <input type="time" [value]="timeValue(day.openHour, day.openMinutes)"
                        (change)="onTimeChange(day.dayOfWeek, 'open', $any($event.target).value)"
-                       class="rounded-lg border border-ink-100 bg-surface px-2 py-1 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
-                <span class="text-xs text-ink-400">to</span>
+                       class="rounded-lg border border-line bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+                <span class="text-xs text-ink-muted">to</span>
                 <input type="time" [value]="timeValue(day.closeHour, day.closeMinutes)"
                        (change)="onTimeChange(day.dayOfWeek, 'close', $any($event.target).value)"
-                       class="rounded-lg border border-ink-100 bg-surface px-2 py-1 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500" />
+                       class="rounded-lg border border-line bg-canvas px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
               }
             </div>
           }
         </div>
 
-        <label class="mt-4 block border-t border-ink-100 pt-4">
-          <span class="mb-1 block text-sm font-medium text-ink-700">Out-of-office message</span>
+        <label class="mt-4 block border-t border-line pt-4">
+          <span class="mb-1 block text-sm font-medium text-ink-soft">Out-of-office message</span>
           <textarea rows="3" [value]="outOfOfficeMessage()" (input)="outOfOfficeMessage.set($any($event.target).value)"
                     placeholder="We're away right now. We'll reply when we're back."
-                    class="w-full resize-none rounded-lg border border-ink-100 bg-surface px-3 py-2 text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"></textarea>
+                    class="w-full resize-none rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"></textarea>
         </label>
 
         <div class="mt-5 flex items-center justify-end gap-3">
-          @if (saved()) { <span class="text-sm font-medium text-success-600">Saved</span> }
+          @if (saved()) { <span class="text-sm font-medium text-ok-ink">Saved</span> }
           <button type="button" (click)="saveHours()" [disabled]="service.saving()"
-                  class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                  class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
             {{ service.saving() ? 'Saving…' : 'Save business hours' }}
           </button>
         </div>
@@ -275,47 +275,47 @@
 
     <!-- Configuration -->
     @if (tab() === 'configuration') {
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
         <dl class="space-y-3 text-sm">
           <div class="flex justify-between gap-3">
-            <dt class="text-ink-500">Inbox ID</dt>
-            <dd class="font-medium text-ink-900">{{ inbox.id }}</dd>
+            <dt class="text-ink-muted">Inbox ID</dt>
+            <dd class="font-medium text-ink">{{ inbox.id }}</dd>
           </div>
           <div class="flex justify-between gap-3">
-            <dt class="text-ink-500">Channel</dt>
-            <dd class="font-medium text-ink-900">{{ channelLabel() }}</dd>
+            <dt class="text-ink-muted">Channel</dt>
+            <dd class="font-medium text-ink">{{ channelLabel() }}</dd>
           </div>
           @if (isWhatsApp()) {
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-500">Phone number</dt>
-              <dd class="font-medium text-ink-900">{{ inbox.phoneNumber || '—' }}</dd>
+              <dt class="text-ink-muted">Phone number</dt>
+              <dd class="font-medium text-ink">{{ inbox.phoneNumber || '—' }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-500">Provider</dt>
-              <dd class="font-medium text-ink-900">{{ inbox.provider || '—' }}</dd>
+              <dt class="text-ink-muted">Provider</dt>
+              <dd class="font-medium text-ink">{{ inbox.provider || '—' }}</dd>
             </div>
           }
           @if (isEmail()) {
             <div class="flex justify-between gap-3">
-              <dt class="text-ink-500">Address</dt>
-              <dd class="font-medium text-ink-900">{{ inbox.email || '—' }}</dd>
+              <dt class="text-ink-muted">Address</dt>
+              <dd class="font-medium text-ink">{{ inbox.email || '—' }}</dd>
             </div>
           }
           @if (inbox.inboxIdentifier) {
             <div class="gap-1">
-              <dt class="mb-1 text-ink-500">Inbox identifier</dt>
-              <dd class="break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink-700">{{ inbox.inboxIdentifier }}</dd>
+              <dt class="mb-1 text-ink-muted">Inbox identifier</dt>
+              <dd class="break-all rounded bg-canvas px-2 py-1 font-mono text-xs text-ink-soft">{{ inbox.inboxIdentifier }}</dd>
             </div>
           }
           @if (inbox.callbackWebhookUrl) {
             <!-- Derived from FRONTEND_URL on every read, so there is nothing here to edit. -->
             <div class="gap-1">
-              <dt class="mb-1 flex items-center gap-2 text-ink-500">
+              <dt class="mb-1 flex items-center gap-2 text-ink-muted">
                 Callback webhook URL
-                <span class="rounded border border-ink-200 px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-400">Read-only</span>
+                <span class="rounded border border-line-strong px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted">Read-only</span>
               </dt>
-              <dd class="break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink-700">{{ inbox.callbackWebhookUrl }}</dd>
-              <dd class="mt-1 text-xs text-ink-500">
+              <dd class="break-all rounded bg-canvas px-2 py-1 font-mono text-xs text-ink-soft">{{ inbox.callbackWebhookUrl }}</dd>
+              <dd class="mt-1 text-xs text-ink-muted">
                 Give this to the provider so it can reach this inbox. The Backend Service builds it
                 from its own public address rather than storing it, so it cannot be changed per
                 inbox — changing that address moves every inbox at once.
@@ -328,7 +328,7 @@
         </dl>
 
         @if (!isApi()) {
-          <p class="mt-4 border-t border-ink-100 pt-3 text-xs text-ink-500">
+          <p class="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
             Channel credentials are read-only here. Changing a phone number, provider or API key
             makes the Backend Service re-validate against the provider on save, so that belongs in its
             own channel form rather than this screen.
@@ -339,9 +339,9 @@
       <!-- Provider credentials. Read-only here: changing any of them re-validates against Meta
            on save, which belongs in the channel form rather than this screen. -->
       @if (isWhatsApp()) {
-        <div class="mt-4 rounded-xl border border-ink-100 bg-surface-raised p-5">
-          <h3 class="text-sm font-semibold text-ink-900">Provider configuration</h3>
-          <p class="mt-0.5 text-xs text-ink-500">
+        <div class="mt-4 rounded-xl border border-line bg-panel-raised p-5">
+          <h3 class="text-sm font-semibold text-ink">Provider configuration</h3>
+          <p class="mt-0.5 text-xs text-ink-muted">
             What this inbox uses to talk to WhatsApp. Visible to administrators only.
           </p>
 
@@ -349,30 +349,30 @@
             @for (field of PROVIDER_FIELDS; track field.key) {
               <div>
                 <dt class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-medium text-ink-700">{{ field.label }}</span>
+                  <span class="text-xs font-medium text-ink-soft">{{ field.label }}</span>
                   @if (field.secret) {
-                    <span class="rounded border border-ink-200 px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-400">Secret</span>
+                    <span class="rounded border border-line-strong px-1.5 text-[10px] font-medium uppercase tracking-wide text-ink-muted">Secret</span>
                   }
                 </dt>
 
                 @if (providerValue(field.key)) {
                   <dd class="mt-1 flex items-center gap-2">
-                    <code class="min-w-0 flex-1 truncate rounded bg-surface px-2 py-1 font-mono text-xs text-ink-700">
+                    <code class="min-w-0 flex-1 truncate rounded bg-canvas px-2 py-1 font-mono text-xs text-ink-soft">
                       {{ field.secret && !isRevealed(field.key) ? '••••••••••••••••••••' : providerValue(field.key) }}
                     </code>
                     @if (field.secret) {
                       <button type="button" (click)="toggleReveal(field.key)"
-                              class="shrink-0 text-[11px] font-medium text-ink-500 hover:text-ink-900">
+                              class="shrink-0 text-[11px] font-medium text-ink-muted hover:text-ink">
                         {{ isRevealed(field.key) ? 'Hide' : 'Reveal' }}
                       </button>
                     }
                     <button type="button" (click)="copyProviderValue(field.key)"
-                            class="shrink-0 text-[11px] font-medium text-brand-600 hover:text-brand-700">
+                            class="shrink-0 text-[11px] font-medium text-brand-ink hover:text-brand-ink">
                       {{ copiedKey() === field.key ? 'Copied' : 'Copy' }}
                     </button>
                   </dd>
                 } @else {
-                  <dd class="mt-1 text-xs text-amber-700">
+                  <dd class="mt-1 text-xs text-warn-ink">
                     Not set.
                     @if (field.key === 'webhook_verify_token') {
                       <span>Registering the callback will fail without it.</span>
@@ -380,15 +380,15 @@
                   </dd>
                 }
 
-                <dd class="mt-1 text-xs text-ink-500">{{ field.hint }}</dd>
+                <dd class="mt-1 text-xs text-ink-muted">{{ field.hint }}</dd>
               </div>
             }
           </dl>
 
           @if (extraProviderKeys().length) {
-            <p class="mt-4 border-t border-ink-100 pt-3 text-xs text-ink-500">
+            <p class="mt-4 border-t border-line pt-3 text-xs text-ink-muted">
               Also stored on this channel:
-              <span class="font-mono text-ink-700">{{ extraProviderKeys().join(', ') }}</span>
+              <span class="font-mono text-ink-soft">{{ extraProviderKeys().join(', ') }}</span>
             </p>
           }
         </div>
@@ -396,49 +396,49 @@
 
       <!-- WhatsApp Cloud: the URL is not editable, but WHERE IT IS REGISTERED is. -->
       @if (isWhatsAppCloud()) {
-        <div class="mt-4 rounded-xl border border-ink-100 bg-surface-raised p-5">
+        <div class="mt-4 rounded-xl border border-line bg-panel-raised p-5">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <h3 class="text-sm font-semibold text-ink-900">Callback registered with WhatsApp</h3>
-              <p class="mt-0.5 text-xs text-ink-500">
+              <h3 class="text-sm font-semibold text-ink">Callback registered with WhatsApp</h3>
+              <p class="mt-0.5 text-xs text-ink-muted">
                 What WhatsApp has on file for this number, read back from the provider.
               </p>
             </div>
             <button type="button" (click)="checkCallback()" [disabled]="service.healthLoading()"
-                    class="shrink-0 rounded-lg border border-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 transition hover:bg-surface-muted disabled:opacity-40">
+                    class="shrink-0 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-ink-soft transition hover:bg-panel disabled:opacity-40">
               {{ service.healthLoading() ? 'Checking…' : 'Check' }}
             </button>
           </div>
 
           @if (service.healthError(); as err) {
-            <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-xs text-danger-500">{{ err }}</p>
+            <p class="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-xs text-danger-ink">{{ err }}</p>
           }
 
           @if (webhookHealth(); as health) {
             <div class="mt-4">
-              <p class="mb-1 text-xs text-ink-500">Currently registered</p>
+              <p class="mb-1 text-xs text-ink-muted">Currently registered</p>
               @if (health.configured) {
-                <p class="break-all rounded bg-surface px-2 py-1 font-mono text-xs text-ink-700">{{ health.registeredUrl }}</p>
+                <p class="break-all rounded bg-canvas px-2 py-1 font-mono text-xs text-ink-soft">{{ health.registeredUrl }}</p>
               } @else {
-                <p class="text-xs font-medium text-amber-700">Nothing registered — inbound messages cannot arrive.</p>
+                <p class="text-xs font-medium text-warn-ink">Nothing registered — inbound messages cannot arrive.</p>
               }
             </div>
 
             @switch (callbackComparison()) {
               @case ('match') {
-                <p class="mt-3 rounded-lg bg-success-50 px-3 py-2 text-xs text-success-700">
+                <p class="mt-3 rounded-lg bg-ok-soft px-3 py-2 text-xs text-ok-ink">
                   WhatsApp is delivering to the address below. Inbound messages will arrive.
                 </p>
               }
               @case ('differs') {
-                <p class="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                <p class="mt-3 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn-ink">
                   WhatsApp is delivering somewhere other than the address below, so messages sent
                   to this number are not reaching this inbox.
                 </p>
               }
             }
           } @else if (!service.healthLoading() && !service.healthError()) {
-            <p class="mt-3 text-xs text-ink-500">
+            <p class="mt-3 text-xs text-ink-muted">
               Not checked yet — each check asks WhatsApp directly, so it runs only when you ask.
             </p>
           }
@@ -446,37 +446,37 @@
           <!-- Editable because the derived URL is only right when the provider can reach this
                service at the address it was configured with. Nothing is saved; the value is
                carried to Meta's console by hand. -->
-          <div class="mt-5 border-t border-ink-100 pt-4">
+          <div class="mt-5 border-t border-line pt-4">
             <div class="mb-1 flex items-center justify-between gap-3">
-              <span class="text-sm font-medium text-ink-700">Callback URL to register</span>
+              <span class="text-sm font-medium text-ink-soft">Callback URL to register</span>
               @if (callbackEdited()) {
                 <button type="button" (click)="resetCallback()"
-                        class="shrink-0 text-xs font-medium text-ink-500 hover:text-ink-900">Reset to default</button>
+                        class="shrink-0 text-xs font-medium text-ink-muted hover:text-ink">Reset to default</button>
               }
             </div>
 
             <div class="flex gap-2">
               <input type="url" [value]="manualCallbackUrl()" (input)="manualCallbackUrl.set($any($event.target).value)"
                      placeholder="https://your-host/webhooks/whatsapp/+1555…"
-                     class="min-w-0 flex-1 rounded-lg border bg-surface px-3 py-2 font-mono text-xs text-ink-900 focus-visible:outline-none focus-visible:ring-2"
-                     [class]="manualCallbackError() ? 'border-danger-500/40 focus-visible:ring-danger-500' : 'border-ink-100 focus-visible:ring-brand-500'" />
+                     class="min-w-0 flex-1 rounded-lg border bg-canvas px-3 py-2 font-mono text-xs text-ink focus-visible:outline-none focus-visible:ring-2"
+                     [class]="manualCallbackError() ? 'border-danger/40 focus-visible:ring-danger' : 'border-line focus-visible:ring-focus'" />
               <button type="button" (click)="copyCallback()" [disabled]="!!manualCallbackError() || !manualCallbackUrl().trim()"
-                      class="shrink-0 rounded-lg border border-ink-100 px-3 py-2 text-xs font-medium text-ink-700 transition hover:bg-surface-muted disabled:opacity-40">
+                      class="shrink-0 rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-soft transition hover:bg-panel disabled:opacity-40">
                 {{ callbackCopied() ? 'Copied' : 'Copy' }}
               </button>
             </div>
 
             @if (manualCallbackError(); as err) {
-              <p class="mt-1 text-xs text-danger-500">{{ err }}</p>
+              <p class="mt-1 text-xs text-danger-ink">{{ err }}</p>
             } @else {
-              <p class="mt-1 text-xs text-ink-500">
+              <p class="mt-1 text-xs text-ink-muted">
                 Paste this into the WhatsApp console as the callback URL for this number, with
                 this inbox's verify token, then press Check above to confirm it took.
               </p>
             }
 
             @if (callbackEdited()) {
-              <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <p class="mt-2 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn-ink">
                 Edited, so it no longer matches what the Backend Service derives. Copy it into the
                 WhatsApp console by hand — the button below would register the default instead.
               </p>
@@ -486,14 +486,14 @@
           <div class="mt-4 flex items-center gap-3">
             <button type="button" (click)="reregisterOpen.set(true)"
                     [disabled]="service.registering() || callbackEdited()"
-                    class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                    class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
               {{ service.registering() ? 'Registering…' : 'Register default for me' }}
             </button>
             @if (saved()) {
-              <span class="text-sm text-success-700">Registered</span>
+              <span class="text-sm text-ok-ink">Registered</span>
             }
           </div>
-          <p class="mt-2 text-xs text-ink-500">
+          <p class="mt-2 text-xs text-ink-muted">
             Sends the derived URL to WhatsApp for this number using this inbox's verify token, so
             no console visit is needed when the default is the one you want.
           </p>
@@ -502,22 +502,22 @@
 
       <!-- API channel: the one channel with settings of its own that are safe to edit here. -->
       @if (isApi()) {
-        <div class="mt-4 rounded-xl border border-ink-100 bg-surface-raised p-5">
-          <h3 class="text-sm font-semibold text-ink-900">Outgoing webhook</h3>
-          <p class="mt-0.5 text-xs text-ink-500">
+        <div class="mt-4 rounded-xl border border-line bg-panel-raised p-5">
+          <h3 class="text-sm font-semibold text-ink">Outgoing webhook</h3>
+          <p class="mt-0.5 text-xs text-ink-muted">
             Where an agent's replies are sent so your own service can deliver them.
           </p>
 
           <label class="mt-4 block">
-            <span class="mb-1 block text-sm font-medium text-ink-700">Callback URL</span>
+            <span class="mb-1 block text-sm font-medium text-ink-soft">Callback URL</span>
             <input type="url" placeholder="https://example.com/webhooks/outgoing"
                    [value]="webhookUrl()" (input)="webhookUrl.set($any($event.target).value)"
-                   class="w-full rounded-lg border bg-surface px-3 py-2 font-mono text-sm text-ink-900 focus-visible:outline-none focus-visible:ring-2"
-                   [class]="webhookUrlError() ? 'border-danger-500/40 focus-visible:ring-danger-500' : 'border-ink-100 focus-visible:ring-brand-500'" />
+                   class="w-full rounded-lg border bg-canvas px-3 py-2 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2"
+                   [class]="webhookUrlError() ? 'border-danger/40 focus-visible:ring-danger' : 'border-line focus-visible:ring-focus'" />
             @if (webhookUrlError(); as err) {
-              <span class="mt-1 block text-xs text-danger-500">{{ err }}</span>
+              <span class="mt-1 block text-xs text-danger-ink">{{ err }}</span>
             } @else {
-              <span class="mt-1 block text-xs text-ink-500">
+              <span class="mt-1 block text-xs text-ink-muted">
                 Leave empty to stop sending. A non-2xx reply marks the agent's message as failed,
                 so answer 200 even when your own delivery is queued.
               </span>
@@ -526,27 +526,27 @@
 
           <label class="mt-4 flex items-start gap-2.5">
             <input type="checkbox" [checked]="hmacMandatory()" (change)="hmacMandatory.set($any($event.target).checked)"
-                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-ink-200 text-brand-600 focus-visible:ring-brand-500" />
+                   class="mt-0.5 h-4 w-4 shrink-0 rounded border-line-strong text-brand-ink focus-visible:ring-focus" />
             <span>
-              <span class="block text-sm text-ink-700">Require HMAC verification</span>
-              <span class="block text-xs text-ink-500">
+              <span class="block text-sm text-ink-soft">Require HMAC verification</span>
+              <span class="block text-xs text-ink-muted">
                 Reject inbound requests that are not signed with this inbox's HMAC token.
               </span>
             </span>
           </label>
 
           @if (service.error(); as err) {
-            <p class="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
+            <p class="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
           }
 
           <div class="mt-5 flex items-center gap-3">
             <button type="button" (click)="saveConfiguration()"
                     [disabled]="service.saving() || !!webhookUrlError() || !configurationChanged()"
-                    class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                    class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
               {{ service.saving() ? 'Saving…' : 'Save configuration' }}
             </button>
             @if (saved()) {
-              <span class="text-sm text-success-700">Saved</span>
+              <span class="text-sm text-ok-ink">Saved</span>
             }
           </div>
         </div>
@@ -554,24 +554,24 @@
     }
     <!-- Account health -->
     @if (tab() === 'health') {
-      <div class="rounded-xl border border-ink-100 bg-surface-raised p-5">
+      <div class="rounded-xl border border-line bg-panel-raised p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0">
-            <h3 class="text-sm font-semibold text-ink-900">Manage your WhatsApp account</h3>
-            <p class="mt-0.5 text-xs text-ink-500">
+            <h3 class="text-sm font-semibold text-ink">Manage your WhatsApp account</h3>
+            <p class="mt-0.5 text-xs text-ink-muted">
               Review your WhatsApp phone number health, messaging capacity, and linked Meta business details.
             </p>
           </div>
           <div class="flex shrink-0 items-center gap-2">
             <button type="button" (click)="checkCallback()" [disabled]="service.healthLoading()"
-                    class="rounded-lg border border-ink-100 px-3 py-2 text-xs font-medium text-ink-700 transition hover:bg-surface-muted disabled:opacity-40">
+                    class="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink-soft transition hover:bg-panel disabled:opacity-40">
               {{ service.healthLoading() ? 'Refreshing…' : service.health() ? 'Refresh' : 'Load health' }}
             </button>
             @if (service.health()) {
               <!-- rel is not optional on a target=_blank link: without it the opened page gets
                    a handle on this one through window.opener. -->
               <a [href]="metaManagerUrl()" target="_blank" rel="noopener noreferrer"
-                 class="rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-brand-700">
+                 class="rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-brand-hover">
                 Go to Meta Business Manager
               </a>
             }
@@ -579,15 +579,15 @@
         </div>
 
         @if (service.healthError(); as err) {
-          <p class="mt-4 rounded-lg bg-danger-50 px-3 py-2 text-sm text-danger-500">{{ err }}</p>
-          <p class="mt-2 text-xs text-ink-500">
+          <p class="mt-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
+          <p class="mt-2 text-xs text-ink-muted">
             The provider refused the request. That usually means this inbox's API key has expired
             or was never valid — the inbox keeps working for anything that does not need Meta.
           </p>
         }
 
         @if (!service.health() && !service.healthLoading() && !service.healthError()) {
-          <p class="mt-4 text-sm text-ink-500">
+          <p class="mt-4 text-sm text-ink-muted">
             Nothing loaded yet. Each check calls WhatsApp directly, so it runs only when you ask.
           </p>
         }
@@ -595,25 +595,25 @@
         @if (service.health(); as health) {
           @if (healthHeadline(); as headline) {
             <p class="mt-4 rounded-lg px-3 py-2 text-sm"
-               [class]="headline.tone === 'bad' ? 'bg-danger-50 text-danger-500'
-                        : headline.tone === 'warn' ? 'bg-amber-50 text-amber-800'
-                        : 'bg-success-50 text-success-700'">
+               [class]="headline.tone === 'bad' ? 'bg-danger-soft text-danger-ink'
+                        : headline.tone === 'warn' ? 'bg-warn-soft text-warn-ink'
+                        : 'bg-ok-soft text-ok-ink'">
               {{ headline.text }}
             </p>
           }
 
           <!-- Business profile: a name card, then the fields, as Chatwoot lays it out. -->
           <section class="mt-6">
-            <h4 class="mb-2.5 text-sm font-semibold text-ink-900">Business profile</h4>
+            <h4 class="mb-2.5 text-sm font-semibold text-ink">Business profile</h4>
 
-            <div class="mb-3 flex items-center gap-3 rounded-xl border border-ink-100 bg-surface px-4 py-3.5">
-              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">
+            <div class="mb-3 flex items-center gap-3 rounded-xl border border-line bg-canvas px-4 py-3.5">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white">
                 {{ profileInitials() }}
               </span>
               <div class="min-w-0">
-                <p class="text-[11px] font-semibold uppercase tracking-wide text-success-700">WhatsApp business profile</p>
-                <p class="truncate text-sm font-medium text-ink-900">{{ profileName() }}</p>
-                <p class="truncate text-xs text-ink-500">{{ health.displayPhoneNumber || inbox.phoneNumber }}</p>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-ok-ink">WhatsApp business profile</p>
+                <p class="truncate text-sm font-medium text-ink">{{ profileName() }}</p>
+                <p class="truncate text-xs text-ink-muted">{{ health.displayPhoneNumber || inbox.phoneNumber }}</p>
               </div>
             </div>
 
@@ -626,7 +626,7 @@
 
           @for (section of healthSections(); track section.title) {
             <section class="mt-6">
-              <h4 class="mb-2.5 text-sm font-semibold text-ink-900">{{ section.title }}</h4>
+              <h4 class="mb-2.5 text-sm font-semibold text-ink">{{ section.title }}</h4>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @for (row of section.items; track row.label) {
                   <ng-container *ngTemplateOutlet="healthCard; context: { $implicit: row }" />
@@ -638,41 +638,41 @@
           <!-- Webhook: the one card here that is about our side of the connection. -->
           @if (webhookHealth(); as webhook) {
             <section class="mt-6">
-              <div class="rounded-xl border border-ink-100 bg-surface px-4 py-3.5">
-                <p class="flex items-center gap-1.5 text-xs text-ink-500"
+              <div class="rounded-xl border border-line bg-canvas px-4 py-3.5">
+                <p class="flex items-center gap-1.5 text-xs text-ink-muted"
                    title="Webhook URL is required for your WhatsApp Business Account to receive messages from customers">
                   Webhook Configuration
                 </p>
 
                 @if (webhookCard(); as card) {
                   <span class="mt-2 inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
-                        [class]="card.tone === 'good' ? 'bg-success-50 text-success-700' : 'bg-amber-50 text-amber-800'">
+                        [class]="card.tone === 'good' ? 'bg-ok-soft text-ok-ink' : 'bg-warn-soft text-warn-ink'">
                     {{ card.label }}
                   </span>
                 }
 
                 @if (webhook.configured) {
                   <div class="mt-3 flex items-start gap-3">
-                    <span class="shrink-0 pt-0.5 text-xs text-ink-500">Configured URL</span>
-                    <span class="min-w-0 flex-1 break-all font-mono text-xs text-ink-900">{{ webhook.registeredUrl }}</span>
+                    <span class="shrink-0 pt-0.5 text-xs text-ink-muted">Configured URL</span>
+                    <span class="min-w-0 flex-1 break-all font-mono text-xs text-ink">{{ webhook.registeredUrl }}</span>
                     <button type="button" (click)="copyRegisteredUrl()"
-                            class="shrink-0 text-xs font-medium text-brand-600 hover:text-brand-700"
+                            class="shrink-0 text-xs font-medium text-brand-ink hover:text-brand-ink"
                             aria-label="Copy webhook URL">
                       {{ registeredCopied() ? 'Copied' : 'Copy' }}
                     </button>
                   </div>
                   @if (callbackComparison() === 'differs') {
                     <div class="mt-2 flex items-start gap-3">
-                      <span class="shrink-0 pt-0.5 text-xs text-ink-500">Expected URL</span>
-                      <span class="min-w-0 flex-1 break-all font-mono text-xs text-amber-800">{{ manualCallbackUrl() }}</span>
+                      <span class="shrink-0 pt-0.5 text-xs text-ink-muted">Expected URL</span>
+                      <span class="min-w-0 flex-1 break-all font-mono text-xs text-warn-ink">{{ manualCallbackUrl() }}</span>
                     </div>
                   }
                 } @else {
-                  <p class="mt-3 text-xs text-ink-500">
+                  <p class="mt-3 text-xs text-ink-muted">
                     Customers' messages cannot reach this inbox until a callback is registered.
                   </p>
                   <button type="button" (click)="reregisterOpen.set(true)" [disabled]="service.registering() || callbackEdited()"
-                          class="mt-3 rounded-lg bg-brand-600 px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-40">
+                          class="mt-3 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
                     {{ service.registering() ? 'Registering…' : 'Register Webhook' }}
                   </button>
                 }
@@ -681,45 +681,45 @@
           }
 
           @if (healthCheckedAt(); as checked) {
-            <p class="mt-5 border-t border-ink-100 pt-3 text-xs text-ink-400">Checked {{ checked }}</p>
+            <p class="mt-5 border-t border-line pt-3 text-xs text-ink-muted">Checked {{ checked }}</p>
           }
         }
       </div>
     }
   } @else {
-    <p class="text-sm text-ink-500">Inbox not found.</p>
+    <p class="text-sm text-ink-muted">Inbox not found.</p>
   }
 </div>
 
 <!-- One field card: label with its tooltip above, value below. `wide` spans both columns. -->
 <ng-template #healthCard let-row>
-  <div class="rounded-xl border border-ink-100 bg-surface px-4 py-3"
+  <div class="rounded-xl border border-line bg-canvas px-4 py-3"
        [class.sm:col-span-2]="row.wide">
-    <p class="flex items-center gap-1.5 text-xs text-ink-500">
+    <p class="flex items-center gap-1.5 text-xs text-ink-muted">
       {{ row.label }}
-      <span class="cursor-help text-ink-300" [title]="row.tooltip" aria-hidden="true">&#9432;</span>
+      <span class="cursor-help text-ink-muted" [title]="row.tooltip" aria-hidden="true">&#9432;</span>
     </p>
 
     @if (row.badge) {
       <span class="mt-1.5 inline-block rounded-md px-2 py-0.5 text-xs font-medium"
-            [class]="row.tone === 'good' ? 'bg-success-50 text-success-700'
-                     : row.tone === 'warn' ? 'bg-amber-50 text-amber-800'
-                     : row.tone === 'bad' ? 'bg-danger-50 text-danger-500'
-                     : 'bg-surface-muted text-ink-700'">
+            [class]="row.tone === 'good' ? 'bg-ok-soft text-ok-ink'
+                     : row.tone === 'warn' ? 'bg-warn-soft text-warn-ink'
+                     : row.tone === 'bad' ? 'bg-danger-soft text-danger-ink'
+                     : 'bg-panel text-ink-soft'">
         {{ row.value }}
       </span>
     } @else {
       <p class="mt-1 break-words text-sm font-medium"
-         [class]="row.tone === 'good' ? 'text-success-700'
-                  : row.tone === 'warn' ? 'text-amber-700'
-                  : row.tone === 'bad' ? 'text-danger-500'
-                  : 'text-ink-900'">
+         [class]="row.tone === 'good' ? 'text-ok-ink'
+                  : row.tone === 'warn' ? 'text-warn-ink'
+                  : row.tone === 'bad' ? 'text-danger-ink'
+                  : 'text-ink'">
         {{ row.value }}
       </p>
     }
 
     @if (row.note) {
-      <p class="mt-1.5 text-xs leading-relaxed text-ink-500">{{ row.note }}</p>
+      <p class="mt-1.5 text-xs leading-relaxed text-ink-muted">{{ row.note }}</p>
     }
   </div>
 </ng-template>
@@ -727,23 +727,23 @@
 @if (reregisterOpen()) {
   @if (inbox(); as inbox) {
     <ui-modal title="Re-register callback with WhatsApp" [width]="480" (dismiss)="reregisterOpen.set(false)">
-      <p class="text-sm text-ink-700">
+      <p class="text-sm text-ink-soft">
         Point WhatsApp at this address for
-        <span class="font-medium text-ink-900">{{ inbox.phoneNumber }}</span>:
+        <span class="font-medium text-ink">{{ inbox.phoneNumber }}</span>:
       </p>
-      <p class="mt-2 break-all rounded bg-surface px-2 py-1.5 font-mono text-xs text-ink-700">
+      <p class="mt-2 break-all rounded bg-canvas px-2 py-1.5 font-mono text-xs text-ink-soft">
         {{ inbox.callbackWebhookUrl }}
       </p>
-      <p class="mt-3 text-sm text-ink-700">
+      <p class="mt-3 text-sm text-ink-soft">
         This changes configuration held by WhatsApp, not here. Deliveries for this number move to
         the address above immediately, so if it is not reachable from the internet, inbound
         messages will stop arriving.
       </p>
       <div class="mt-5 flex justify-end gap-2">
         <button type="button" (click)="reregisterOpen.set(false)"
-                class="rounded-lg border border-ink-100 px-4 py-2 text-sm font-medium text-ink-700 transition hover:bg-surface-muted">Cancel</button>
+                class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">Cancel</button>
         <button type="button" (click)="confirmReregister()" [disabled]="service.registering()"
-                class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:opacity-40">
+                class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-hover disabled:opacity-40">
           {{ service.registering() ? 'Registering…' : 'Re-register' }}
         </button>
       </div>

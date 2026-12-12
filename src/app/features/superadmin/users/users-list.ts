@@ -16,70 +16,70 @@ import { SuperAdminUsersService, UserPage } from '../../../core/services/superad
   imports: [FormsModule, RouterLink],
   template: `
     <div class="flex items-center gap-3">
-      <h1 class="text-xl font-semibold text-ink-900">Users</h1>
+      <h1 class="text-xl font-semibold text-ink">Users</h1>
       @if (page(); as p) {
-        <span class="rounded-full bg-ink-100 px-2 py-0.5 text-xs text-ink-600">{{ p.total }}</span>
+        <span class="rounded-full bg-panel px-2 py-0.5 text-xs text-ink-soft">{{ p.total }}</span>
       }
       <a routerLink="/superadmin/users/new"
-         class="ml-auto rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">
+         class="ml-auto rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover">
         New user
       </a>
     </div>
 
     <input type="search" [ngModel]="query()" (ngModelChange)="search($event)"
            placeholder="Search by name or email…"
-           class="mt-4 w-full max-w-sm rounded-lg border border-ink-200 px-3 py-1.5 text-sm" />
+           class="mt-4 w-full max-w-sm rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
     } @else if (page(); as p) {
       <table class="mt-4 w-full border-separate border-spacing-0 text-sm">
-        <thead class="text-left text-xs uppercase tracking-wide text-ink-400">
+        <thead class="text-left text-xs uppercase tracking-wide text-ink-muted">
           <tr>
-            <th class="border-b border-ink-100 py-2 pr-3 font-medium">User</th>
-            <th class="border-b border-ink-100 py-2 pr-3 font-medium">Email</th>
-            <th class="border-b border-ink-100 py-2 font-medium">Accounts</th>
+            <th class="border-b border-line py-2 pr-3 font-medium">User</th>
+            <th class="border-b border-line py-2 pr-3 font-medium">Email</th>
+            <th class="border-b border-line py-2 font-medium">Accounts</th>
           </tr>
         </thead>
         <tbody>
           @for (u of p.users; track u.id) {
-            <tr class="hover:bg-surface-muted">
-              <td class="border-b border-ink-50 py-2 pr-3">
-                <a [routerLink]="['/superadmin/users', u.id]" class="font-medium text-brand-700 hover:underline">
+            <tr class="hover:bg-panel">
+              <td class="border-b border-line py-2 pr-3">
+                <a [routerLink]="['/superadmin/users', u.id]" class="font-medium text-brand-ink hover:underline">
                   {{ u.name }}
                 </a>
-                <span class="ml-1.5 text-xs text-ink-400">#{{ u.id }}</span>
+                <span class="ml-1.5 text-xs text-ink-muted">#{{ u.id }}</span>
                 @if (u.superAdmin) {
-                  <span class="ml-2 rounded bg-amber-400 px-1.5 py-0.5 text-[11px] font-bold uppercase text-ink-900">
+                  <span class="ml-2 rounded bg-warn-strong px-1.5 py-0.5 text-[11px] font-bold uppercase text-on-warn">
                     super admin
                   </span>
                 }
                 @if (!u.manageable) {
-                  <span class="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800"
+                  <span class="ml-2 rounded bg-warn-muted px-1.5 py-0.5 text-[11px] text-warn-ink"
                         title="Not registered with the platform app, so Chatwoot will refuse any change">
                     read-only
                   </span>
                 }
               </td>
-              <td class="border-b border-ink-50 py-2 pr-3">
+              <td class="border-b border-line py-2 pr-3">
                 {{ u.email }}
                 @if (!u.confirmed) {
-                  <span class="ml-1.5 rounded bg-ink-100 px-1.5 py-0.5 text-[11px] text-ink-600"
+                  <span class="ml-1.5 rounded bg-panel px-1.5 py-0.5 text-[11px] text-ink-soft"
                         title="This user has not confirmed their email address">
                     unconfirmed
                   </span>
                 }
               </td>
-              <td class="border-b border-ink-50 py-2">
+              <td class="border-b border-line py-2">
                 @if (u.memberships.length === 0) {
-                  <span class="text-ink-400">none</span>
+                  <span class="text-ink-muted">none</span>
                 } @else {
-                  <span class="text-ink-700">{{ summarise(u.memberships) }}</span>
+                  <span class="text-ink-soft">{{ summarise(u.memberships) }}</span>
                 }
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="3" class="py-6 text-center text-ink-400">No users match that search.</td></tr>
+            <tr><td colspan="3" class="py-6 text-center text-ink-muted">No users match that search.</td></tr>
           }
         </tbody>
       </table>
@@ -87,14 +87,14 @@ import { SuperAdminUsersService, UserPage } from '../../../core/services/superad
       @if (p.total > p.pageSize) {
         <div class="mt-4 flex items-center gap-3 text-sm">
           <button type="button" (click)="go(p.page - 1)" [disabled]="p.page <= 1"
-                  class="rounded-lg border border-ink-200 px-2.5 py-1 disabled:opacity-40">Previous</button>
-          <span class="text-ink-500">Page {{ p.page }} of {{ lastPage(p) }}</span>
+                  class="rounded-lg border border-line-strong px-2.5 py-1 disabled:opacity-40">Previous</button>
+          <span class="text-ink-muted">Page {{ p.page }} of {{ lastPage(p) }}</span>
           <button type="button" (click)="go(p.page + 1)" [disabled]="p.page >= lastPage(p)"
-                  class="rounded-lg border border-ink-200 px-2.5 py-1 disabled:opacity-40">Next</button>
+                  class="rounded-lg border border-line-strong px-2.5 py-1 disabled:opacity-40">Next</button>
         </div>
       }
     } @else {
-      <p class="mt-4 text-sm text-ink-400">Loading…</p>
+      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
     }
   `,
 })
