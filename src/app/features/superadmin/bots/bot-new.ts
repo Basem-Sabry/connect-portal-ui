@@ -16,35 +16,35 @@ import { SuperAdminConfigService } from '../../../core/services/superadmin-confi
   selector: 'app-superadmin-bot-new',
   imports: [FormsModule],
   template: `
-    <h1 class="text-xl font-semibold text-ink">New agent bot</h1>
+    <h1 class="font-display text-display-lg font-semibold text-ink">New agent bot</h1>
 
     <form (ngSubmit)="submit()" class="mt-4 max-w-lg space-y-4">
       <label class="block">
-        <span class="text-sm font-medium text-ink-soft">Name</span>
+        <span class="text-body font-medium text-ink-soft">Name</span>
         <input [(ngModel)]="name" name="name" required
-               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-body" />
       </label>
 
       <label class="block">
-        <span class="text-sm font-medium text-ink-soft">Webhook URL</span>
+        <span class="text-body font-medium text-ink-soft">Webhook URL</span>
         <input [(ngModel)]="outgoingUrl" name="outgoingUrl" required type="url"
                placeholder="https://bots.example.com/chatwoot"
-               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
-        <span class="mt-1 block text-xs text-ink-muted">
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-body" />
+        <span class="mt-1 block text-meta text-ink-muted">
           Chatwoot POSTs conversation events here.
         </span>
       </label>
 
       <label class="block">
-        <span class="text-sm font-medium text-ink-soft">Description <span class="text-ink-muted">(optional)</span></span>
+        <span class="text-body font-medium text-ink-soft">Description <span class="text-ink-muted">(optional)</span></span>
         <input [(ngModel)]="description" name="description"
-               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
+               class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-body" />
       </label>
 
       <label class="block">
-        <span class="text-sm font-medium text-ink-soft">Account</span>
+        <span class="text-body font-medium text-ink-soft">Account</span>
         <select [(ngModel)]="accountId" name="accountId"
-                class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-sm">
+                class="mt-1 w-full rounded-lg border border-line-strong px-3 py-1.5 text-body">
           <option [ngValue]="null">Instance-wide (any account can use it)</option>
           @for (a of accounts(); track a.id) {
             <option [ngValue]="a.id">{{ a.name }} — #{{ a.id }}</option>
@@ -53,16 +53,16 @@ import { SuperAdminConfigService } from '../../../core/services/superadmin-confi
       </label>
 
       @if (error(); as message) {
-        <p class="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
+        <p class="rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-body text-danger-ink">{{ message }}</p>
       }
 
       <div class="flex gap-2">
         <button type="submit" [disabled]="saving()"
-                class="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50">
+                class="rounded-lg bg-brand px-3 py-1.5 text-body font-medium text-white hover:bg-brand-hover disabled:opacity-50">
           {{ saving() ? 'Creating…' : 'Create bot' }}
         </button>
         <button type="button" (click)="cancel()"
-                class="rounded-lg border border-line-strong px-3 py-1.5 text-sm text-ink-soft hover:bg-panel">
+                class="rounded-lg border border-line-strong px-3 py-1.5 text-body text-ink-soft hover:bg-panel">
           Cancel
         </button>
       </div>

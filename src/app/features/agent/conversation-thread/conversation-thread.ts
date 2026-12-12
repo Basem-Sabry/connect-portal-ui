@@ -22,6 +22,7 @@ import {
 import { ChannelIcon } from '../../../shared/ui/channel-icon/channel-icon';
 import { TeamsService } from '../../../core/services/teams.service';
 import { CustomAttributesService } from '../../../core/services/custom-attributes.service';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 /** One labelled fact in the details panel. */
 interface DetailRow {
@@ -48,7 +49,7 @@ const SIZE_LIMITS: Record<AttachmentKind, number> = {
 
 @Component({
   selector: 'app-conversation-thread',
-  imports: [Avatar, StatusBadge, MessageBubble, TemplatePicker, ChannelIcon],
+  imports: [Avatar, StatusBadge, MessageBubble, TemplatePicker, ChannelIcon, Icon],
   templateUrl: './conversation-thread.html',
   // `<router-outlet />` inserts the routed component as a SIBLING of the outlet, so this host
   // element is itself a flex item of the shell's <main>. Unstyled it would be a block of

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/http/api-error';
 import { SuperAdminUsersService, UserPage } from '../../../core/services/superadmin-users.service';
+import { Table } from '../../../shared/ui/table/table';
 
 /**
  * Every user on the instance.
@@ -13,64 +14,64 @@ import { SuperAdminUsersService, UserPage } from '../../../core/services/superad
  */
 @Component({
   selector: 'app-superadmin-users',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Table],
   template: `
     <div class="flex items-center gap-3">
-      <h1 class="text-xl font-semibold text-ink">Users</h1>
+      <h1 class="font-display text-display-lg font-semibold text-ink">Users</h1>
       @if (page(); as p) {
-        <span class="rounded-full bg-panel px-2 py-0.5 text-xs text-ink-soft">{{ p.total }}</span>
+        <span class="rounded-full bg-panel px-2 py-0.5 text-meta text-ink-soft">{{ p.total }}</span>
       }
       <a routerLink="/superadmin/users/new"
-         class="ml-auto rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover">
+         class="ms-auto rounded-lg bg-brand px-3 py-1.5 text-body font-medium text-white hover:bg-brand-hover">
         New user
       </a>
     </div>
 
     <input type="search" [ngModel]="query()" (ngModelChange)="search($event)"
            placeholder="Search by name or email…"
-           class="mt-4 w-full max-w-sm rounded-lg border border-line-strong px-3 py-1.5 text-sm" />
+           class="mt-4 w-full max-w-sm rounded-lg border border-line-strong px-3 py-1.5 text-body" />
 
     @if (error(); as message) {
-      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ message }}</p>
+      <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-body text-danger-ink">{{ message }}</p>
     } @else if (page(); as p) {
-      <table class="mt-4 w-full border-separate border-spacing-0 text-sm">
-        <thead class="text-left text-xs uppercase tracking-wide text-ink-muted">
+      <ui-table class="mt-4 block" [minWidth]="560">
+        <thead>
           <tr>
-            <th class="border-b border-line py-2 pr-3 font-medium">User</th>
-            <th class="border-b border-line py-2 pr-3 font-medium">Email</th>
-            <th class="border-b border-line py-2 font-medium">Accounts</th>
+            <th>User</th>
+            <th>Email</th>
+            <th>Accounts</th>
           </tr>
         </thead>
         <tbody>
           @for (u of p.users; track u.id) {
-            <tr class="hover:bg-panel">
-              <td class="border-b border-line py-2 pr-3">
+            <tr>
+              <td>
                 <a [routerLink]="['/superadmin/users', u.id]" class="font-medium text-brand-ink hover:underline">
                   {{ u.name }}
                 </a>
-                <span class="ml-1.5 text-xs text-ink-muted">#{{ u.id }}</span>
+                <span class="ms-1.5 text-meta text-ink-muted">#{{ u.id }}</span>
                 @if (u.superAdmin) {
-                  <span class="ml-2 rounded bg-warn-strong px-1.5 py-0.5 text-[11px] font-bold uppercase text-on-warn">
+                  <span class="ms-2 rounded bg-warn-strong px-1.5 py-0.5 text-micro font-bold uppercase text-on-warn">
                     super admin
                   </span>
                 }
                 @if (!u.manageable) {
-                  <span class="ml-2 rounded bg-warn-muted px-1.5 py-0.5 text-[11px] text-warn-ink"
+                  <span class="ms-2 rounded bg-warn-muted px-1.5 py-0.5 text-micro text-warn-ink"
                         title="Not registered with the platform app, so Chatwoot will refuse any change">
                     read-only
                   </span>
                 }
               </td>
-              <td class="border-b border-line py-2 pr-3">
+              <td>
                 {{ u.email }}
                 @if (!u.confirmed) {
-                  <span class="ml-1.5 rounded bg-panel px-1.5 py-0.5 text-[11px] text-ink-soft"
+                  <span class="ms-1.5 rounded bg-panel px-1.5 py-0.5 text-micro text-ink-soft"
                         title="This user has not confirmed their email address">
                     unconfirmed
                   </span>
                 }
               </td>
-              <td class="border-b border-line py-2">
+              <td>
                 @if (u.memberships.length === 0) {
                   <span class="text-ink-muted">none</span>
                 } @else {
@@ -82,10 +83,10 @@ import { SuperAdminUsersService, UserPage } from '../../../core/services/superad
             <tr><td colspan="3" class="py-6 text-center text-ink-muted">No users match that search.</td></tr>
           }
         </tbody>
-      </table>
+      </ui-table>
 
       @if (p.total > p.pageSize) {
-        <div class="mt-4 flex items-center gap-3 text-sm">
+        <div class="mt-4 flex items-center gap-3 text-body">
           <button type="button" (click)="go(p.page - 1)" [disabled]="p.page <= 1"
                   class="rounded-lg border border-line-strong px-2.5 py-1 disabled:opacity-40">Previous</button>
           <span class="text-ink-muted">Page {{ p.page }} of {{ lastPage(p) }}</span>
@@ -94,7 +95,7 @@ import { SuperAdminUsersService, UserPage } from '../../../core/services/superad
         </div>
       }
     } @else {
-      <p class="mt-4 text-sm text-ink-muted">Loading…</p>
+      <p class="mt-4 text-body text-ink-muted">Loading…</p>
     }
   `,
 })

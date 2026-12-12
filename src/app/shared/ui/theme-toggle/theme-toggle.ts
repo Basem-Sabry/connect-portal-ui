@@ -19,7 +19,7 @@ import { ThemeChoice, ThemeService } from '../../../core/services/theme.service'
           role="radio"
           [attr.aria-checked]="theme.choice() === option.value"
           (click)="theme.set(option.value)"
-          class="flex-1 rounded-md px-2 py-1 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          class="flex-1 rounded-md px-2 py-1 text-meta font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           [class]="theme.choice() === option.value
             ? 'bg-panel-raised text-ink shadow-sm'
             : 'text-ink-muted hover:text-ink'"

@@ -1,26 +1,26 @@
 <div class="mx-auto max-w-3xl px-5 py-6 sm:px-8">
   <header class="mb-6">
-    <h2 class="font-display text-xl font-semibold text-ink">General</h2>
-    <p class="mt-1 text-sm text-ink-muted">How this account identifies itself across the Backend Service.</p>
+    <h2 class="font-display text-display font-semibold text-ink">General</h2>
+    <p class="mt-1 text-body text-ink-muted">How this account identifies itself across the Backend Service.</p>
   </header>
 
   @if (accountService.error(); as err) {
-    <p class="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">{{ err }}</p>
+    <p class="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-body text-danger-ink">{{ err }}</p>
   }
 
   <div class="rounded-xl border border-line bg-panel-raised p-5">
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-soft">Account name</span>
+        <span class="mb-1 block text-body font-medium text-ink-soft">Account name</span>
         <input type="text" [value]="name()" (input)="name.set($any($event.target).value)"
-               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
-        <span class="mt-1 block text-xs text-ink-muted">Shown in the sidebar and on outgoing email.</span>
+               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+        <span class="mt-1 block text-meta text-ink-muted">Shown in the sidebar and on outgoing email.</span>
       </label>
 
       <label class="block">
-        <span class="mb-1 block text-sm font-medium text-ink-soft">Language</span>
+        <span class="mb-1 block text-body font-medium text-ink-soft">Language</span>
         <select [value]="locale()" (change)="locale.set($any($event.target).value)"
-                class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           @for (option of LOCALES; track option.value) {
             <option [value]="option.value" [selected]="option.value === locale()">{{ option.label }}</option>
           }
@@ -28,31 +28,31 @@
       </label>
 
       <label class="block">
-        <span class="mb-1 block text-sm font-medium text-ink-soft">Support email</span>
+        <span class="mb-1 block text-body font-medium text-ink-soft">Support email</span>
         <input type="text" [value]="supportEmail()" (input)="supportEmail.set($any($event.target).value)"
-               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
       </label>
 
       <label class="block sm:col-span-2">
-        <span class="mb-1 block text-sm font-medium text-ink-soft">Inbox domain</span>
+        <span class="mb-1 block text-body font-medium text-ink-soft">Inbox domain</span>
         <input type="text" placeholder="support.example.com" [value]="domain()" (input)="domain.set($any($event.target).value)"
-               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
-        <span class="mt-1 block text-xs text-ink-muted">Used for email inboxes and help center portals. Leave blank if unused.</span>
+               class="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-body text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus" />
+        <span class="mt-1 block text-meta text-ink-muted">Used for email inboxes and help center portals. Leave blank if unused.</span>
       </label>
     </div>
 
     <div class="mt-5 flex items-center justify-end gap-3">
       @if (saved()) {
-        <span class="text-sm font-medium text-ok-ink">Saved</span>
+        <span class="text-body font-medium text-ok-ink">Saved</span>
       }
       @if (dirty()) {
         <button type="button" (click)="reset()"
-                class="rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink-soft transition hover:bg-panel">
+                class="rounded-lg border border-line px-4 py-2 text-body font-medium text-ink-soft transition hover:bg-panel">
           Discard
         </button>
       }
       <button type="button" (click)="save()" [disabled]="!dirty() || accountService.saving()"
-              class="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
+              class="rounded-lg bg-brand px-4 py-2 text-body font-medium text-white shadow-sm transition hover:bg-brand-hover disabled:opacity-40">
         {{ accountService.saving() ? 'Saving…' : 'Save changes' }}
       </button>
     </div>
@@ -60,8 +60,8 @@
 
   <!-- Facts about the deployment that are read-only here but worth knowing. -->
   <div class="mt-5 rounded-xl border border-line bg-panel-raised p-5">
-    <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">Deployment</h3>
-    <dl class="grid gap-3 text-sm sm:grid-cols-2">
+    <h3 class="mb-3 text-meta font-semibold uppercase tracking-wide text-ink-muted">Deployment</h3>
+    <dl class="grid gap-3 text-body sm:grid-cols-2">
       <div class="flex justify-between gap-3">
         <dt class="text-ink-muted">Account ID</dt>
         <dd class="font-medium text-ink">{{ accountId() }}</dd>
@@ -75,7 +75,7 @@
         <dd class="font-medium text-ink">{{ featureCount() }}</dd>
       </div>
     </dl>
-    <p class="mt-3 text-xs text-ink-muted">
+    <p class="mt-3 text-meta text-ink-muted">
       Timezone and feature flags are set on the Backend Service installation, not per account, so they
       are shown here rather than edited.
     </p>

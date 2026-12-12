@@ -20,9 +20,9 @@ import { Component, input, signal } from '@angular/core';
           </svg>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block text-xs text-ink-soft">This video cannot be played in the browser.</span>
+          <span class="block text-meta text-ink-soft">This video cannot be played in the browser.</span>
           <a [href]="src()" target="_blank" rel="noopener"
-             class="text-xs font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
+             class="text-meta font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
         </span>
       </div>
     } @else {

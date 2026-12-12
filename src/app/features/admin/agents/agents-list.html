@@ -1,66 +1,65 @@
 <div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
   <div class="mb-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="font-display text-2xl font-semibold text-ink">Agents</h1>
-      <p class="mt-1 text-sm text-ink-muted">Provision, review and deactivate the people who work your WhatsApp inboxes.</p>
+      <h1 class="font-display text-display-lg font-semibold text-ink">Agents</h1>
+      <p class="mt-1 text-body text-ink-muted">Provision, review and deactivate the people who work your WhatsApp inboxes.</p>
     </div>
     <button type="button" (click)="openCreate()"
-            class="w-full shrink-0 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-brand-hover sm:w-auto">
+            class="w-full shrink-0 rounded-lg bg-brand px-4 py-2.5 text-body font-medium text-white shadow-sm transition hover:bg-brand-hover sm:w-auto">
       + Add agent
     </button>
   </div>
 
-  <div class="overflow-x-auto rounded-xl border border-line bg-panel-raised">
-    <table class="w-full min-w-[720px] text-left text-sm">
-      <thead class="border-b border-line bg-panel/60 text-xs uppercase tracking-wide text-ink-muted">
+  <ui-table>
+      <thead>
         <tr>
-          <th class="px-5 py-3 font-medium">Agent</th>
-          <th class="px-5 py-3 font-medium">Role</th>
-          <th class="px-5 py-3 font-medium">Inboxes</th>
-          <th class="px-5 py-3 font-medium">Status</th>
-          <th class="px-5 py-3 font-medium">Created</th>
-          <th class="px-5 py-3"></th>
+          <th>Agent</th>
+          <th>Role</th>
+          <th>Inboxes</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th></th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-line">
+      <tbody>
         @for (agent of agents(); track agent.id) {
           <tr [class.opacity-60]="agent.status === 'inactive'">
-            <td class="px-5 py-3.5">
+            <td>
               <div class="flex items-center gap-3">
                 <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="34" [presence]="agent.presence" />
                 <div class="min-w-0">
                   <p class="truncate font-medium text-ink">{{ agent.name }}</p>
-                  <p class="truncate text-xs text-ink-muted">{{ agent.email }}</p>
+                  <p class="truncate text-meta text-ink-muted">{{ agent.email }}</p>
                 </div>
               </div>
             </td>
-            <td class="px-5 py-3.5 capitalize text-ink-soft">{{ agent.role.replace('inbox-', '') }}</td>
-            <td class="px-5 py-3.5 text-ink-soft">{{ inboxNames(agent) || '—' }}</td>
-            <td class="px-5 py-3.5">
+            <td class="capitalize">{{ agent.role.replace('inbox-', '') }}</td>
+            <td>{{ inboxNames(agent) || '—' }}</td>
+            <td>
               @switch (agent.status) {
                 @case ('active') {
-                  <span class="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-medium text-ok-ink ring-1 ring-inset ring-ok-line">Active</span>
+                  <ui-badge tone="ok">Active</ui-badge>
                 }
                 @case ('pending') {
-                  <span class="inline-flex items-center rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn-ink ring-1 ring-inset ring-warn-line">Provisioning…</span>
+                  <ui-badge tone="warn">Provisioning…</ui-badge>
                 }
                 @case ('inactive') {
-                  <span class="inline-flex items-center rounded-full bg-panel px-2.5 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-inset ring-line-strong">Deactivated</span>
+                  <ui-badge tone="neutral">Deactivated</ui-badge>
                 }
               }
             </td>
-            <td class="px-5 py-3.5 text-ink-muted">{{ fullDateTime(agent.createdAt) }}</td>
-            <td class="px-5 py-3.5 text-right">
+            <td class="text-ink-muted">{{ fullDateTime(agent.createdAt) }}</td>
+            <td class="num">
               <div class="flex justify-end gap-3">
-                <button type="button" (click)="openEdit(agent)" class="text-xs font-medium text-ink-muted hover:text-ink">Edit</button>
+                <button type="button" (click)="openEdit(agent)" class="text-meta font-medium text-ink-muted hover:text-ink">Edit</button>
                 @if (agent.status === 'inactive') {
                   <button type="button" (click)="reactivate(agent)" [disabled]="busyAgentId() === agent.id"
-                          class="text-xs font-medium text-brand-ink hover:text-brand-ink disabled:opacity-50">
+                          class="text-meta font-medium text-brand-ink hover:text-brand-ink disabled:opacity-50">
                     {{ busyAgentId() === agent.id ? 'Reactivating…' : 'Reactivate' }}
                   </button>
                 } @else {
                   <button type="button" (click)="deactivate(agent)" [disabled]="busyAgentId() === agent.id"
-                          class="text-xs font-medium text-danger-ink hover:text-danger-ink disabled:opacity-50">
+                          class="text-meta font-medium text-danger-ink hover:text-danger-ink disabled:opacity-50">
                     {{ busyAgentId() === agent.id ? 'Deactivating…' : 'Deactivate' }}
                   </button>
                 }
@@ -69,8 +68,7 @@
           </tr>
         }
       </tbody>
-    </table>
-  </div>
+  </ui-table>
 </div>
 
 @if (formOpen()) {

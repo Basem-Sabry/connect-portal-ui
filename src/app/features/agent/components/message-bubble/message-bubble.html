@@ -2,7 +2,7 @@
   <!-- System lines are not messages: centred, quiet, and never in a bubble that could be
        mistaken for something a person said. -->
   <div class="my-2.5 flex justify-center">
-    <span class="inline-flex items-center gap-1.5 rounded-full bg-panel px-3 py-1 text-xs text-ink-muted">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-panel px-3 py-1 text-meta text-ink-muted">
       <svg class="h-3.5 w-3.5 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <circle cx="12" cy="12" r="9" />
         <path stroke-linecap="round" d="M12 11v5M12 8h.01" />
@@ -13,28 +13,28 @@
 } @else {
   <div class="mb-3 flex items-end gap-2" [class.justify-end]="isMine()" [class.justify-start]="!isMine()">
     @if (!isMine() && !message().private) {
-      <span class="mb-5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-semibold text-white"
+      <span class="mb-5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-micro font-semibold text-white"
             [style.background-color]="contactColor()">{{ contactInitials() }}</span>
     }
 
     <div class="max-w-[72%] min-w-0">
       @if (message().private) {
         <div class="rounded-2xl border border-warn-line bg-warn-soft px-3.5 py-2.5">
-          <div class="mb-1 flex items-center gap-1.5 text-xs font-medium text-warn-ink">
+          <div class="mb-1 flex items-center gap-1.5 text-meta font-medium text-warn-ink">
             <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="5" y="11" width="14" height="9" rx="2" />
               <path stroke-linecap="round" d="M8.5 11V8a3.5 3.5 0 017 0v3" />
             </svg>
             Private note — not sent to the customer
           </div>
-          <p class="whitespace-pre-wrap text-sm text-ink">{{ message().content }}</p>
-          <p class="mt-1 text-right text-[11px] text-warn-ink/70">{{ metaLabel() }}</p>
+          <p dir="auto" class="whitespace-pre-wrap text-body text-ink">{{ message().content }}</p>
+          <p class="mt-1 text-right text-micro text-warn-ink/70">{{ metaLabel() }}</p>
         </div>
       } @else {
         <div class="rounded-2xl px-3.5 py-2.5" [class]="bubbleClass()">
 
           @if (isTemplate()) {
-            <p class="mb-1 text-[11px] font-medium uppercase tracking-wide text-info-ink">Template</p>
+            <p class="mb-1 text-micro font-medium uppercase tracking-wide text-info-ink">Template</p>
           }
 
           @if (message().attachment; as attachment) {
@@ -51,18 +51,18 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
                 </svg>
                 <span class="min-w-0 flex-1">
-                  <span class="block truncate text-sm font-medium">{{ attachment.filename }}</span>
-                  <span class="block text-xs text-ink-muted">{{ attachment.sizeLabel }}</span>
+                  <span dir="auto" class="block truncate text-left text-body font-medium">{{ attachment.filename }}</span>
+                  <span class="block text-meta text-ink-muted">{{ attachment.sizeLabel }}</span>
                 </span>
               </a>
             }
           }
 
           @if (message().content) {
-            <p class="whitespace-pre-wrap text-sm">{{ message().content }}</p>
+            <p dir="auto" class="whitespace-pre-wrap text-body">{{ message().content }}</p>
           }
 
-          <div class="mt-1 flex items-center gap-1 text-[11px] text-ink-muted" [class.justify-end]="isMine()">
+          <div class="mt-1 flex items-center gap-1 text-micro text-ink-muted" [class.justify-end]="isMine()">
             {{ metaLabel() }}
             @if (isMine()) {
               @switch (message().status) {
@@ -89,8 +89,8 @@
 
       @if (message().status === 'failed') {
         <div class="mt-1 flex items-center justify-end gap-2">
-          <p class="text-xs text-danger-ink">{{ message().failedReason }}</p>
-          <button type="button" (click)="onResend()" class="text-xs font-medium text-brand-ink hover:underline">Resend</button>
+          <p class="text-meta text-danger-ink">{{ message().failedReason }}</p>
+          <button type="button" (click)="onResend()" class="text-meta font-medium text-brand-ink hover:underline">Resend</button>
         </div>
       }
     </div>

@@ -14,7 +14,7 @@ import { SessionService } from '../../../core/services/session.service';
   selector: 'app-impersonation-banner',
   template: `
     @if (session.impersonating()) {
-      <div class="flex items-center gap-3 bg-warn-strong px-4 py-2 text-sm text-on-warn">
+      <div class="flex items-center gap-3 bg-warn-strong px-4 py-2 text-body text-on-warn">
         <span class="font-semibold">Viewing as {{ session.name() }}</span>
         <span class="text-on-warn/70">
           {{ session.email() }} — using the access of {{ session.impersonatedBy() }}
@@ -25,7 +25,7 @@ import { SessionService } from '../../../core/services/session.service';
         }
 
         <button type="button" (click)="stop()" [disabled]="busy()"
-                class="ml-auto shrink-0 rounded-lg bg-slab px-3 py-1 text-xs font-medium text-white hover:bg-slab-raised disabled:opacity-50">
+                class="ms-auto shrink-0 rounded-lg bg-slab px-3 py-1 text-meta font-medium text-white hover:bg-slab-raised disabled:opacity-50">
           {{ busy() ? 'Returning…' : 'Return to super admin' }}
         </button>
       </div>

@@ -4,6 +4,7 @@ import { AgentsService, ProvisioningStep } from '../../../core/services/agents.s
 import { InboxesService } from '../../../core/services/inboxes.service';
 import { ApiError } from '../../../core/http/api-error';
 import { Agent, AgentRole } from '../../../core/models/agent.model';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 const ROLE_OPTIONS: { value: AgentRole; label: string; description: string }[] = [
   { value: 'inbox-agent', label: 'Agent', description: 'Handles assigned conversations' },
@@ -16,7 +17,7 @@ const MIN_PASSWORD = 6;
 
 @Component({
   selector: 'app-agent-form-modal',
-  imports: [Modal],
+  imports: [Modal, Icon],
   templateUrl: './agent-form-modal.html',
 })
 export class AgentFormModal implements OnInit {

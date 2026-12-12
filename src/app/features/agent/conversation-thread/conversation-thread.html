@@ -6,7 +6,7 @@
         <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-panel-raised px-3 py-2.5 sm:px-5">
           <div class="flex min-w-0 items-center gap-2 sm:gap-3">
             <button type="button" (click)="backToList()"
-                    class="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-panel md:hidden"
+                    class="-ms-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted hover:bg-panel md:hidden"
                     title="Back to inbox" aria-label="Back to inbox">
               <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
@@ -15,10 +15,10 @@
             <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="38" />
             <div class="min-w-0">
               <div class="flex min-w-0 items-center gap-2">
-                <p class="truncate font-display font-semibold text-ink">{{ contact.name }}</p>
+                <p dir="auto" class="truncate text-left font-display font-semibold text-ink">{{ contact.name }}</p>
                 <ui-status-badge [status]="conversation.status" />
               </div>
-              <p class="flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
+              <p class="flex min-w-0 items-center gap-1.5 text-meta text-ink-muted">
                 <ui-channel-icon [channelType]="inbox()?.channelType" [size]="13" />
                 <span class="truncate">{{ inbox()?.name ?? 'Unknown channel' }} · {{ contact.phoneNumber ?? contact.identifier }}</span>
               </p>
@@ -29,7 +29,7 @@
             <!-- The reply window is the most consequential fact on this screen, so it reads as
                  a countdown rather than a state word. -->
             @if (windowOpen()) {
-              <span class="hidden items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-2.5 py-1 text-xs font-medium text-ok-ink lg:inline-flex">
+              <span class="hidden items-center gap-1.5 rounded-full border border-ok-line bg-ok-soft px-2.5 py-1 text-meta font-medium text-ok-ink lg:inline-flex">
                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
                   <path stroke-linecap="round" d="M12 7.5V12l3 1.8" />
@@ -37,7 +37,7 @@
                 {{ windowClosesLabel() }} to reply
               </span>
             } @else {
-              <span class="hidden items-center gap-1.5 rounded-full border border-warn-line bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn-ink lg:inline-flex">
+              <span class="hidden items-center gap-1.5 rounded-full border border-warn-line bg-warn-soft px-2.5 py-1 text-meta font-medium text-warn-ink lg:inline-flex">
                 <span class="h-1.5 w-1.5 rounded-full bg-warn"></span> Window closed
               </span>
             }
@@ -45,7 +45,7 @@
             <!-- Assign -->
             <div class="relative">
               <button type="button" (click)="assignMenuOpen.set(!assignMenuOpen())"
-                      class="flex items-center gap-1.5 rounded-lg border border-line px-1.5 py-1 text-xs font-medium text-ink-soft transition hover:bg-panel sm:px-2">
+                      class="flex items-center gap-1.5 rounded-lg border border-line px-1.5 py-1 text-meta font-medium text-ink-soft transition hover:bg-panel sm:px-2">
                 @if (assignee(); as a) {
                   <ui-avatar [initials]="a.initials" [color]="a.avatarColor" [size]="20" />
                   <span class="hidden sm:inline">{{ a.name }}</span>
@@ -64,17 +64,17 @@
               @if (assignMenuOpen()) {
                 <div class="fixed inset-0 z-40" (click)="assignMenuOpen.set(false)"></div>
                 <div class="absolute right-0 z-50 mt-1 w-60 rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
-                  <button type="button" (click)="takeIt()" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-medium text-brand-ink hover:bg-brand-soft">
+                  <button type="button" (click)="takeIt()" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body font-medium text-brand-ink hover:bg-brand-soft">
                     Take it
                   </button>
                   <div class="my-1 h-px bg-panel"></div>
                   @for (a of assignableAgents(); track a.id) {
-                    <button type="button" (click)="assignTo(a.id, a.name)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">
+                    <button type="button" (click)="assignTo(a.id, a.name)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">
                       <ui-avatar [initials]="a.initials" [color]="a.avatarColor" [size]="22" [presence]="a.presence" /> {{ a.name }}
                     </button>
                   }
                   <div class="my-1 h-px bg-panel"></div>
-                  <button type="button" (click)="assignTo(null, null)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-ink-muted hover:bg-panel">
+                  <button type="button" (click)="assignTo(null, null)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body text-ink-muted hover:bg-panel">
                     Unassign
                   </button>
                 </div>
@@ -86,7 +86,7 @@
             <div class="relative flex">
               @if (conversation.status === 'resolved') {
                 <button type="button" (click)="setStatus('open')"
-                        class="flex items-center gap-1.5 rounded-l-lg bg-slab px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-slab-raised">
+                        class="flex items-center gap-1.5 rounded-l-lg bg-slab px-2.5 py-1.5 text-meta font-medium text-white transition hover:bg-slab-raised">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1114 5.3M4 12V7m0 5h5" />
                   </svg>
@@ -94,7 +94,7 @@
                 </button>
               } @else {
                 <button type="button" (click)="setStatus('resolved')"
-                        class="flex items-center gap-1.5 rounded-l-lg bg-slab px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-slab-raised">
+                        class="flex items-center gap-1.5 rounded-l-lg bg-slab px-2.5 py-1.5 text-meta font-medium text-white transition hover:bg-slab-raised">
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
@@ -112,19 +112,19 @@
                 <div class="fixed inset-0 z-40" (click)="statusMenuOpen.set(false)"></div>
                 <div class="absolute right-0 top-full z-50 mt-1 w-56 rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
                   @if (conversation.status !== 'open') {
-                    <button type="button" (click)="setStatus('open')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">Reopen</button>
+                    <button type="button" (click)="setStatus('open')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">Reopen</button>
                   }
                   @if (conversation.status !== 'resolved') {
-                    <button type="button" (click)="setStatus('resolved')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">Resolve</button>
+                    <button type="button" (click)="setStatus('resolved')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">Resolve</button>
                   }
                   @if (conversation.status !== 'pending') {
-                    <button type="button" (click)="setStatus('pending')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">Mark pending</button>
+                    <button type="button" (click)="setStatus('pending')" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">Mark pending</button>
                   }
                   <div class="my-1 h-px bg-panel"></div>
-                  <p class="px-2.5 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-muted">Snooze</p>
-                  <button type="button" (click)="snoozeFor(1)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">1 hour</button>
-                  <button type="button" (click)="snoozeFor(24)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">Until tomorrow</button>
-                  <button type="button" (click)="snoozeFor(24 * 7)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-panel">Next week</button>
+                  <p class="px-2.5 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">Snooze</p>
+                  <button type="button" (click)="snoozeFor(1)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">1 hour</button>
+                  <button type="button" (click)="snoozeFor(24)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">Until tomorrow</button>
+                  <button type="button" (click)="snoozeFor(24 * 7)" class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body hover:bg-panel">Next week</button>
                 </div>
               }
             </div>
@@ -146,7 +146,7 @@
         <div class="min-h-0 flex-1 overflow-y-auto bg-canvas px-4 py-4 sm:px-8">
           @for (group of dayGroups(); track group.key) {
             <div class="my-3 flex justify-center">
-              <span class="text-xs font-medium text-ink-muted">{{ group.label }}</span>
+              <span class="text-meta font-medium text-ink-muted">{{ group.label }}</span>
             </div>
             @for (message of group.messages; track message.id) {
               <app-message-bubble [message]="message"
@@ -163,11 +163,11 @@
         <footer class="shrink-0 bg-canvas px-4 pb-4 sm:px-8">
           @if (composerMode() === 'reply' && !windowOpen()) {
             <div class="flex items-center justify-between gap-3 rounded-xl border border-warn-line bg-warn-soft px-4 py-3">
-              <p class="text-sm text-warn-ink">
+              <p class="text-body text-warn-ink">
                 The 24-hour window is closed. Send an approved template to reach {{ contact.name }} again.
               </p>
               <button type="button" (click)="templatePickerOpen.set(true)"
-                      class="shrink-0 rounded-lg bg-warn px-3.5 py-2 text-sm font-medium text-on-warn transition hover:bg-warn-hover">
+                      class="shrink-0 rounded-lg bg-warn px-3.5 py-2 text-body font-medium text-on-warn transition hover:bg-warn-hover">
                 Choose a template
               </button>
             </div>
@@ -177,12 +177,12 @@
               <!-- Mode -->
               <div class="flex items-center gap-1 px-3 pt-2.5">
                 <button type="button" (click)="composerMode.set('reply')"
-                        class="rounded-full px-3 py-1 text-xs font-medium transition"
+                        class="rounded-full px-3 py-1 text-meta font-medium transition"
                         [class]="composerMode() === 'reply' ? 'bg-brand text-white' : 'text-ink-muted hover:bg-panel'">
                   Reply
                 </button>
                 <button type="button" (click)="composerMode.set('note')"
-                        class="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition"
+                        class="flex items-center gap-1.5 rounded-full px-3 py-1 text-meta font-medium transition"
                         [class]="composerMode() === 'note' ? 'bg-warn text-on-warn' : 'text-ink-muted hover:bg-panel'">
                   <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="5" y="11" width="14" height="9" rx="2" />
@@ -193,25 +193,25 @@
               </div>
 
               @if (attachError(); as err) {
-                <p class="px-3 pt-2 text-xs font-medium text-danger-ink">{{ err }}</p>
+                <p class="px-3 pt-2 text-meta font-medium text-danger-ink">{{ err }}</p>
               }
 
               <!-- A rewrite replaced what the agent wrote, so say so and offer the way back. -->
               @if (draftBeforeRewrite() !== null) {
-                <div class="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-info-soft px-2.5 py-1.5 text-xs text-info-ink">
+                <div class="mx-3 mt-2 flex items-center gap-2 rounded-lg bg-info-soft px-2.5 py-1.5 text-meta text-info-ink">
                   <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.5l1.7 4.1 4.1 1.7-4.1 1.7L12 15l-1.7-4L6.2 9.3l4.1-1.7L12 3.5z" />
                   </svg>
                   <span class="flex-1">Rewritten by Captain — check it before sending.</span>
                   <button type="button" (click)="undoRewrite()" class="shrink-0 font-medium underline hover:no-underline">Undo</button>
-                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss">✕</button>
+                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
                 </div>
               }
 
               @if (aiError(); as err) {
-                <div class="mx-3 mt-2 flex items-start gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-xs text-warn-ink">
+                <div class="mx-3 mt-2 flex items-start gap-2 rounded-lg bg-warn-soft px-2.5 py-1.5 text-meta text-warn-ink">
                   <span class="flex-1">{{ err }}</span>
-                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss">✕</button>
+                  <button type="button" (click)="dismissRewriteNotice()" class="shrink-0 opacity-60 hover:opacity-100" aria-label="Dismiss"><ui-icon name="close" [size]="14" /></button>
                 </div>
               }
 
@@ -219,16 +219,16 @@
               @if (slashOpen()) {
                 <div class="relative">
                   <div class="absolute bottom-1 left-2 right-2 z-50 max-h-64 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
-                    <p class="px-2 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+                    <p class="px-2 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">
                       Saved replies · ↑↓ to choose, Enter to insert
                     </p>
                     @for (response of slashMatches(); track response.id; let i = $index) {
                       <button type="button" (click)="applySlash(i)" (mouseenter)="slashIndex.set(i)"
                               class="block w-full rounded-lg px-2.5 py-2 text-left transition"
                               [class]="slashIndex() === i ? 'bg-brand-soft' : 'hover:bg-panel'">
-                        <span class="block font-mono text-[11px] font-medium"
+                        <span class="block font-mono text-micro font-medium"
                               [class]="slashIndex() === i ? 'text-brand-ink' : 'text-ink-muted'">/{{ response.shortCode }}</span>
-                        <span class="mt-0.5 block truncate text-sm text-ink">{{ response.content }}</span>
+                        <span class="mt-0.5 block truncate text-body text-ink">{{ response.content }}</span>
                       </button>
                     }
                   </div>
@@ -238,7 +238,7 @@
               <textarea rows="2" #composerBox [value]="draft()" (input)="onDraftInput($any($event.target).value)"
                         (keydown)="onComposerKeydown($event)"
                         [placeholder]="composerPlaceholder()"
-                        class="max-h-40 w-full resize-none bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none"></textarea>
+                        class="max-h-40 w-full resize-none bg-transparent px-3.5 py-2.5 text-body text-ink placeholder:text-ink-muted focus-visible:outline-none"></textarea>
 
               <!-- Toolbar -->
               <div class="flex items-center gap-1 border-t border-line px-2.5 py-2">
@@ -256,7 +256,7 @@
                     <div class="absolute bottom-full left-0 z-50 mb-2 grid w-48 grid-cols-6 gap-0.5 rounded-xl border border-line bg-panel-raised p-2 shadow-xl">
                       @for (emoji of QUICK_EMOJI; track emoji) {
                         <button type="button" (click)="insert(emoji)"
-                                class="flex h-7 w-7 items-center justify-center rounded-md text-base transition hover:bg-panel">{{ emoji }}</button>
+                                class="flex h-7 w-7 items-center justify-center rounded-md text-display transition hover:bg-panel">{{ emoji }}</button>
                       }
                     </div>
                   }
@@ -286,18 +286,18 @@
                       @for (response of cannedResponses.responses(); track response.id) {
                         <button type="button" (click)="insert(response.content)"
                                 class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
-                          <span class="block font-mono text-[11px] font-medium text-ink-muted">/{{ response.shortCode }}</span>
-                          <span class="mt-0.5 block truncate text-sm text-ink">{{ response.content }}</span>
+                          <span class="block font-mono text-micro font-medium text-ink-muted">/{{ response.shortCode }}</span>
+                          <span class="mt-0.5 block truncate text-body text-ink">{{ response.content }}</span>
                         </button>
                       } @empty {
-                        <p class="px-2.5 py-2 text-sm text-ink-muted">No saved replies yet.</p>
+                        <p class="px-2.5 py-2 text-body text-ink-muted">No saved replies yet.</p>
                       }
                     </div>
                   }
                 </div>
 
                 <button type="button" (click)="templatePickerOpen.set(true)"
-                        class="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-ink-muted transition hover:bg-panel hover:text-ink">
+                        class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium text-ink-muted transition hover:bg-panel hover:text-ink">
                   <svg class="h-[15px] w-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
                     <rect x="4" y="4" width="16" height="16" rx="2.5" />
                     <path stroke-linecap="round" d="M4 9h16M9 9v11" />
@@ -310,7 +310,7 @@
                   <button type="button" (click)="improveMenuOpen.set(!improveMenuOpen())"
                           [disabled]="!draft().trim() || ai.running()"
                           [title]="draft().trim() ? 'Rewrite this draft' : 'Write something first'"
-                          class="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
+                          class="flex h-7 items-center gap-1.5 rounded-md px-2 text-meta font-medium transition disabled:cursor-not-allowed disabled:opacity-40"
                           [class]="improveMenuOpen() ? 'bg-info-soft text-info-ink' : 'text-ink-muted hover:bg-panel hover:text-ink'">
                     @if (ai.running()) {
                       <svg class="h-[15px] w-[15px] animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -332,17 +332,17 @@
                       @for (action of REWRITE_ACTIONS; track action.operation) {
                         <button type="button" (click)="rewriteDraft(action.operation)"
                                 class="block w-full rounded-lg px-2.5 py-2 text-left transition hover:bg-panel">
-                          <span class="block text-sm font-medium text-ink">{{ action.label }}</span>
+                          <span class="block text-body font-medium text-ink">{{ action.label }}</span>
                           @if (action.hint) {
-                            <span class="block text-[11px] text-ink-muted">{{ action.hint }}</span>
+                            <span class="block text-micro text-ink-muted">{{ action.hint }}</span>
                           }
                         </button>
                       }
                       <div class="my-1 h-px bg-panel"></div>
-                      <p class="px-2.5 pb-1 pt-0.5 text-[11px] font-medium uppercase tracking-wide text-ink-muted">Change tone</p>
+                      <p class="px-2.5 pb-1 pt-0.5 text-micro font-medium uppercase tracking-wide text-ink-muted">Change tone</p>
                       @for (action of TONE_ACTIONS; track action.operation) {
                         <button type="button" (click)="rewriteDraft(action.operation)"
-                                class="block w-full rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-soft transition hover:bg-panel">
+                                class="block w-full rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
                           {{ action.label }}
                         </button>
                       }
@@ -350,13 +350,13 @@
                   }
                 </div> -->
 
-                <span class="ml-auto hidden text-[11px] text-ink-muted lg:inline">
+                <span class="ms-auto hidden text-micro text-ink-muted lg:inline">
                   @if (cannedResponses.responses().length) { <span class="font-mono">/</span> for saved replies · }
                   Enter to send · Shift + Enter for new line
                 </span>
 
                 <button type="button" (click)="send()" [disabled]="!draft().trim()"
-                        class="ml-2 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+                        class="ms-2 flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3.5 text-body font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40"
                         [class]="composerMode() === 'note' ? 'bg-warn hover:bg-warn-hover' : 'bg-brand hover:bg-brand-hover'">
                   Send
                   <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
@@ -377,31 +377,31 @@
 
         <aside class="fixed inset-y-0 right-0 z-50 w-[85vw] max-w-80 shrink-0 overflow-y-auto border-l border-line bg-panel-raised px-4 py-4 shadow-2xl md:static md:z-auto md:w-80 md:max-w-none md:shadow-none">
           <div class="mb-2 flex items-center justify-between gap-2">
-            <h2 class="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Details</h2>
+            <h2 class="text-micro font-semibold uppercase tracking-wide text-ink-muted">Details</h2>
             <button type="button" (click)="infoPanelOpen.set(false)"
                     class="flex h-7 w-7 items-center justify-center rounded-full text-ink-muted hover:bg-panel"
                     aria-label="Close conversation details">
-              ✕
+              <ui-icon name="close" [size]="16" />
             </button>
           </div>
 
         <!-- Who -->
         <div class="flex flex-col items-center text-center">
           <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="56" />
-          <p class="mt-2 font-display font-semibold text-ink">{{ contact.name }}</p>
-          <p class="text-xs text-ink-muted">{{ contact.phoneNumber ?? contact.identifier }}</p>
+          <p dir="auto" class="mt-2 text-left font-display font-semibold text-ink">{{ contact.name }}</p>
+          <p class="text-meta text-ink-muted">{{ contact.phoneNumber ?? contact.identifier }}</p>
           <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             <ui-status-badge [status]="conversation.status" />
             @if (contact.blocked) {
-              <span class="rounded-full bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger-ink">Blocked</span>
+              <span class="rounded-full bg-danger-soft px-2 py-0.5 text-micro font-medium text-danger-ink">Blocked</span>
             }
           </div>
         </div>
 
         <!-- Conversation -->
         <section class="mt-5">
-          <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Conversation</h3>
-          <dl class="space-y-2 text-sm">
+          <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Conversation</h3>
+          <dl class="space-y-2 text-body">
             @for (row of conversationRows(); track row.label) {
               <div class="flex justify-between gap-3">
                 <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -412,10 +412,10 @@
 
           @if (conversation.labels.length) {
             <div class="mt-3">
-              <p class="mb-1.5 text-xs text-ink-muted">Labels</p>
+              <p class="mb-1.5 text-meta text-ink-muted">Labels</p>
               <div class="flex flex-wrap gap-1">
                 @for (label of conversation.labels; track label) {
-                  <span class="rounded-full bg-panel px-2 py-0.5 text-[11px] text-ink-soft">{{ label }}</span>
+                  <span class="rounded-full bg-panel px-2 py-0.5 text-micro text-ink-soft">{{ label }}</span>
                 }
               </div>
             </div>
@@ -425,8 +425,8 @@
         <!-- Contact -->
         @if (contactRows().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Contact</h3>
-            <dl class="space-y-2 text-sm">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Contact</h3>
+            <dl class="space-y-2 text-body">
               @for (row of contactRows(); track row.label) {
                 <div class="flex justify-between gap-3">
                   <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -439,8 +439,8 @@
 
         @if (socialRows().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Social profiles</h3>
-            <dl class="space-y-2 text-sm">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Social profiles</h3>
+            <dl class="space-y-2 text-body">
               @for (row of socialRows(); track row.label) {
                 <div class="flex justify-between gap-3">
                   <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -454,8 +454,8 @@
         <!-- Only a web-widget conversation ever carries these. -->
         @if (browserRows().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Session</h3>
-            <dl class="space-y-2 text-sm">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Session</h3>
+            <dl class="space-y-2 text-body">
               @for (row of browserRows(); track row.label) {
                 <div class="flex justify-between gap-3">
                   <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -468,8 +468,8 @@
 
         @if (conversationAttributeRows().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Conversation attributes</h3>
-            <dl class="space-y-2 text-sm">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Conversation attributes</h3>
+            <dl class="space-y-2 text-body">
               @for (row of conversationAttributeRows(); track row.label) {
                 <div class="flex justify-between gap-3">
                   <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -482,8 +482,8 @@
 
         @if (contactAttributeRows().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Contact attributes</h3>
-            <dl class="space-y-2 text-sm">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">Contact attributes</h3>
+            <dl class="space-y-2 text-body">
               @for (row of contactAttributeRows(); track row.label) {
                 <div class="flex justify-between gap-3">
                   <dt class="shrink-0 text-ink-muted">{{ row.label }}</dt>
@@ -497,7 +497,7 @@
         <!-- Previous conversations: the fastest way to see whether this is a repeat problem. -->
         @if (previousConversations().length) {
           <section class="mt-5 border-t border-line pt-4">
-            <h3 class="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+            <h3 class="mb-2 text-micro font-semibold uppercase tracking-wide text-ink-muted">
               Previous conversations
             </h3>
             <ul class="space-y-1">
@@ -506,10 +506,10 @@
                   <button type="button" (click)="openConversation(previous.id)"
                           class="w-full rounded-lg px-2 py-1.5 text-left transition hover:bg-panel">
                     <span class="flex items-center justify-between gap-2">
-                      <span class="truncate text-xs font-medium text-ink">#{{ previous.id }}</span>
+                      <span class="truncate text-meta font-medium text-ink">#{{ previous.id }}</span>
                       <ui-status-badge [status]="previous.status" />
                     </span>
-                    <span class="mt-0.5 block truncate text-xs text-ink-muted">
+                    <span class="mt-0.5 block truncate text-meta text-ink-muted">
                       {{ previous.lastMessagePreview || 'No messages' }}
                     </span>
                   </button>
@@ -520,8 +520,8 @@
         }
 
         <div class="mt-5 rounded-xl border border-line p-3">
-          <p class="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-muted">Channel identifier</p>
-          <p class="break-all font-mono text-xs text-ink-soft">{{ contact.identifier }}</p>
+          <p class="mb-1.5 text-micro font-medium uppercase tracking-wide text-ink-muted">Channel identifier</p>
+          <p class="break-all font-mono text-meta text-ink-soft">{{ contact.identifier }}</p>
         </div>
         </aside>
       }
@@ -530,11 +530,11 @@
   } @else {
     <!-- A conversation can reference a contact the store has not fetched yet; say so rather
          than dereferencing undefined, which blanks the whole thread. -->
-    <div class="flex h-full items-center justify-center text-sm text-ink-muted">Loading contact…</div>
+    <div class="flex h-full items-center justify-center text-body text-ink-muted">Loading contact…</div>
   }
   @if (templatePickerOpen()) {
     <app-template-picker (dismiss)="templatePickerOpen.set(false)" (send)="onTemplateSend($event)" />
   }
 } @else {
-  <div class="flex h-full items-center justify-center text-sm text-ink-muted">Conversation not found.</div>
+  <div class="flex h-full items-center justify-center text-body text-ink-muted">Conversation not found.</div>
 }

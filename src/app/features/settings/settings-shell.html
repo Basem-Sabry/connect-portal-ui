@@ -8,8 +8,8 @@
        [class.-translate-x-full]="!menuOpen()"
        aria-label="Settings sections">
     <div class="shrink-0 border-b border-line px-5 py-4">
-      <h1 class="font-display text-lg font-semibold text-ink">Settings</h1>
-      <p class="mt-0.5 truncate text-xs text-ink-muted">{{ accountName() }}</p>
+      <h1 class="font-display text-display font-semibold text-ink">Settings</h1>
+      <p class="mt-0.5 truncate text-meta text-ink-muted">{{ accountName() }}</p>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto p-2">
@@ -19,8 +19,8 @@
            class="mb-0.5 flex items-start gap-3 rounded-lg px-3 py-2.5 text-ink-soft transition hover:bg-panel">
           <ng-container [ngTemplateOutlet]="icon" [ngTemplateOutletContext]="{ $implicit: section.icon }" />
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-medium">{{ section.label }}</span>
-            <span class="block truncate text-xs text-ink-muted">{{ section.description }}</span>
+            <span class="block truncate text-body font-medium">{{ section.label }}</span>
+            <span class="block truncate text-meta text-ink-muted">{{ section.description }}</span>
           </span>
         </a>
       }
@@ -31,7 +31,7 @@
   <div class="flex min-w-0 flex-1 flex-col">
     <div class="shrink-0 border-b border-line bg-panel-raised px-4 py-2.5 md:hidden">
       <button type="button" (click)="menuOpen.set(true)"
-              class="flex items-center gap-2 text-sm font-medium text-ink-soft">
+              class="flex items-center gap-2 text-body font-medium text-ink-soft">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
         </svg>

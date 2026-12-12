@@ -70,3 +70,58 @@ It exists because Tailwind skips an unknown utility in silence. Before Phase 1 t
 They emitted no CSS, so each one inherited whatever colour was above it. In the admin console's
 sidebar that meant `#19191c` nav labels on a `#19191c` background: a measured contrast of
 **1.00:1**, readable only on hover. Nothing failed and nothing warned.
+
+---
+
+# Design system — type
+
+Six steps, declared in [`src/styles.css`](src/styles.css). The scale is closed: `--text-*: initial`
+drops Tailwind's own, so `text-sm` resolves to nothing.
+
+| Step | Size / line-height | For |
+|---|---|---|
+| `display-lg` | 25 / 30, −0.01em | Page title, one `h1` per screen |
+| `display` | 18 / 24, −0.005em | Section title, panel and modal title |
+| `title` | 15 / 20 | Card title, group heading |
+| `body` | 14 / 20 | The default |
+| `meta` | 12.5 / 17 | Labels, timestamps, secondary text |
+| `micro` | 11 / 14 | Chips, badges, uppercase group labels |
+
+There is no `body-strong` token. Tailwind's `--text-*` namespace carries size and line-height,
+not weight, so a size token differing from `body` only in weight would be a trap. Write
+`text-body font-semibold`.
+
+This replaced four sizes doing one job. A page title was 24px in the admin console, 20px in
+super admin, 20px on contacts and 18px in the settings shell; the admin settings page set no
+size at all on its six section headings, so they rendered at the browser default and read as
+body text. A small uppercase group label was 12px in the contacts panel and 11px in the
+conversation panel beside it.
+
+# Shared primitives
+
+- **`ui-badge`** — the five tones (`neutral`, `info`, `ok`, `warn`, `danger`) in one place. They
+  previously existed twice, as `STYLES` in the status badge and `priorityClass()` in the agent
+  shell. `emphasis="strong"` is the same pill at a heavier weight and in caps, for a rank rather
+  than a state. `ui-status-badge` and `ui-priority-badge` wrap it.
+- **`ui-table`** — the card shell and cell rhythm. Styles are unencapsulated and namespaced
+  under `.ui-table`, because a table skin has to reach `<th>` and `<td>` the consumer writes and
+  projected content keeps the parent's encapsulation attribute. Put `class="num"` on a cell
+  holding a figure: right-aligned, tabular numerals.
+- **`ui-icon`** — a small authored set on one 24-unit grid at one stroke weight, replacing emoji
+  that were standing in for icons. An emoji is a font glyph: it ignores the stroke weight around
+  it, cannot take `currentColor`, and renders as a different drawing on every platform. Emoji
+  that are emoji — the composer's reaction picker — stay.
+
+# Bidirectional text
+
+The chrome is left-to-right. Only strings a customer wrote decide their own direction, with
+`dir="auto"`, and the rule splits on container:
+
+- **Inside a message bubble**, `dir="auto"` alone. An Arabic message sits against its own right
+  edge, which is what an Arabic reader expects and what WhatsApp itself does.
+- **In a list row, a table cell or a header**, `dir="auto"` plus `text-left`. Ordering still
+  flips, so mixed Arabic, Latin and Arabic-Indic numerals read correctly, but the name does not
+  leave the column's left edge while the email beneath it stays.
+
+Spacing is logical (`ms-`, `me-`, `ps-`, `pe-`) rather than physical, so a gutter follows the
+text when a block resolves right-to-left.

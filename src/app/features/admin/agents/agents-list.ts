@@ -5,10 +5,12 @@ import { Avatar } from '../../../shared/ui/avatar/avatar';
 import { AgentFormModal } from './agent-form-modal';
 import { Agent } from '../../../core/models/agent.model';
 import { fullDateTime } from '../../../core/util/time.util';
+import { Table } from '../../../shared/ui/table/table';
+import { Badge } from '../../../shared/ui/badge/badge';
 
 @Component({
   selector: 'app-agents-list',
-  imports: [Avatar, AgentFormModal],
+  imports: [Avatar, AgentFormModal, Table, Badge],
   templateUrl: './agents-list.html',
 })
 export class AgentsList {

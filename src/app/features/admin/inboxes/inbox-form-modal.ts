@@ -2,10 +2,11 @@ import { Component, computed, inject, output, signal } from '@angular/core';
 import { Modal } from '../../../shared/ui/modal/modal';
 import { InboxesService } from '../../../core/services/inboxes.service';
 import { ApiError } from '../../../core/http/api-error';
+import { Icon } from '../../../shared/ui/icon/icon';
 
 @Component({
   selector: 'app-inbox-form-modal',
-  imports: [Modal],
+  imports: [Modal, Icon],
   templateUrl: './inbox-form-modal.html',
 })
 export class InboxFormModal {

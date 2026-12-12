@@ -8,7 +8,7 @@ import { Component, HostListener, input, output } from '@angular/core';
       <div class="relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-2xl bg-panel-raised shadow-2xl"
            [style.max-width.px]="width()" role="dialog" aria-modal="true">
         <div class="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 class="font-display text-lg font-semibold text-ink">{{ title() }}</h2>
+          <h2 class="font-display text-display font-semibold text-ink">{{ title() }}</h2>
           <button type="button" (click)="dismiss.emit()"
                   class="rounded-full p-1.5 text-ink-muted hover:bg-panel hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label="Close">

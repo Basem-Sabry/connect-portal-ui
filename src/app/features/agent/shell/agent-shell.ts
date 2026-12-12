@@ -17,10 +17,11 @@ import { Modal } from '../../../shared/ui/modal/modal';
 import { Conversation } from '../../../core/models/conversation.model';
 import { InboxNavBloc } from '../sidebar/inbox-nav.bloc';
 import { relativeTime } from '../../../core/util/time.util';
+import { PriorityBadge } from '../../../shared/ui/priority-badge/priority-badge';
 
 @Component({
   selector: 'app-agent-shell',
-  imports: [RouterOutlet, Avatar, StatusBadge, EmptyState, AgentSidebar, ChannelIcon, ConversationContextMenu, Modal],
+  imports: [RouterOutlet, Avatar, StatusBadge, EmptyState, AgentSidebar, ChannelIcon, ConversationContextMenu, Modal, PriorityBadge],
   templateUrl: './agent-shell.html',
 })
 export class AgentShell {
@@ -45,16 +46,6 @@ export class AgentShell {
   protected readonly contextMenu = signal<{ conversation: Conversation; x: number; y: number } | null>(null);
   protected readonly confirmingDelete = signal<Conversation | null>(null);
   protected readonly deleting = signal(false);
-
-  /** Priority chip colours, loudest at the top so urgency reads at a glance. */
-  priorityClass(priority: string): string {
-    switch (priority) {
-      case 'urgent': return 'bg-danger-soft text-danger-ink ring-1 ring-inset ring-danger-line';
-      case 'high': return 'bg-warn-soft text-warn-ink ring-1 ring-inset ring-warn-line';
-      case 'medium': return 'bg-info-soft text-info-ink ring-1 ring-inset ring-info-line';
-      default: return 'bg-panel text-ink-soft ring-1 ring-inset ring-line-strong';
-    }
-  }
 
   openContextMenu(event: MouseEvent, conversation: Conversation): void {
     event.preventDefault();

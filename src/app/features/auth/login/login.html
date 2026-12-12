@@ -3,38 +3,38 @@
     <div class="mb-8 text-center">
       <img src="/brand/logo-white-full.png" alt="etisalat business" class="mx-auto mb-5 h-20 w-auto object-contain" />
       <div class="mx-auto h-px w-10 bg-white/15"></div>
-      <h1 class="mt-5 font-display text-2xl font-semibold text-white">WhatsApp Agent Inbox</h1>
-      <p class="mt-1 text-sm text-on-slab-muted">Sign in to continue</p>
+      <h1 class="mt-5 font-display text-display-lg font-semibold text-white">WhatsApp Agent Inbox</h1>
+      <p class="mt-1 text-body text-on-slab-muted">Sign in to continue</p>
     </div>
 
     <div class="rounded-2xl bg-panel-raised p-6 shadow-xl">
       <form (submit)="submit($event)">
-        <label class="mb-1.5 block text-sm font-medium text-ink" for="email">Email</label>
+        <label class="mb-1.5 block text-body font-medium text-ink" for="email">Email</label>
         <input
           id="email"
           type="email"
           autocomplete="username"
           required
           [disabled]="signingIn()"
-          class="mb-4 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-brand-line focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
+          class="mb-4 w-full rounded-xl border border-line px-3.5 py-2.5 text-body text-ink outline-none transition focus:border-brand-line focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
           [value]="email()"
           (input)="email.set($any($event.target).value)"
         />
 
-        <label class="mb-1.5 block text-sm font-medium text-ink" for="password">Password</label>
+        <label class="mb-1.5 block text-body font-medium text-ink" for="password">Password</label>
         <input
           id="password"
           type="password"
           autocomplete="current-password"
           required
           [disabled]="signingIn()"
-          class="mb-4 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-brand-line focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
+          class="mb-4 w-full rounded-xl border border-line px-3.5 py-2.5 text-body text-ink outline-none transition focus:border-brand-line focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-60"
           [value]="password()"
           (input)="password.set($any($event.target).value)"
         />
 
         @if (error(); as message) {
-          <p class="mb-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger-ink ring-1 ring-danger-line" role="alert">
+          <p class="mb-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-body text-danger-ink ring-1 ring-danger-line" role="alert">
             {{ message }}
           </p>
         }
@@ -42,7 +42,7 @@
         <button
           type="submit"
           [disabled]="signingIn() || !email().trim() || !password()"
-          class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-body font-semibold text-white transition hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60"
         >
           @if (signingIn()) {
             <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -55,12 +55,12 @@
       </form>
 
       <!-- The agent/admin split now follows the real Chatwoot role, so there is nothing to pick. -->
-      <p class="mt-5 text-xs leading-relaxed text-ink-muted">
+      <p class="mt-5 text-meta leading-relaxed text-ink-muted">
         You are signed in against the Backend Service through the gateway. Administrators land on the admin
         console, everyone else on the agent inbox.
       </p>
     </div>
 
-    <p class="mt-6 text-center text-xs text-on-slab-muted">Connected to the Backend Service via the gateway.</p>
+    <p class="mt-6 text-center text-meta text-on-slab-muted">Connected to the Backend Service via the gateway.</p>
   </div>
 </div>

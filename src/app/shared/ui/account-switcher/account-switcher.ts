@@ -16,10 +16,10 @@ import { landingPathFor } from '../../../core/navigation/landing-path';
   selector: 'ui-account-switcher',
   template: `
     @if (show()) {
-      <p class="px-2 pb-1 pt-0.5 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Accounts</p>
+      <p class="px-2 pb-1 pt-0.5 text-micro font-semibold uppercase tracking-wide text-ink-muted">Accounts</p>
       @for (acct of accounts(); track acct.id) {
         <button type="button" (click)="switchAccount(acct.id)" [disabled]="switchingTo() !== null"
-                class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-panel disabled:cursor-wait disabled:opacity-60">
+                class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-body hover:bg-panel disabled:cursor-wait disabled:opacity-60">
           <span class="flex h-4 w-4 shrink-0 items-center justify-center">
             @if (acct.id === currentAccountId()) {
               <svg class="h-4 w-4 text-brand-ink" viewBox="0 0 20 20" fill="currentColor">
@@ -30,7 +30,7 @@ import { landingPathFor } from '../../../core/navigation/landing-path';
             }
           </span>
           <span class="min-w-0 flex-1 truncate" [class.font-semibold]="acct.id === currentAccountId()">{{ acct.name }}</span>
-          <span class="shrink-0 text-xs capitalize text-ink-muted">{{ acct.role }}</span>
+          <span class="shrink-0 text-meta capitalize text-ink-muted">{{ acct.role }}</span>
         </button>
       }
       <div class="my-1 h-px bg-panel"></div>

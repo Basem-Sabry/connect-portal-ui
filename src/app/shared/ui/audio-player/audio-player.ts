@@ -36,9 +36,9 @@ const SPEEDS = [1, 1.5, 2];
 
       <div class="min-w-0 flex-1">
         @if (failed()) {
-          <p class="text-xs text-danger-ink">This audio cannot be played in the browser.</p>
+          <p class="text-meta text-danger-ink">This audio cannot be played in the browser.</p>
           <a [href]="src()" target="_blank" rel="noopener"
-             class="text-xs font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
+             class="text-meta font-medium text-brand-ink hover:text-brand-ink">Open the file</a>
         } @else {
           <!-- Range input rather than a styled div: it is keyboard-operable and announced as a
                slider for free, which a div with a drag handler is not. -->
@@ -49,11 +49,11 @@ const SPEEDS = [1, 1.5, 2];
                  [style.background]="trackGradient()"
                  aria-label="Seek" />
           <div class="mt-1 flex items-center justify-between gap-2">
-            <span class="font-mono text-[11px] tabular-nums text-ink-muted">
+            <span class="font-mono text-micro tabular-nums text-ink-muted">
               {{ clock(position()) }} / {{ duration() ? clock(duration()) : '--:--' }}
             </span>
             <button type="button" (click)="cycleSpeed()"
-                    class="rounded px-1.5 text-[11px] font-medium text-ink-muted transition hover:bg-panel hover:text-ink"
+                    class="rounded px-1.5 text-micro font-medium text-ink-muted transition hover:bg-panel hover:text-ink"
                     aria-label="Playback speed">
               {{ speed() }}&times;
             </button>

@@ -14,7 +14,7 @@
   ]; track entry.key) {
     <div class="relative" (mouseenter)="open.set($any(entry.key))">
       <button type="button"
-              class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition"
+              class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body transition"
               [class]="open() === entry.key ? 'bg-panel text-ink' : 'text-ink-soft hover:bg-panel'">
         @switch (entry.key) {
           @case ('label') {
@@ -41,7 +41,7 @@
         }
         <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
         @if (entry.value) {
-          <span class="max-w-20 shrink-0 truncate text-[11px] text-ink-muted">{{ entry.value }}</span>
+          <span class="max-w-20 shrink-0 truncate text-micro text-ink-muted">{{ entry.value }}</span>
         }
         <svg class="h-3.5 w-3.5 shrink-0 text-ink-muted" viewBox="0 0 20 20" fill="currentColor">
           <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L10.832 10 7.23 6.29a.75.75 0 111.04-1.08l4.25 4.25a.75.75 0 010 1.08l-4.25 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
@@ -50,13 +50,13 @@
 
       @if (open() === entry.key) {
         <!-- Sits beside the parent row, with its own scroll so a long list cannot stretch the menu. -->
-        <div class="absolute left-full top-0 z-[62] ml-1 max-h-72 w-60 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
+        <div class="absolute left-full top-0 z-[62] ms-1 max-h-72 w-60 overflow-y-auto rounded-xl border border-line bg-panel-raised p-1.5 shadow-xl">
 
           @switch (entry.key) {
             @case ('label') {
               @for (label of labelsService.labels(); track label.id) {
                 <button type="button" (click)="toggleLabel(label.title)"
-                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-soft transition hover:bg-panel">
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
                   <span class="h-2.5 w-2.5 shrink-0 rounded-full" [style.background-color]="label.color"></span>
                   <span class="min-w-0 flex-1 truncate">{{ label.title }}</span>
                   @if (hasLabel(label.title)) {
@@ -66,19 +66,19 @@
                   }
                 </button>
               } @empty {
-                <p class="px-2.5 py-2 text-xs text-ink-muted">No labels yet. Create them in Settings → Labels.</p>
+                <p class="px-2.5 py-2 text-meta text-ink-muted">No labels yet. Create them in Settings → Labels.</p>
               }
             }
 
             @case ('agent') {
               <button type="button" (click)="assignAgent(null, null)"
-                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-muted transition hover:bg-panel">
+                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-muted transition hover:bg-panel">
                 Unassign
               </button>
               <div class="my-1 h-px bg-panel"></div>
               @for (agent of activeAgents(); track agent.id) {
                 <button type="button" (click)="assignAgent(agent.id, agent.name)"
-                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-soft transition hover:bg-panel">
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
                   <ui-avatar [initials]="agent.initials" [color]="agent.avatarColor" [size]="20" />
                   <span class="min-w-0 flex-1 truncate">{{ agent.name }}</span>
                   @if (conversation().assigneeId === agent.id) {
@@ -88,19 +88,19 @@
                   }
                 </button>
               } @empty {
-                <p class="px-2.5 py-2 text-xs text-ink-muted">No active agents.</p>
+                <p class="px-2.5 py-2 text-meta text-ink-muted">No active agents.</p>
               }
             }
 
             @case ('team') {
               <button type="button" (click)="assignTeam(null)"
-                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-muted transition hover:bg-panel">
+                      class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-muted transition hover:bg-panel">
                 No team
               </button>
               <div class="my-1 h-px bg-panel"></div>
               @for (team of teamsService.teams(); track team.id) {
                 <button type="button" (click)="assignTeam(team.id)"
-                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-soft transition hover:bg-panel">
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
                   <span class="min-w-0 flex-1 truncate">{{ team.name }}</span>
                   @if (conversation().teamId === team.id) {
                     <svg class="h-3.5 w-3.5 shrink-0 text-brand-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -109,14 +109,14 @@
                   }
                 </button>
               } @empty {
-                <p class="px-2.5 py-2 text-xs text-ink-muted">No teams yet. Create them in Settings → Teams.</p>
+                <p class="px-2.5 py-2 text-meta text-ink-muted">No teams yet. Create them in Settings → Teams.</p>
               }
             }
 
             @default {
               @for (option of PRIORITIES; track option.label) {
                 <button type="button" (click)="setPriority(option.value)"
-                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-soft transition hover:bg-panel">
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-body text-ink-soft transition hover:bg-panel">
                   <span class="h-2.5 w-2.5 shrink-0 rounded-full" [class]="option.dot"></span>
                   <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
                   @if (conversation().priority === option.value) {
@@ -137,7 +137,7 @@
 
   <!-- No submenu: deleting is one decision, and it gets a confirmation of its own. -->
   <button type="button" (click)="askDelete()" (mouseenter)="open.set(null)"
-          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-danger-ink transition hover:bg-danger-soft">
+          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-body text-danger-ink transition hover:bg-danger-soft">
     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2" />
     </svg>
