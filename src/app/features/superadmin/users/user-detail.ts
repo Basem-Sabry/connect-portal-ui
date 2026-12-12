@@ -5,6 +5,7 @@ import { ApiError } from '../../../core/http/api-error';
 import { landingPathFor } from '../../../core/navigation/landing-path';
 import { SuperAdminAccountsService } from '../../../core/services/superadmin-accounts.service';
 import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/superadmin-users.service';
+import { Table } from '../../../shared/ui/table/table';
 
 /**
  * One user: their details, their memberships, and the option to view Chatwoot as them.
@@ -14,7 +15,7 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
  */
 @Component({
   selector: 'app-superadmin-user-detail',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Table],
   template: `
     <a routerLink="/superadmin/users" class="text-body text-brand-ink hover:underline">&larr; All users</a>
 
@@ -83,14 +84,14 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
             This user belongs to no account, so they cannot sign in to anything yet.
           </p>
         } @else {
-          <table class="mt-2 w-full text-body">
+          <ui-table class="mt-2 block" [minWidth]="520">
             <tbody>
               @for (m of u.memberships; track m.accountId) {
                 <tr>
-                  <td class="border-b border-line py-2 pe-3">
+                  <td>
                     {{ m.accountName }} <span class="text-meta text-ink-muted">#{{ m.accountId }}</span>
                   </td>
-                  <td class="border-b border-line py-2 pe-3">
+                  <td>
                     <select [ngModel]="m.role" (ngModelChange)="setRole(u, m.accountId, $event)"
                             [name]="'role-' + m.accountId" [disabled]="!u.manageable || busy()"
                             class="rounded-lg border border-line-strong px-2 py-1 text-body disabled:bg-panel">
@@ -104,7 +105,7 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
                       </span>
                     }
                   </td>
-                  <td class="border-b border-line py-2 text-right">
+                  <td class="text-right">
                     <button type="button" (click)="removeMembership(u, m.accountId)"
                             [disabled]="!u.manageable || busy()"
                             class="rounded-lg border border-line-strong px-2 py-1 text-meta text-danger-ink disabled:opacity-40">
@@ -114,7 +115,7 @@ import { SuperAdminUser, SuperAdminUsersService } from '../../../core/services/s
                 </tr>
               }
             </tbody>
-          </table>
+</ui-table>
         }
 
         <div class="mt-3 flex items-end gap-2">

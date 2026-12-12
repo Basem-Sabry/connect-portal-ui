@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/http/api-error';
 import { AccountPage, SuperAdminAccountsService } from '../../../core/services/superadmin-accounts.service';
+import { Table } from '../../../shared/ui/table/table';
 
 /**
  * Every account on the instance.
@@ -14,7 +15,7 @@ import { AccountPage, SuperAdminAccountsService } from '../../../core/services/s
  */
 @Component({
   selector: 'app-superadmin-accounts',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Table],
   template: `
     <div class="flex items-center gap-3">
       <h1 class="font-display text-display-lg font-semibold text-ink">Accounts</h1>
@@ -33,20 +34,20 @@ import { AccountPage, SuperAdminAccountsService } from '../../../core/services/s
     @if (error(); as message) {
       <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-body text-danger-ink">{{ message }}</p>
     } @else if (page(); as p) {
-      <table class="mt-4 w-full border-separate border-spacing-0 text-body">
-        <thead class="text-left text-meta uppercase tracking-wide text-ink-muted">
+      <ui-table class="mt-4 block" [minWidth]="640">
+        <thead>
           <tr>
-            <th class="border-b border-line py-2 pe-3 font-medium">Account</th>
-            <th class="border-b border-line py-2 pe-3 font-medium">Status</th>
-            <th class="border-b border-line py-2 pe-3 text-right font-medium">Users</th>
-            <th class="border-b border-line py-2 pe-3 text-right font-medium">Inboxes</th>
-            <th class="border-b border-line py-2 text-right font-medium">Conversations</th>
+            <th>Account</th>
+            <th>Status</th>
+            <th class="num">Users</th>
+            <th class="num">Inboxes</th>
+            <th class="num">Conversations</th>
           </tr>
         </thead>
         <tbody>
           @for (a of p.accounts; track a.id) {
-            <tr class="hover:bg-panel">
-              <td class="border-b border-line py-2 pe-3">
+            <tr>
+              <td>
                 <a [routerLink]="['/superadmin/accounts', a.id]" class="font-medium text-brand-ink hover:underline">
                   {{ a.name }}
                 </a>
@@ -58,18 +59,18 @@ import { AccountPage, SuperAdminAccountsService } from '../../../core/services/s
                   </span>
                 }
               </td>
-              <td class="border-b border-line py-2 pe-3">
+              <td>
                 <span [class]="statusBadge(a.status)">{{ a.status }}</span>
               </td>
-              <td class="border-b border-line py-2 pe-3 text-right tabular-nums">{{ a.userCount }}</td>
-              <td class="border-b border-line py-2 pe-3 text-right tabular-nums">{{ a.inboxCount }}</td>
-              <td class="border-b border-line py-2 text-right tabular-nums">{{ a.conversationCount }}</td>
+              <td class="num">{{ a.userCount }}</td>
+              <td class="num">{{ a.inboxCount }}</td>
+              <td class="num">{{ a.conversationCount }}</td>
             </tr>
           } @empty {
             <tr><td colspan="5" class="py-6 text-center text-ink-muted">No accounts match that search.</td></tr>
           }
         </tbody>
-      </table>
+      </ui-table>
 
       @if (p.total > p.pageSize) {
         <div class="mt-4 flex items-center gap-3 text-body">

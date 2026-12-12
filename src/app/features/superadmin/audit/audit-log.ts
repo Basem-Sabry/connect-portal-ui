@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ApiError } from '../../../core/http/api-error';
+import { Table } from '../../../shared/ui/table/table';
 import {
   AuditEvent,
   AuditOutcome,
@@ -19,6 +20,7 @@ import {
  */
 @Component({
   selector: 'app-superadmin-audit',
+  imports: [Table],
   template: `
     <div class="flex items-center gap-3">
       <h1 class="font-display text-display-lg font-semibold text-ink">Audit trail</h1>
@@ -72,30 +74,30 @@ import {
           }
         </p>
       } @else {
-        <table class="mt-4 w-full border-separate border-spacing-0 text-body">
-          <thead class="text-left text-meta uppercase tracking-wide text-ink-muted">
+        <ui-table class="mt-4 block" [minWidth]="880">
+          <thead>
             <tr>
-              <th class="border-b border-line py-2 pe-3 font-medium">When</th>
-              <th class="border-b border-line py-2 pe-3 font-medium">Operator</th>
-              <th class="border-b border-line py-2 pe-3 font-medium">Action</th>
-              <th class="border-b border-line py-2 pe-3 font-medium">Target</th>
-              <th class="border-b border-line py-2 font-medium">Detail</th>
+              <th>When</th>
+              <th>Operator</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Detail</th>
             </tr>
           </thead>
           <tbody>
             @for (e of p.events; track $index) {
-              <tr class="align-top hover:bg-panel">
-                <td class="border-b border-line py-2 pe-3 whitespace-nowrap text-ink-soft">
+              <tr class="align-top">
+                <td class="whitespace-nowrap text-ink-soft">
                   {{ when(e.at) }}
                 </td>
-                <td class="border-b border-line py-2 pe-3">
+                <td>
                   {{ e.actorEmail }}
                   <span class="ms-1 text-meta text-ink-muted">#{{ e.actorUserId }}</span>
                   @if (e.requestIp) {
                     <div class="font-mono text-micro text-ink-muted">{{ e.requestIp }}</div>
                   }
                 </td>
-                <td class="border-b border-line py-2 pe-3">
+                <td>
                   <span class="font-mono text-meta">{{ e.action }}</span>
                   @if (e.outcome !== 'ok') {
                     <span [class]="badge(e.outcome)">{{ e.outcome }}</span>
@@ -105,7 +107,7 @@ import {
                           title="Reaches another user's data or removes something">sensitive</span>
                   }
                 </td>
-                <td class="border-b border-line py-2 pe-3 text-ink-soft">
+                <td class="text-ink-soft">
                   @if (e.targetType) {
                     {{ e.targetType }}
                     @if (e.targetId !== null) {
@@ -115,7 +117,7 @@ import {
                     <span class="text-ink-muted">—</span>
                   }
                 </td>
-                <td class="border-b border-line py-2 text-meta text-ink-muted">
+                <td class="text-meta text-ink-muted">
                   @if (detail(e); as pairs) {
                     @for (pair of pairs; track pair) {
                       <div class="font-mono">{{ pair }}</div>
@@ -127,7 +129,7 @@ import {
               </tr>
             }
           </tbody>
-        </table>
+        </ui-table>
 
         <div class="mt-4 flex items-center gap-3 text-body">
           <button type="button" (click)="go(p.page - 1)" [disabled]="p.page <= 1"

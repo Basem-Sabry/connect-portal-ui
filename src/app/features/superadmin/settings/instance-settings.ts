@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiError } from '../../../core/http/api-error';
+import { Table } from '../../../shared/ui/table/table';
 import {
   InstanceSettingsPage,
   PlatformAppsPage,
@@ -19,7 +20,7 @@ import {
  */
 @Component({
   selector: 'app-superadmin-settings',
-  imports: [FormsModule],
+  imports: [FormsModule, Table],
   template: `
     <h1 class="font-display text-display-lg font-semibold text-ink">Instance settings</h1>
 
@@ -55,26 +56,26 @@ import {
         </label>
       </div>
 
-      <table class="mt-4 w-full border-separate border-spacing-0 text-body">
-        <thead class="text-left text-meta uppercase tracking-wide text-ink-muted">
+      <ui-table class="mt-4 block" [minWidth]="640">
+        <thead>
           <tr>
-            <th class="border-b border-line py-2 pe-3 font-medium">Name</th>
-            <th class="border-b border-line py-2 pe-3 font-medium">Value</th>
-            <th class="border-b border-line py-2 font-medium">Notes</th>
+            <th>Name</th>
+            <th>Value</th>
+            <th>Notes</th>
           </tr>
         </thead>
         <tbody>
           @for (s of visible(); track s.name) {
-            <tr class="hover:bg-panel">
-              <td class="border-b border-line py-2 pe-3 font-mono text-meta text-ink-soft">{{ s.name }}</td>
-              <td class="border-b border-line py-2 pe-3">
+            <tr>
+              <td class="font-mono text-meta text-ink-soft">{{ s.name }}</td>
+              <td>
                 @if (s.masked) {
                   <span class="text-ink-muted" title="Not read from the database">—</span>
                 } @else {
                   <code class="break-all font-mono text-meta text-ink">{{ s.value }}</code>
                 }
               </td>
-              <td class="border-b border-line py-2">
+              <td>
                 @if (!s.editable) {
                   <span class="me-1 rounded bg-panel px-1.5 py-0.5 text-micro text-ink-soft"
                         title="Locked in Chatwoot — not editable even there">locked</span>
@@ -87,7 +88,7 @@ import {
             </tr>
           }
         </tbody>
-      </table>
+</ui-table>
       @if (visible().length === 0) {
         <p class="mt-4 text-body text-ink-muted">Nothing matches that filter.</p>
       }
@@ -98,26 +99,26 @@ import {
     <h2 class="mt-10 font-display text-display font-semibold text-ink">Platform apps</h2>
     @if (apps(); as a) {
       <p class="mt-1 max-w-3xl text-body text-ink-muted">{{ a.readOnlyReason }}</p>
-      <table class="mt-3 w-full max-w-2xl border-separate border-spacing-0 text-body">
+      <ui-table class="mt-3 block max-w-2xl" [minWidth]="520">
         <thead class="text-left text-meta uppercase tracking-wide text-ink-muted">
           <tr>
-            <th class="border-b border-line py-2 pe-3 font-medium">App</th>
-            <th class="border-b border-line py-2 pe-3 font-medium">Accounts granted</th>
-            <th class="border-b border-line py-2 font-medium">Users granted</th>
+            <th>App</th>
+            <th>Accounts granted</th>
+            <th>Users granted</th>
           </tr>
         </thead>
         <tbody>
           @for (app of a.apps; track app.id) {
             <tr>
-              <td class="border-b border-line py-2 pe-3 text-ink">
+              <td class="text-ink">
                 {{ app.name }} <span class="text-meta text-ink-muted">#{{ app.id }}</span>
               </td>
-              <td class="border-b border-line py-2 pe-3 text-ink">{{ app.grantedAccounts }}</td>
-              <td class="border-b border-line py-2 text-ink">{{ app.grantedUsers }}</td>
+              <td class="text-ink">{{ app.grantedAccounts }}</td>
+              <td class="text-ink">{{ app.grantedUsers }}</td>
             </tr>
           }
         </tbody>
-      </table>
+</ui-table>
       <a [href]="a.manageInChatwootUrl" target="_blank" rel="noopener"
          class="mt-3 inline-block text-body text-brand-ink hover:underline">Manage in Chatwoot ↗</a>
     } @else if (appsError(); as message) {

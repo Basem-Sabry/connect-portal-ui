@@ -14,18 +14,30 @@ import { SessionService } from '../../../core/services/session.service';
   selector: 'app-impersonation-banner',
   template: `
     @if (session.impersonating()) {
-      <div class="flex items-center gap-3 bg-warn-strong px-4 py-2 text-body text-on-warn">
+      <!--
+        Filled with 'ink', the text colour, so the band is the inverse of the page: a dark band
+        on a light theme, a bright one on a dark theme, carrying no hue at all. It is a state,
+        not an alarm, and red is spoken for.
+
+        Every dark surface in the system fails here. 'slab' measures 16.38 against the light
+        canvas and 1.04 against the dark one, so a slab band is unmistakable in one theme and
+        invisible in the other; 'slab-raised' manages 1.20. 'ink' is the only token that
+        separates from the canvas in both — 16.38 and 16.99 — because being far from the page is
+        the whole job of a text colour.
+      -->
+      <div class="flex items-center gap-3 bg-ink px-4 py-2 text-body text-canvas">
+        <span class="h-2 w-2 shrink-0 rounded-full bg-canvas"></span>
         <span class="font-semibold">Viewing as {{ session.name() }}</span>
-        <span class="text-on-warn/70">
+        <span class="text-canvas/75">
           {{ session.email() }} — using the access of {{ session.impersonatedBy() }}
         </span>
 
         @if (error(); as message) {
-          <span class="font-semibold text-on-warn">{{ message }}</span>
+          <span class="font-semibold text-canvas">{{ message }}</span>
         }
 
         <button type="button" (click)="stop()" [disabled]="busy()"
-                class="ms-auto shrink-0 rounded-lg bg-slab px-3 py-1 text-meta font-medium text-white hover:bg-slab-raised disabled:opacity-50">
+                class="ms-auto shrink-0 rounded-lg px-3 py-1 text-meta font-medium text-canvas ring-1 ring-canvas/40 transition hover:bg-canvas/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-canvas disabled:opacity-50">
           {{ busy() ? 'Returning…' : 'Return to super admin' }}
         </button>
       </div>

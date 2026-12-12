@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/http/api-error';
 import { AgentBot, SuperAdminConfigService } from '../../../core/services/superadmin-config.service';
+import { Table } from '../../../shared/ui/table/table';
 
 /**
  * Every agent bot on the instance.
@@ -14,7 +15,7 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
  */
 @Component({
   selector: 'app-superadmin-bots',
-  imports: [RouterLink],
+  imports: [RouterLink, Table],
   template: `
     <div class="flex items-center gap-3">
       <h1 class="font-display text-display-lg font-semibold text-ink">Agent bots</h1>
@@ -40,18 +41,18 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
           No agent bots yet.
         </p>
       } @else {
-        <table class="mt-4 w-full border-separate border-spacing-0 text-body">
-          <thead class="text-left text-meta uppercase tracking-wide text-ink-muted">
+        <ui-table class="mt-4 block" [minWidth]="720">
+          <thead>
             <tr>
-              <th class="border-b border-line py-2 pe-3 font-medium">Bot</th>
-              <th class="border-b border-line py-2 pe-3 font-medium">Account</th>
-              <th class="border-b border-line py-2 font-medium">Webhook</th>
+              <th>Bot</th>
+              <th>Account</th>
+              <th>Webhook</th>
             </tr>
           </thead>
           <tbody>
             @for (b of list; track b.id) {
-              <tr class="hover:bg-panel">
-                <td class="border-b border-line py-2 pe-3">
+              <tr>
+                <td>
                   <a [routerLink]="['/superadmin/agent-bots', b.id]"
                      class="font-medium text-brand-ink hover:underline">{{ b.name }}</a>
                   <span class="ms-1.5 text-meta text-ink-muted">#{{ b.id }}</span>
@@ -65,7 +66,7 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
                     </span>
                   }
                 </td>
-                <td class="border-b border-line py-2 pe-3">
+                <td>
                   @if (b.global) {
                     <span class="rounded bg-brand-soft px-1.5 py-0.5 text-micro font-medium text-brand-ink">
                       instance-wide
@@ -74,11 +75,11 @@ import { AgentBot, SuperAdminConfigService } from '../../../core/services/supera
                     {{ b.accountName }} <span class="text-meta text-ink-muted">#{{ b.accountId }}</span>
                   }
                 </td>
-                <td class="border-b border-line py-2 font-mono text-meta text-ink-muted">{{ b.outgoingUrl }}</td>
+                <td class="font-mono text-meta text-ink-muted">{{ b.outgoingUrl }}</td>
               </tr>
             }
           </tbody>
-        </table>
+</ui-table>
       }
     } @else {
       <p class="mt-4 text-body text-ink-muted">Loading…</p>

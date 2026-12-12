@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { environment } from '@env/environment';
 
 /**
  * Layout for the super admin surface.
@@ -12,19 +13,46 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
  * The sections below are added by later phases. Each is listed from the start, disabled, so the
  * shape of the surface is visible rather than appearing a piece at a time with no context.
  */
+/**
+ * Which instance this console is pointed at, read from the gateway origin rather than from a
+ * build flag.
+ *
+ * `environment.production` is true in the file that also points at localhost, so it says
+ * nothing about where an operator actually is. The host is the only thing that cannot lie, and
+ * an operator about to change every account on an instance should be able to read it without
+ * opening devtools.
+ */
+function instanceLabelFrom(origin: string): string {
+  let host: string;
+  try {
+    host = new URL(origin).host;
+  } catch {
+    return origin;
+  }
+  return /^(localhost|127\.0\.0\.1|\[::1\])(:|$)/.test(host) ? `local · ${host}` : host;
+}
+
 @Component({
   selector: 'app-superadmin-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="flex h-full flex-col">
-      <header class="flex items-center gap-3 border-b border-line-strong bg-slab px-4 py-2.5 text-white">
-        <span class="rounded bg-warn-strong px-1.5 py-0.5 text-micro font-bold uppercase tracking-wide text-on-warn">
+      <header class="flex items-center gap-3 border-b border-line-strong bg-slab-raised px-4 py-2.5 text-on-slab">
+        <span class="rounded bg-slab px-1.5 py-0.5 text-micro font-bold uppercase tracking-wide text-on-slab ring-1 ring-white/15">
           Super admin
         </span>
-        <span class="text-body text-on-slab-muted">Platform-wide — every account on this instance</span>
-        <a routerLink="/inbox" class="ms-auto text-body text-on-slab-muted underline hover:text-white">
-          Leave super admin
-        </a>
+        <span class="text-body text-on-slab-muted">
+          Platform-wide — every account on this instance. Everything you do here is written to the
+          audit log.
+        </span>
+        <span class="ms-auto flex shrink-0 items-center gap-2">
+          <span class="font-mono text-meta text-on-slab-muted" [title]="'Gateway: ' + gatewayOrigin">
+            {{ instanceLabel }}
+          </span>
+          <a routerLink="/inbox" class="text-body text-on-slab-muted underline hover:text-on-slab">
+            Leave super admin
+          </a>
+        </span>
       </header>
 
       <div class="flex min-h-0 flex-1">
@@ -67,4 +95,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   `,
 })
 export class SuperAdminShell {
+  protected readonly gatewayOrigin = environment.gatewayOrigin;
+  protected readonly instanceLabel = instanceLabelFrom(environment.gatewayOrigin);
 }

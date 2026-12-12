@@ -29,32 +29,30 @@ const CHART = { width: 720, height: 160, padding: 4 };
     @if (error(); as message) {
       <p class="mt-4 rounded-lg border border-danger-line bg-danger-soft px-3 py-2 text-body text-danger-ink">{{ message }}</p>
     } @else if (stats(); as s) {
-      <div class="mt-5 grid grid-cols-4 gap-4">
+      <div class="mt-5 flex flex-wrap divide-x divide-line overflow-hidden rounded-xl border border-line bg-panel-raised rtl:divide-x-reverse">
         <a routerLink="/superadmin/accounts"
-           class="rounded-lg border border-line bg-panel-raised p-4 hover:border-brand-line">
-          <span class="text-meta uppercase tracking-wide text-ink-muted">Accounts</span>
-          <span class="mt-1 block text-display-lg font-semibold tabular-nums text-ink">{{ s.accounts }}</span>
+           class="min-w-36 flex-1 px-4 py-3 transition hover:bg-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus">
+          <span class="block text-micro uppercase tracking-wide text-ink-muted">Accounts</span>
+          <span class="mt-0.5 block text-display font-semibold tabular-nums text-ink">{{ s.accounts }}</span>
         </a>
         <a routerLink="/superadmin/users"
-           class="rounded-lg border border-line bg-panel-raised p-4 hover:border-brand-line">
-          <span class="text-meta uppercase tracking-wide text-ink-muted">Users</span>
-          <span class="mt-1 block text-display-lg font-semibold tabular-nums text-ink">{{ s.users }}</span>
+           class="min-w-36 flex-1 px-4 py-3 transition hover:bg-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus">
+          <span class="block text-micro uppercase tracking-wide text-ink-muted">Users</span>
+          <span class="mt-0.5 block text-display font-semibold tabular-nums text-ink">{{ s.users }}</span>
         </a>
-        <div class="rounded-lg border border-line bg-panel-raised p-4">
-          <span class="text-meta uppercase tracking-wide text-ink-muted">Inboxes</span>
-          <span class="mt-1 block text-display-lg font-semibold tabular-nums text-ink">{{ s.inboxes }}</span>
+        <div class="min-w-36 flex-1 px-4 py-3">
+          <span class="block text-micro uppercase tracking-wide text-ink-muted">Inboxes</span>
+          <span class="mt-0.5 block text-display font-semibold tabular-nums text-ink">{{ s.inboxes }}</span>
         </div>
-        <div class="rounded-lg border border-line bg-panel-raised p-4">
-          <span class="text-meta uppercase tracking-wide text-ink-muted">Conversations</span>
-          <span class="mt-1 block text-display-lg font-semibold tabular-nums text-ink">
+        <div class="min-w-36 flex-1 px-4 py-3">
+          <span class="block text-micro uppercase tracking-wide text-ink-muted">
+            Conversations@if (s.conversationsEstimated) {<span
+              class="normal-case tracking-normal"
+              title="Read from Postgres planner statistics, as Chatwoot's own dashboard does — an exact count scans the whole table"> (estimated)</span>}
+          </span>
+          <span class="mt-0.5 block text-display font-semibold tabular-nums text-ink">
             @if (s.conversationsEstimated) { ~ }{{ s.conversations }}
           </span>
-          @if (s.conversationsEstimated) {
-            <span class="mt-1 block text-micro text-ink-muted"
-                  title="Read from Postgres planner statistics, as Chatwoot's own dashboard does — an exact count scans the whole table">
-              estimated
-            </span>
-          }
         </div>
       </div>
 

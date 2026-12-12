@@ -288,3 +288,48 @@ An admin cannot see the instance, only this account. So the sheet says both thin
 submit button: an exact match in this account is named outright, and every other case gets the
 general rule. Learning this from an error afterwards is how an admin comes to believe they set a
 password that was quietly discarded.
+
+---
+
+# Super admin
+
+Super admin had its own table system, its own big-number cards, and an amber band. It is the same
+product, so it gets the same objects.
+
+**Every table is now `ui-table`** — seven of them: accounts, the audit trail, bots, both instance
+settings tables, the user detail memberships, and the users list that was already converted. Same
+card, same gutters, same cell rhythm as the admin console. Figures carry `class="num"`, which
+right-aligns them in tabular numerals so columns of numbers line up and digits do not shift width
+as values change.
+
+**The instance figures are one strip, not four cards.** Four big-number cards invite comparison
+between figures that have nothing to do with each other: 12 accounts next to ~48,000 conversations
+reads as a ranking. A strip of label-and-value cells states them for what they are — the size of
+the instance, read at a glance.
+
+**The top band says what the place does to you**: that everything done here is written to the
+audit log, and which instance it is pointed at. The instance label is read from the gateway origin,
+not from a build flag — `environment.production` is `true` in the same file that points at
+localhost, so it says nothing about where an operator actually is. The host cannot lie.
+
+## The impersonation band, and why dark is not a colour
+
+The band is filled with `ink`, the text colour, so it is the inverse of the page: a dark band in
+the light theme, a bright one in the dark theme, carrying no hue at all.
+
+The plan asked for it dark. Dark is a light-theme instruction. Measured against the canvas:
+
+| Fill | Light | Dark |
+|---|---|---|
+| `slab` | 16.38 | **1.04** |
+| `slab-raised` | 10.23 | **1.20** |
+| `ink` | 16.38 | 16.99 |
+
+Every dark surface in the system is *darker than the dark canvas*, so a slab band is unmistakable
+in one theme and invisible in the other. `ink` is the only token in the palette that separates from
+the canvas in both — by construction, because being far from the page is the whole job of a text
+colour. Name reads at 16.38/16.99 on it, the email line at 9.55/8.02.
+
+The super-admin header stays the quieter `slab-raised`. The two can appear at once, and when they
+do the band has to win: impersonation is a state you need reminding of, while the header is just
+where you are.
