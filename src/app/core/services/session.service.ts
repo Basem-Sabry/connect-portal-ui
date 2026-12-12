@@ -230,6 +230,19 @@ export class SessionService {
       // signs the user out of this tab.
     }
     this.clearLocalState();
+
+    // A document load, not a router navigation, and that distinction is the whole point.
+    // Every cached service in this app is a root singleton holding the signed-out user's
+    // data -- inboxes, contacts, conversations, labels, teams, templates, agents -- and
+    // none of them is cleared from here. Most guard their fetch behind a 'loaded' flag, so
+    // after a router navigation the next person to sign in on this tab never refetches and
+    // simply inherits what the last one loaded. That is how an agent assigned to a single
+    // inbox came to be shown all seven the administrator before them had.
+    //
+    // Resetting each service by hand would work until somebody adds the twentieth and
+    // forgets. Reloading the document cannot be forgotten. Impersonation already leaves the
+    // same way, for the same reason.
+    window.location.assign('/login');
   }
 
   /** Clears in-memory state without calling the gateway, e.g. after a 401 from any endpoint. */

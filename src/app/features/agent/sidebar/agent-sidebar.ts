@@ -142,7 +142,7 @@ export class AgentSidebar {
   }
 
   signOut(): void {
-    this.session.signOut();
-    this.router.navigateByUrl('/login');
+    // No navigation here: signOut reloads the document so no stale service survives.
+    void this.session.signOut();
   }
 }
