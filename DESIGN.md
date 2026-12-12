@@ -422,3 +422,32 @@ conversation list, so Arabic rows resolve to RTL but stay flush left with a ragg
 `text-start` would flush them right. Consistent left alignment keeps a mixed-language list
 scannable, so this is a judgement call and has deliberately been left alone rather than changed
 on a measurement that does not settle it.
+
+## Flushing Arabic to the right, and where `dir="auto"` stops working
+
+Arabic names and previews now flush right in the conversation list, the contacts list and the
+thread header; Latin ones are untouched, because `dir="auto"` resolves per row from the content
+itself. `text-left` became `text-start` so alignment follows that resolved direction.
+
+Two things make this harder than swapping a utility class, and both were found by measuring:
+
+**An ancestor's `dir="auto"` ignores any descendant that carries its own `dir`.** The first
+attempt put `dir="auto"` on each line and `text-start` beside it. The name did not move. The
+line resolved RTL correctly, but it is a flex item sized to its own content, so there was no
+spare width for `text-align` to act in, and it stayed at the flex line's start. Moving `dir` up
+to the wrapping block fixed that — but only after removing it from the lines, because while it
+was on them the block skipped them, resolved from the `OPEN`/`URGENT` badges below, and came out
+LTR. Direction belongs on the block whose width the text is aligning within, and on nothing
+inside it.
+
+**A second line in the other script needs the block, not the line.** In the contacts list the
+name is Arabic and the email is Latin. Aligning each line on its own left the name hard right
+and the email hard left in one stack. With the direction on the block they flush together, and
+an LTR email right-aligned under an RTL name is what an RTL layout should do.
+
+With the direction on the block, the row's metadata mirrors too: the status dot sits to the
+right of the name and the badge row flushes right. That is the point — the whole text block is
+RTL, not just its text runs.
+
+One site was deliberately left alone. An attachment's filename sits beside its file icon, and
+flushing it right would strand it at the far edge of the row away from the icon it belongs to.

@@ -108,15 +108,18 @@
             </span>
           </span>
 
-          <div class="min-w-0 flex-1">
+          <!-- dir sits on the block, not the lines: an ancestor's dir="auto" ignores any
+               descendant that carries its own dir, so a dir on each <p> left this block
+               resolving from the badges below and the name stayed flush left. -->
+          <div dir="auto" class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
               @if (compact) {
                 <!-- Compact has no room for the word, so the status becomes its dot. -->
                 <ui-status-badge [status]="row.conversation.status" display="dot" />
               }
-              <p dir="auto" class="truncate text-left text-body font-semibold text-ink">{{ row.contact.name }}</p>
+              <p class="truncate text-start text-body font-semibold text-ink">{{ row.contact.name }}</p>
             </div>
-            <p dir="auto" class="truncate text-left text-body"
+            <p class="truncate text-start text-body"
                [class]="row.conversation.unreadCount > 0 ? 'font-medium text-ink' : 'text-ink-muted'">
               {{ row.conversation.lastMessagePreview }}
             </p>

@@ -126,9 +126,9 @@
       <div class="flex items-start justify-between gap-2 border-b border-line px-5 py-4">
         <div class="flex min-w-0 items-center gap-3">
           <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="44" />
-          <div class="min-w-0">
-            <p dir="auto" class="truncate text-left font-display font-semibold text-ink">{{ contact.name }}</p>
-            <p class="truncate text-meta text-ink-muted">{{ contact.email || contact.phoneNumber || contact.identifier }}</p>
+          <div dir="auto" class="min-w-0">
+            <p class="truncate text-start font-display font-semibold text-ink">{{ contact.name }}</p>
+            <p class="truncate text-start text-meta text-ink-muted">{{ contact.email || contact.phoneNumber || contact.identifier }}</p>
           </div>
         </div>
         <button type="button" (click)="selectedId.set(null)" aria-label="Close"

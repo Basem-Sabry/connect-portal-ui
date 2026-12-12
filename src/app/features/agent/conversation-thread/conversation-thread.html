@@ -14,8 +14,8 @@
             </button>
             <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="38" />
             <div class="min-w-0">
-              <div class="flex min-w-0 items-center gap-2">
-                <p dir="auto" class="truncate text-left font-display font-semibold text-ink">{{ contact.name }}</p>
+              <div dir="auto" class="flex min-w-0 items-center gap-2">
+                <p class="truncate text-start font-display font-semibold text-ink">{{ contact.name }}</p>
                 <ui-status-badge [status]="conversation.status" />
               </div>
               <p class="flex min-w-0 items-center gap-1.5 text-meta text-ink-muted">
@@ -371,7 +371,7 @@
         <!-- Who -->
         <div class="flex flex-col items-center text-center">
           <ui-avatar [initials]="contact.initials" [color]="contact.avatarColor" [size]="56" />
-          <p dir="auto" class="mt-2 text-left font-display font-semibold text-ink">{{ contact.name }}</p>
+          <p dir="auto" class="mt-2 text-start font-display font-semibold text-ink">{{ contact.name }}</p>
           <p class="text-meta text-ink-muted">{{ contact.phoneNumber ?? contact.identifier }}</p>
           <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             <ui-status-badge [status]="conversation.status" />
